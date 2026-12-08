@@ -1,6 +1,6 @@
 # Préparer le VPS OVH (issue #8)
 
-Guide à suivre **par un membre de l'équipe**, sur son poste puis sur le VPS. Le script [deploy/vps/setup.sh](../deploy/vps/setup.sh) fait tout le travail ; il est relançable sans risque.
+Guide à suivre **par un membre de l'équipe**, sur son poste puis sur le VPS. Le script [setup.sh](setup.sh) fait tout le travail ; il est relançable sans risque.
 
 > Rappel : le VPS sert **uniquement à la démo, avec des données fictives**. Il n'est pas couvert par la certification HDS d'OVHcloud.
 

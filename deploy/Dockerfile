@@ -1,4 +1,6 @@
 # Image de production (sortie standalone de Next.js).
+# À construire depuis la racine du dépôt : docker build -f deploy/Dockerfile .
+# Les exclusions du contexte sont dans Dockerfile.dockerignore, à côté de ce fichier.
 # Cibles :
 #   - runner (par défaut) : l'appli, lancée avec `node server.js`
 #   - migrate : applique les migrations Prisma puis s'arrête (lancée avant l'appli au déploiement)

@@ -1,4 +1,4 @@
-# Développement local. La production utilise docker-compose.prod.yml (issue #9).
+# Développement local. La production utilise deploy/docker-compose.prod.yml (issue #9).
 services:
   db:
     image: postgres:17-alpine

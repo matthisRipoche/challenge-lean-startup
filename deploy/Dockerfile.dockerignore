@@ -17,5 +17,4 @@ docs
 !README.md
 coverage
 docker-compose*.yml
-Dockerfile
-.dockerignore
+deploy

@@ -74,13 +74,13 @@ npm install
 
 ## Image de production (Docker)
 
-Le `Dockerfile` a deux cibles :
+Tout ce qui sert au déploiement est dans [deploy/](deploy/). Le [Dockerfile](deploy/Dockerfile) a deux cibles, à construire depuis la racine du dépôt :
 
 ```bash
 # L'appli (sortie standalone de Next.js, utilisateur non root)
-docker build -t mdsu-app .
+docker build -f deploy/Dockerfile -t mdsu-app .
 # Les migrations Prisma, à lancer avant l'appli à chaque déploiement
-docker build --target migrate -t mdsu-migrate .
+docker build -f deploy/Dockerfile --target migrate -t mdsu-migrate .
 ```
 
 ```bash
@@ -88,7 +88,7 @@ docker run --rm -e DATABASE_URL=... mdsu-migrate
 docker run -p 3000:3000 -e DATABASE_URL=... mdsu-app
 ```
 
-Les secrets (`DATABASE_URL`…) sont passés au démarrage du conteneur, jamais copiés dans l'image (voir `.dockerignore`).
+Les secrets (`DATABASE_URL`…) sont passés au démarrage du conteneur, jamais copiés dans l'image (voir [deploy/Dockerfile.dockerignore](deploy/Dockerfile.dockerignore)).
 
 ## Organisation du code
 
@@ -101,6 +101,7 @@ src/
   components/ui/       Composants shadcn/ui
   lib/db.ts            Client Prisma partagé (serveur uniquement)
   generated/prisma/    Client Prisma généré (non versionné)
+deploy/                Déploiement : Dockerfile, préparation du VPS
 docs/                  Cahier des charges, analyse technique, RGPD, UML
 ```
 
@@ -111,7 +112,7 @@ Les données de santé (suivi mental) vont dans le schéma PostgreSQL `mental`, 
 - [Cahier des charges fonctionnel](docs/cahier-des-charges-fonctionnel.md) : exigences EF-xx et règles RG-xx
 - [Analyse du besoin et des technos](docs/analyse-besoin-et-technos.md)
 - [Justification de la stack](docs/justification-stack.md)
-- [Préparer le VPS OVH](docs/deploiement-vps.md)
+- [Préparer le VPS OVH](deploy/vps/README.md)
 - [Inventaire RGPD](docs/rgpd-inventaire.md)
 - [Diagrammes UML](docs/uml/)
 
