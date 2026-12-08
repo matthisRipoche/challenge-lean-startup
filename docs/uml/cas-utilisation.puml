@@ -1,0 +1,42 @@
+@startuml cas-utilisation
+!theme plain
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #F4F8FD
+  BorderColor #4A6FA5
+}
+
+title Cas d'utilisation
+
+actor "Joueur" as Joueur
+actor "Parent" as Parent
+
+rectangle "Application" {
+  usecase "S'inscrire" as UC1
+  usecase "Donner l'accord parental" as UC2
+  usecase "Accepter le suivi mental\net choisir ce que voit le coach" as UC3
+  usecase "Faire son check-in" as UC4
+  usecase "Donner son avis sur un match" as UC5
+  usecase "Consulter ses stats\net son suivi" as UC6
+  usecase "Créer l'équipe\net les types de stats" as UC7
+  usecase "Analyser la vidéo d'un match" as UC8
+  usecase "Consulter les stats\net le suivi partagé" as UC9
+}
+
+actor "Coach" as Coach
+
+Joueur -- UC1
+Joueur -- UC3
+Joueur -- UC4
+Joueur -- UC5
+Joueur -- UC6
+Parent -- UC2
+
+UC1 -- Coach
+UC7 -- Coach
+UC8 -- Coach
+UC9 -- Coach
+
+@enduml
