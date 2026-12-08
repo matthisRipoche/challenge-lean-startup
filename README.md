@@ -27,7 +27,7 @@ npm install
 1. **Démarrer la base PostgreSQL** :
 
    ```bash
-   docker compose up -d db
+   npm run db:up
    ```
 
    Elle écoute sur `127.0.0.1:5433`, pour ne pas gêner un autre PostgreSQL local sur le 5432. Le port se change avec `DB_PORT` dans `.env` (et dans `DATABASE_URL`).
@@ -57,7 +57,9 @@ npm install
 | `npm test` | Tests Vitest |
 | `npm run db:migrate` | Crée et applique une migration Prisma |
 | `npm run db:studio` | Ouvre Prisma Studio |
-| `docker compose down` | Arrête la base (les données sont gardées dans un volume) |
+| `npm run db:up` | Démarre la base PostgreSQL (Docker) |
+| `npm run db:down` | Arrête la base (les données sont gardées dans un volume) |
+| `npm run db:adminer` | Démarre Adminer sur le port 8080 |
 
 ## Consulter la base (en local uniquement)
 
@@ -65,7 +67,7 @@ npm install
 - **Adminer**, pour le SQL (équivalent de phpMyAdmin) :
 
   ```bash
-  docker compose --profile dev up -d adminer
+  npm run db:adminer
   ```
 
   puis [http://localhost:8080](http://localhost:8080) : système **PostgreSQL**, serveur **db**, identifiants de `.env`.
@@ -74,7 +76,7 @@ npm install
 
 ## Image de production (Docker)
 
-Tout ce qui sert au déploiement est dans [deploy/](deploy/). Le [Dockerfile](deploy/Dockerfile) a deux cibles, à construire depuis la racine du dépôt :
+Tous les fichiers Docker et de déploiement sont dans [deploy/](deploy/). Le [Dockerfile](deploy/Dockerfile) a deux cibles, à construire depuis la racine du dépôt :
 
 ```bash
 # L'appli (sortie standalone de Next.js, utilisateur non root)
@@ -101,7 +103,7 @@ src/
   components/ui/       Composants shadcn/ui
   lib/db.ts            Client Prisma partagé (serveur uniquement)
   generated/prisma/    Client Prisma généré (non versionné)
-deploy/                Déploiement : Dockerfile, préparation du VPS
+deploy/                Docker (image, Compose de dev) et préparation du VPS
 docs/                  Cahier des charges, analyse technique, RGPD, UML
 ```
 

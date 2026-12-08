@@ -135,7 +135,7 @@ PostgreSQL n'a pas de phpMyAdmin. Deux outils le remplacent, **uniquement sur le
     profiles: ["dev"]
 ```
 
-Lancement : `docker compose --profile dev up`, puis `http://localhost:8080`. Le profil `dev` n'est jamais activé sur le VPS.
+Lancement : `npm run db:adminer` (fichier `deploy/docker-compose.dev.yml`), puis `http://localhost:8080`. Le profil `dev` n'est jamais activé sur le VPS.
 
 **Règle** : aucune interface d'administration de la base n'est exposée sur le VPS. Elle donnerait accès à toutes les données, y compris les données mentales. Pour consulter la base du VPS, ouvrir un tunnel SSH depuis son poste (`ssh -L 5432:localhost:5432 utilisateur@vps`), puis utiliser Prisma Studio ou Adminer en local.
 

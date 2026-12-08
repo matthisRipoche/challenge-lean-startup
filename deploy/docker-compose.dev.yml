@@ -1,4 +1,7 @@
-# Développement local. La production utilise deploy/docker-compose.prod.yml (issue #9).
+# Développement local. La production utilise docker-compose.prod.yml (issue #9).
+# Lancé depuis la racine du dépôt par les scripts npm db:* (lit le .env de la racine).
+name: mdsu
+
 services:
   db:
     image: postgres:17-alpine
@@ -17,7 +20,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # Administration de la base, en local uniquement : docker compose --profile dev up
+  # Administration de la base, en local uniquement : npm run db:adminer
   adminer:
     image: adminer:4.8.1
     profiles: ["dev"]

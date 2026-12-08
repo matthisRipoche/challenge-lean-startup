@@ -16,5 +16,4 @@ docs
 *.md
 !README.md
 coverage
-docker-compose*.yml
 deploy
