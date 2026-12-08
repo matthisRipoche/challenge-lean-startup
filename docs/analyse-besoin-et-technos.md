@@ -107,7 +107,7 @@ Les **modèles de stats par sport** ne sont pas en base : ils vivent dans un fic
 
 | Phase | Hébergement | Pourquoi |
 |---|---|---|
-| **Démo (cette semaine)** | **VPS OVHcloud de l'équipe** avec Docker Compose : l'appli Next.js, PostgreSQL et Caddy (HTTPS automatique) + **OVHcloud Object Storage** pour les vidéos | Déjà disponible, en France, sans coût en plus. Acceptable avec des données fictives |
+| **Démo (cette semaine)** | **VPS OVHcloud de l'équipe** avec Docker Compose : l'appli Next.js et PostgreSQL, derrière le Traefik du VPS (HTTPS automatique) + **OVHcloud Object Storage** pour les vidéos | Déjà disponible, en France, sans coût en plus. Acceptable avec des données fictives |
 | **Pilote club et production** | **OVHcloud, produits couverts par la certification HDS** : instance Public Cloud (même image Docker), base PostgreSQL managée (Managed Relational Database), Object Storage. Option HDS activée, support Business ou Enterprise, avenant santé signé | Obligatoire pour de vraies données de santé. Le VPS n'est **pas** dans la liste des produits HDS d'OVHcloud |
 
 Pour rester portable dès le premier jour :
@@ -162,7 +162,7 @@ Lancement : `npm run db:adminer` (fichier `deploy/docker-compose.dev.yml`), puis
 
 | Jour | Contenu |
 |---|---|
-| J1 | Mise en place : Next, Tailwind, shadcn, Prisma et PostgreSQL, Better Auth, schémas et migrations, seed, déploiement sur le VPS (Docker Compose + Caddy), manifeste PWA. Inscription avec date de naissance et accord parental |
+| J1 | Mise en place : Next, Tailwind, shadcn, Prisma et PostgreSQL, Better Auth, schémas et migrations, seed, déploiement sur le VPS (Docker Compose + Traefik), manifeste PWA. Inscription avec date de naissance et accord parental |
 | J2 | Équipe et choix du sport, invitation par code, rôles coach et joueur, modèles de stats par sport, types personnalisés, création des séances |
 | J3 | Saisie sans vidéo (grille joueurs × types), puis import vidéo direct vers le stockage, lecteur, saisie des actions horodatées, correction d'une action, suppression de la vidéo |
 | J4 | Calcul et affichage des stats (par match, par mois, progression), consentement au suivi mental et choix du partage, check-in, avis sur le match |

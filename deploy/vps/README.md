@@ -76,9 +76,9 @@ ssh -o PubkeyAuthentication=no vpsperso   # doit échouer : Permission denied (p
 
 ## Nom de domaine
 
-Pour le HTTPS (issue #9), crée un enregistrement **A** de ton domaine ou sous-domaine vers l'adresse IP du VPS. Caddy obtiendra le certificat automatiquement au premier lancement.
+Pour le HTTPS (issue #9), crée un enregistrement **A** de ton domaine ou sous-domaine vers l'adresse IP du VPS. Traefik obtiendra le certificat automatiquement au premier lancement.
 
 ## Bon à savoir
 
-- **Docker et le pare-feu** : un port publié par Docker (`ports:` dans un fichier Compose) est accessible depuis Internet **même si ufw le bloque**. En production, seul Caddy publie des ports (80 et 443) ; la base n'en publie aucun.
+- **Docker et le pare-feu** : un port publié par Docker (`ports:` dans un fichier Compose) est accessible depuis Internet **même si ufw le bloque**. En production, seul Traefik publie les ports 80 et 443 ; l'appli et la base n'en publient aucun.
 - **Annuler le durcissement SSH** si besoin (depuis la console de secours OVH) : supprimer `/etc/ssh/sshd_config.d/10-mdsu-hardening.conf` puis `sudo systemctl reload ssh`.

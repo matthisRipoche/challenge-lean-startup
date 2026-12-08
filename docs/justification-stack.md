@@ -105,7 +105,7 @@ La veille de l'équipe hésitait entre plusieurs bases. Comparaison sur nos beso
 
 | Phase | Hébergement | Pourquoi |
 |---|---|---|
-| **Démo (cette semaine)** | **VPS OVHcloud** de l'équipe : Docker Compose avec l'appli, PostgreSQL et Caddy (HTTPS automatique), + OVHcloud Object Storage | Déjà disponible, en France, sans coût en plus (C5, C7). Acceptable car **uniquement des données fictives** |
+| **Démo (cette semaine)** | **VPS OVHcloud** de l'équipe : Docker Compose avec l'appli et PostgreSQL, derrière le Traefik du VPS (HTTPS automatique), + OVHcloud Object Storage | Déjà disponible, en France, sans coût en plus (C5, C7). Acceptable car **uniquement des données fictives** |
 | **Pilote club et production** | **OVHcloud, produits couverts par la certification HDS** : instance Public Cloud, PostgreSQL managé, Object Storage | Obligatoire dès qu'il y a de vraies données de santé (C3) |
 
 **Pourquoi un hébergeur HDS** : l'humeur, le stress et la confiance sont des données de santé mentale. Dès qu'un vrai joueur les saisit, elles doivent être hébergées chez un prestataire certifié HDS. Ce n'est pas à nous d'être certifiés, mais à notre hébergeur. OVHcloud est certifié HDS, mais **produit par produit** et sous conditions : option HDS à activer, support Business ou Enterprise, avenant santé au contrat. **Le VPS ne fait pas partie des produits couverts** : il sert uniquement à la démo. Pour le pilote, on passe sur les produits couverts (instances Public Cloud, base de données managée, Object Storage). Il faut aussi vérifier la certification sur la liste officielle de l'ANS.

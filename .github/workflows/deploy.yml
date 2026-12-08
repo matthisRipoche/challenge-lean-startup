@@ -78,7 +78,7 @@ jobs:
           FIN
           )
           scp -p prod.env "$SSH_USER@$SSH_HOST:/opt/mdsu/.env"
-          scp deploy/docker-compose.prod.yml deploy/Caddyfile "$SSH_USER@$SSH_HOST:/opt/mdsu/"
+          scp deploy/docker-compose.prod.yml "$SSH_USER@$SSH_HOST:/opt/mdsu/"
           rm prod.env
 
       # Le jeton GitHub expire à la fin du job et n'est pas conservé sur le VPS.
@@ -94,7 +94,6 @@ jobs:
             docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin
             docker compose -f docker-compose.prod.yml pull
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
-            docker compose -f docker-compose.prod.yml up -d --no-deps --force-recreate caddy
           "
 
       - name: Vérifier /api/health

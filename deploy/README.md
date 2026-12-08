@@ -20,10 +20,9 @@ La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. 
 
 ## Une seule fois
 
-1. [Préparer le VPS](vps/README.md).
-2. Vérifier que rien d'autre n'écoute sur les ports 80 et 443 du VPS : `sudo ss -ltnp | grep -E ':(80|443) '`.
-3. Créer l'enregistrement DNS **A** du domaine vers l'IP du VPS.
-4. Sur ton poste :
+1. Sur le VPS, créer le dossier de l'appli : `sudo install -d -o "$USER" -g "$USER" -m 750 /opt/mdsu`. Docker, Traefik et le réseau `frontend` sont déjà en place. Le [script de préparation](vps/README.md) sert à un VPS neuf : sur celui-ci, ses mises à jour système peuvent redémarrer les autres services.
+2. Créer l'enregistrement DNS **A** du domaine vers l'IP du VPS.
+3. Sur ton poste :
 
    ```bash
    ./deploy/github-secrets.sh demo.mondomaine.fr
@@ -43,7 +42,8 @@ Sur le VPS :
 ```bash
 cd /opt/mdsu
 docker compose -f docker-compose.prod.yml ps -a
-docker compose -f docker-compose.prod.yml logs --tail 50 migrate app caddy
+docker compose -f docker-compose.prod.yml logs --tail 50 migrate app
+docker logs --tail 50 traefik-traefik-1
 ```
 
 ## Changer le mot de passe de la base

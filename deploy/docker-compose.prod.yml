@@ -1,6 +1,7 @@
 # Production (démo, données fictives uniquement). Issue #9.
-# Copié dans /opt/mdsu sur le VPS par le workflow « Déployer », avec le Caddyfile et le .env.
-# Seul Caddy publie des ports. Ne jamais ajouter ici Adminer ni un port pour la base.
+# Copié dans /opt/mdsu sur le VPS par le workflow « Déployer », avec le .env.
+# Le HTTPS est assuré par le Traefik déjà en place sur le VPS (réseau « frontend ») :
+# aucun port n'est publié ici. Ne jamais ajouter Adminer ni un port pour la base.
 name: mdsu-prod
 
 services:
@@ -36,25 +37,27 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    environment:
-      DOMAIN: ${DOMAIN:?}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Certificats : à conserver, Let's Encrypt limite le nombre de demandes
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - app
+    networks:
+      - default
+      - frontend
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: frontend
+      traefik.http.routers.mdsu.rule: Host(`${DOMAIN:?}`)
+      traefik.http.routers.mdsu.entrypoints: websecure
+      traefik.http.routers.mdsu.tls: "true"
+      traefik.http.routers.mdsu.tls.certresolver: ovhcloud
+      traefik.http.routers.mdsu.middlewares: mdsu-headers
+      traefik.http.middlewares.mdsu-headers.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.mdsu-headers.headers.frameDeny: "true"
+      traefik.http.middlewares.mdsu-headers.headers.referrerPolicy: strict-origin-when-cross-origin
+      traefik.http.middlewares.mdsu-headers.headers.stsSeconds: "31536000"
+      traefik.http.services.mdsu.loadbalancer.server.port: "3000"
 
 volumes:
   db-data:
-  caddy-data:
-  caddy-config:
+
+networks:
+  # Créé par le Traefik du VPS. La base n'y est pas connectée.
+  frontend:
+    external: true
