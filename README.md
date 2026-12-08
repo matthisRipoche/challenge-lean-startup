@@ -111,6 +111,7 @@ Les données de santé (suivi mental) vont dans le schéma PostgreSQL `mental`, 
 - [Cahier des charges fonctionnel](docs/cahier-des-charges-fonctionnel.md) : exigences EF-xx et règles RG-xx
 - [Analyse du besoin et des technos](docs/analyse-besoin-et-technos.md)
 - [Justification de la stack](docs/justification-stack.md)
+- [Préparer le VPS OVH](docs/deploiement-vps.md)
 - [Inventaire RGPD](docs/rgpd-inventaire.md)
 - [Diagrammes UML](docs/uml/)
 
