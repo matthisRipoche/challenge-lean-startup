@@ -24,6 +24,7 @@ jobs:
       DOMAIN: ${{ vars.DOMAIN }}
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
 
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +35,7 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
-          for nom in DOMAIN SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS POSTGRES_PASSWORD; do
+          for nom in DOMAIN SSH_HOST SSH_USER SSH_PORT SSH_PRIVATE_KEY SSH_KNOWN_HOSTS POSTGRES_PASSWORD; do
             [ -n "${!nom}" ] || { echo "::error::$nom manquant dans l'environnement production"; exit 1; }
           done
           [[ "$POSTGRES_PASSWORD" =~ ^[A-Za-z0-9]{24,}$ ]] \
@@ -61,6 +62,7 @@ jobs:
           install -m 700 -d ~/.ssh
           (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519)
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  Port %s\n' "$SSH_PORT" > ~/.ssh/config
 
       - name: Copier la configuration sur le VPS
         env:

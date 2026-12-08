@@ -109,13 +109,15 @@ step "6. Pare-feu (ufw)"
 info "Ports actuellement en écoute sur le VPS :"
 ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ' | sed 's/^/    /'
 echo
-info "Seront ouverts : 22 (SSH), 80 et 443 (HTTP/HTTPS)${EXTRA_PORTS:+, et $EXTRA_PORTS}."
+SSH_PORTS="$(sshd -T | awk '$1 == "port" { print $2 }' | tr '\n' ' ')"
+[ -n "$SSH_PORTS" ] || { echo "Port SSH introuvable : pare-feu non modifié." >&2; exit 1; }
+info "Seront ouverts : ${SSH_PORTS}(SSH), 80 et 443 (HTTP/HTTPS)${EXTRA_PORTS:+, et $EXTRA_PORTS}."
 info "Si un autre projet du VPS utilise un autre port, relance avec EXTRA_PORTS=\"…\"."
 info "Note : les ports publiés par Docker contournent ufw. Ne publie jamais le port de la base."
 if confirm "Activer le pare-feu avec ces règles ?"; then
   ufw default deny incoming >/dev/null
   ufw default allow outgoing >/dev/null
-  ufw allow OpenSSH >/dev/null
+  for port in $SSH_PORTS; do ufw allow "$port/tcp" >/dev/null; done
   ufw allow 80/tcp >/dev/null
   ufw allow 443/tcp >/dev/null
   for port in $EXTRA_PORTS; do ufw allow "$port/tcp" >/dev/null; done

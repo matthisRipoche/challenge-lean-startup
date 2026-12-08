@@ -13,7 +13,7 @@ Guide à suivre **par un membre de l'équipe**, sur son poste puis sur le VPS. L
 | 3. Docker | Docker et Docker Compose depuis le dépôt officiel, utilisateur ajouté au groupe `docker` |
 | 4. Dossier de l'appli | `/opt/mdsu`, appartenant à l'utilisateur SSH |
 | 5. SSH par clé uniquement | Désactive le mot de passe et la connexion root, **seulement si une clé est déjà installée**, après confirmation, et en annulant si la configuration est invalide |
-| 6. Pare-feu | `ufw` : ports 22, 80 et 443 ouverts, le reste fermé, **après confirmation** et en affichant d'abord les ports déjà utilisés |
+| 6. Pare-feu | `ufw` : ports SSH (détecté), 80 et 443 ouverts, le reste fermé, **après confirmation** et en affichant d'abord les ports déjà utilisés |
 
 ## Avant de commencer
 
@@ -29,7 +29,7 @@ Guide à suivre **par un membre de l'équipe**, sur son poste puis sur le VPS. L
    ssh-copy-id vpsperso
    ```
 
-2. **Repérer les autres projets du VPS.** Si d'autres sites ou conteneurs y tournent sur d'autres ports que 22, 80 et 443, note ces ports : il faudra les garder ouverts avec `EXTRA_PORTS`.
+2. **Repérer les autres projets du VPS.** Si d'autres sites ou conteneurs y tournent sur d'autres ports que celui de SSH, 80 et 443, note ces ports : il faudra les garder ouverts avec `EXTRA_PORTS`.
 
 ## Lancer le script
 
@@ -63,7 +63,7 @@ Déconnecte-toi, reconnecte-toi, puis :
 
 ```bash
 docker ps                 # fonctionne sans sudo
-sudo ufw status           # 22, 80, 443 (et tes ports supplémentaires) en ALLOW
+sudo ufw status           # port SSH, 80, 443 (et tes ports supplémentaires) en ALLOW
 sudo sshd -T | grep -E "passwordauthentication|permitrootlogin"   # no / no
 systemctl is-active unattended-upgrades                           # active
 ```

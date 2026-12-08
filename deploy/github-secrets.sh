@@ -19,14 +19,19 @@ config() { ssh -G "$ALIAS" | awk -v cle="$1" '$1 == cle { print $2; exit }'; }
 HOST="$(config hostname)"
 SSH_LOGIN="$(config user)"
 PORT="$(config port)"
-[ "$PORT" = 22 ] || { echo "Le port SSH $PORT n'est pas géré par le workflow (22 attendu)." >&2; exit 1; }
 
 # Empreinte déjà vérifiée par tes connexions précédentes
 HOSTKEY_ALIAS="$(config hostkeyalias)"
-KNOWN_HOSTS="$(ssh-keygen -F "${HOSTKEY_ALIAS:-$HOST}" | grep -v '^#' || true)"
-[ -n "$KNOWN_HOSTS" ] || { echo "$HOST absent de ~/.ssh/known_hosts : connecte-toi une fois (ssh $ALIAS)." >&2; exit 1; }
+# known_hosts note un port autre que 22 sous la forme [hôte]:port
+NOM="$HOST"
+[ "$PORT" = 22 ] || NOM="[$HOST]:$PORT"
+empreintes() { ssh-keygen -F "$1" | awk -v nom="$NOM" '!/^[#@]/ { $1 = nom; print }'; }
+# Comme ssh : à défaut d'entrée avec le port, celle de l'hôte seul
+KNOWN_HOSTS="$(empreintes "${HOSTKEY_ALIAS:-$NOM}" || true)"
+[ -n "$KNOWN_HOSTS" ] || KNOWN_HOSTS="$(empreintes "${HOSTKEY_ALIAS:-$HOST}" || true)"
+[ -n "$KNOWN_HOSTS" ] || { echo "$NOM absent de ~/.ssh/known_hosts : connecte-toi une fois (ssh $ALIAS)." >&2; exit 1; }
 
-echo "Dépôt : $REPO — VPS : $SSH_LOGIN@$HOST — domaine : $DOMAIN"
+echo "Dépôt : $REPO — VPS : $SSH_LOGIN@$HOST (port $PORT) — domaine : $DOMAIN"
 read -r -p "Écrire ces secrets dans GitHub ? [o/N] " reponse
 [[ "$reponse" =~ ^[oOyY]$ ]] || exit 0
 
@@ -41,6 +46,7 @@ gh api -X POST "repos/$REPO/environments/$ENVIRONNEMENT/deployment-branch-polici
 gh variable set DOMAIN --env "$ENVIRONNEMENT" --body "$DOMAIN"
 printf '%s' "$HOST" | gh secret set SSH_HOST --env "$ENVIRONNEMENT"
 printf '%s' "$SSH_LOGIN" | gh secret set SSH_USER --env "$ENVIRONNEMENT"
+printf '%s' "$PORT" | gh secret set SSH_PORT --env "$ENVIRONNEMENT"
 printf '%s\n' "$KNOWN_HOSTS" | gh secret set SSH_KNOWN_HOSTS --env "$ENVIRONNEMENT"
 gh secret set SSH_PRIVATE_KEY --env "$ENVIRONNEMENT" < "$KEY"
 
