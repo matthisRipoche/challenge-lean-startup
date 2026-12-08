@@ -28,7 +28,7 @@
 **Coach**
 - Je crée mon équipe et j'invite mes joueurs.
 - Je choisis le sport de mon équipe et je pars de son modèle de stats, puis je crée mes propres types (nom, code court, compteur ou réussite).
-- Je crée les matchs et les entraînements, j'importe la vidéo et je saisis les actions de chaque joueur. Je suis le seul à faire l'analyse vidéo.
+- Je crée les matchs et les entraînements. Je saisis les actions de chaque joueur, en regardant la vidéo importée ou directement sans vidéo. Je suis le seul à saisir les stats.
 - Je vois les stats de l'équipe et des joueurs, le moral moyen de l'équipe, et le suivi mental de ceux qui le partagent.
 
 ### Exigences non fonctionnelles
@@ -66,7 +66,7 @@ Schéma public (pas de santé)
   stat_type        id, team_id, nom, code, mode (compteur | reussite), ordre, archive
   session          id, team_id, type (entrainement | match), debut, adversaire, domicile
   video            id, session_id, cle_stockage, importee_par, importee_le, supprimee_le
-  stat_event       id, session_id, player_id, stat_type_id, resultat (reussi | rate | null), temps_video_s, saisi_par
+  stat_event       id, session_id, player_id, stat_type_id, resultat (reussi | rate | null), temps_video_s (null sans vidéo), saisi_par
   consent          user_id, version_texte, accorde_le, retire_le
   sharing          user_id, partage_ressenti, partage_avis, partage_commentaires (bool), modifie_le
   feedback         id, user_id, message, cree_le
@@ -141,7 +141,7 @@ Pour rester portable dès le premier jour :
 |---|---|
 | J1 | Mise en place : Next, Tailwind, shadcn, Drizzle et Neon, Better Auth, schémas et migrations, seed, déploiement Vercel, manifeste PWA. Inscription avec date de naissance et accord parental |
 | J2 | Équipe et choix du sport, invitation par code, rôles coach et joueur, modèles de stats par sport, types personnalisés, création des séances |
-| J3 | Import vidéo direct vers le stockage, lecteur, saisie des actions horodatées, correction d'une action, suppression de la vidéo |
+| J3 | Saisie sans vidéo (grille joueurs × types), puis import vidéo direct vers le stockage, lecteur, saisie des actions horodatées, correction d'une action, suppression de la vidéo |
 | J4 | Calcul et affichage des stats (par match, par mois, progression), consentement au suivi mental et choix du partage, check-in, avis sur le match |
 | J5 | Suivi (évolution, fiche de match, constats), vue coach avec filtrage du partage, moral moyen, filet de sécurité, paramètres (partage, retrait, export, suppression), tuto, guide de tournage, tests Vitest |
 
@@ -151,7 +151,7 @@ Les 2 jours restants servent de marge et de recette sur téléphone. Le planning
 
 | Risque | Parade |
 |---|---|
-| Le planning déborde | Couper dans cet ordre : formulaire de retours, constats mental et performance (garder la fiche de match), graphiques (garder des tableaux), upload multipart (limiter la taille pour la démo) |
+| Le planning déborde | Couper dans cet ordre : formulaire de retours, constats mental et performance (garder la fiche de match), graphiques (garder des tableaux), upload multipart (limiter la taille pour la démo). En dernier recours, garder seulement la saisie sans vidéo |
 | Vidéo de mauvaise qualité ou illisible | Guide de tournage (angle, lumière, format compatible), correction manuelle des actions |
 | Saisie trop longue pour le coach | Codes courts, boutons gros, saisie sans mettre la vidéo en pause |
 | Fuite de données mentales ou de vidéos | Tests Vitest du partage d'abord, bucket privé, URL signées courtes |

@@ -31,7 +31,7 @@ L'application doit :
 
 - Comptes, équipes, invitation par code, accord parental sous 18 ans
 - Types de stats personnalisés par le coach, modèles par sport
-- Séances (matchs et entraînements), import vidéo et analyse manuelle par le coach
+- Séances (matchs et entraînements), saisie des stats par le coach, avec ou sans vidéo
 - Stats par joueur, par match et par mois
 - Consentement au suivi mental et choix du partage avec le coach
 - Check-in mental, avis du joueur sur ses matchs, suivi dans le temps et lien avec les stats
@@ -58,7 +58,7 @@ L'application doit :
 | Acteur | Description |
 |---|---|
 | **Joueur** | Sportif amateur, cible principale. Consulte ses stats, fait son suivi mental, choisit ce qu'il partage |
-| **Coach** | Entraîneur d'une équipe. Crée l'équipe, les types de stats et les séances, fait seul l'analyse vidéo |
+| **Coach** | Entraîneur d'une équipe. Crée l'équipe, les types de stats et les séances, est le seul à saisir les stats (avec ou sans vidéo) |
 | **Parent** | Donne son accord pour un joueur de moins de 18 ans. N'a pas de compte dans le MVP |
 | **Personnes filmées** | Adversaires, arbitre, public. N'utilisent pas l'appli, mais sont concernées par le droit à l'image |
 
@@ -123,7 +123,9 @@ Priorité : **P1** = indispensable au MVP, **P2** = à faire si le temps le perm
 | EF-31 | Le coach crée un entraînement : date et heure | P1 | L'entraînement apparaît dans le calendrier de l'équipe |
 | EF-32 | Le coach modifie ou supprime une séance | P2 | La suppression d'un match supprime aussi sa vidéo et ses actions, après confirmation |
 
-### 4.5 Vidéo et analyse (coach)
+### 4.5 Saisie des stats et vidéo (coach)
+
+La vidéo est facultative : le coach peut saisir les stats avec la vidéo (EF-41 à EF-45) ou sans (EF-49). Les deux modes créent les mêmes actions et donnent les mêmes stats.
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
@@ -134,8 +136,9 @@ Priorité : **P1** = indispensable au MVP, **P2** = à faire si le temps le perm
 | EF-44 | Saisir une action pendant la lecture : joueur, type de stat, résultat (réussi ou raté pour le mode réussite) | P1 | L'action est enregistrée avec le temps de la vidéo. La saisie est possible sans mettre en pause. 3 taps au maximum par action |
 | EF-45 | Voir la liste des actions saisies et revenir au moment d'une action | P1 | Un tap sur une action place la vidéo à son temps |
 | EF-46 | Corriger ou supprimer une action | P1 | Les stats sont recalculées immédiatement |
-| EF-47 | Marquer l'analyse comme terminée | P1 | Les stats du match sont publiées aux joueurs. La vidéo est supprimée du stockage, après confirmation |
+| EF-47 | Marquer la saisie comme terminée | P1 | Les stats du match sont publiées aux joueurs. S'il y a une vidéo, elle est supprimée du stockage, après confirmation |
 | EF-48 | Suppression automatique des vidéos non clôturées | P2 | Après une durée à fixer (proposition : 30 jours) |
+| EF-49 | Saisir les stats sans vidéo | P1 | Grille joueurs × types de stats. Un tap sur « + » (compteur) ou sur « réussi » / « raté » (réussite) crée une action, sans temps de vidéo. Le dernier tap peut être annulé. Utilisable pendant ou après le match, sur téléphone |
 
 ### 4.6 Stats et progression
 
@@ -226,7 +229,8 @@ Priorité : **P1** = indispensable au MVP, **P2** = à faire si le temps le perm
 | RG-06 | **Filet de sécurité** : 3 check-ins de suite avec une moyenne ≤ 2 (le stress est inversé), ou le joueur indique explicitement que ça ne va pas |
 | RG-07 | **Données absentes** : une donnée non partagée, non collectée ou supprimée s'affiche « non partagé » côté coach, jamais 0 |
 | RG-08 | **Type de stat utilisé** : archivable, renommable, mais ni supprimable ni modifiable dans son mode |
-| RG-09 | **Publication des stats** : les joueurs voient les stats d'un match quand le coach a marqué l'analyse comme terminée |
+| RG-09 | **Publication des stats** : les joueurs voient les stats d'un match quand le coach a marqué la saisie comme terminée |
+| RG-15 | **Saisie sans vidéo** : une action saisie sans vidéo n'a pas de temps de vidéo. Elle compte exactement comme une action saisie sur la vidéo. Un même match peut mélanger les deux modes |
 | RG-10 | **Âge** : calculé à partir de la date de naissance. Moins de 18 ans → accord parental obligatoire |
 | RG-11 | **Modèles de stats** : définis dans la configuration de l'appli. À la création d'une équipe, les types retenus sont copiés et deviennent des types ordinaires de l'équipe. Modifier un modèle ne change jamais les équipes existantes. Ajouter un sport ne demande qu'un nouveau modèle |
 | RG-12 | **Tendance** d'une réponse du check-in : moyenne des 7 derniers jours comparée aux 7 jours précédents. Écart ≥ 0,5 → « en hausse » ou « en baisse », sinon « stable ». Il faut au moins 3 check-ins sur chaque période |
@@ -239,7 +243,7 @@ Les questions du suivi mental et les seuils de RG-06, RG-12 et RG-13 sont des pr
 
 | ID | Exigence |
 |---|---|
-| ENF-01 | PWA installable sur Android et iOS, conçue d'abord pour le mobile. L'analyse vidéo est aussi utilisable sur ordinateur |
+| ENF-01 | PWA installable sur Android et iOS, conçue d'abord pour le mobile. La saisie sur vidéo est aussi utilisable sur ordinateur |
 | ENF-02 | Check-in ≤ 30 s, avis de match ≤ 1 min, prise en main ≤ 5 min |
 | ENF-03 | Interface en français, tutoiement, ton de l'entraînement, aucun vocabulaire médical |
 | ENF-04 | Accessibilité : contrastes suffisants, cibles tactiles de 44 px minimum |
@@ -271,7 +275,7 @@ Les questions du suivi mental et les seuils de RG-06, RG-12 et RG-13 sont des pr
 
 | Terme | Définition |
 |---|---|
-| Action | Un geste de jeu saisi par le coach sur la vidéo : joueur, type de stat, résultat, temps |
+| Action | Un geste de jeu saisi par le coach, sur la vidéo ou sans : joueur, type de stat, résultat, temps de vidéo s'il y en a une |
 | Avis sur mon match | Ce que le joueur dit de son match : note de sa performance, pression, concentration, commentaires |
 | Catégorie de partage | Partie du suivi mental que le joueur choisit de montrer ou non à son coach : ressenti, avis, commentaires |
 | Check-in | Questionnaire de 30 s sur l'état mental : humeur, stress, confiance, motivation, sommeil |

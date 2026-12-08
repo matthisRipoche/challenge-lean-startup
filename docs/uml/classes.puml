@@ -53,7 +53,7 @@ package "Compte et jeu" {
   }
   class Action {
     résultat : réussi | raté
-    tempsVidéo
+    tempsVidéo [0..1]
   }
 }
 

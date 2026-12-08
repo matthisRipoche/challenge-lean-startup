@@ -6,7 +6,7 @@ skinparam ParticipantBorderColor #4A6FA5
 skinparam ArrowColor #4A6FA5
 hide footbox
 
-title Séquence : analyse vidéo d'un match
+title Séquence : saisie des stats d'un match
 
 actor "Coach" as C
 participant "Appli" as A
@@ -15,25 +15,29 @@ participant "Stockage vidéo" as V
 database "Base de données" as B
 actor "Joueur" as J
 
-== Import ==
-C -> A : confirme avoir informé les personnes filmées
-C -> A : choisit la vidéo du match
-A -> S : demander une adresse d'envoi
-S --> A : adresse signée (quelques minutes)
-A -> V : envoyer la vidéo directement
-V --> A : vidéo reçue
+== Import (facultatif) ==
+opt avec vidéo
+  C -> A : confirme avoir informé les personnes filmées
+  C -> A : choisit la vidéo du match
+  A -> S : demander une adresse d'envoi
+  S --> A : adresse signée (quelques minutes)
+  A -> V : envoyer la vidéo directement
+  V --> A : vidéo reçue
+end
 
-== Analyse ==
+== Saisie ==
 loop pour chaque action
   C -> A : joueur + type de stat + résultat
-  A -> S : enregistrer l'action (temps de la vidéo)
+  A -> S : enregistrer l'action\n(temps de la vidéo s'il y en a une)
   S -> B : action
 end
 
 == Clôture ==
-C -> A : analyse terminée
-A -> S : clôturer l'analyse
-S -> V : supprimer la vidéo
+C -> A : saisie terminée
+A -> S : clôturer la saisie
+opt avec vidéo
+  S -> V : supprimer la vidéo
+end
 S -> B : publier les stats du match
 
 == Le joueur consulte ==

@@ -15,11 +15,13 @@ Source : [sequence-consentement.puml](sequence-consentement.puml). Exigences : E
 - Le serveur refuse tout check-in sans consentement valide (RG-03).
 - Quand le coach consulte un joueur, le **serveur** filtre selon le partage avant de répondre. L'appli du coach ne reçoit jamais une donnée non partagée.
 
-## Analyse vidéo d'un match
+## Saisie des stats d'un match
 
-![Séquence analyse vidéo](sequence-analyse-video.png)
+![Séquence saisie des stats](sequence-analyse-video.png)
 
-Source : [sequence-analyse-video.puml](sequence-analyse-video.puml). Exigences : EF-40 à EF-47, EF-50, RG-01, RG-02, RG-09.
+Source : [sequence-analyse-video.puml](sequence-analyse-video.puml). Exigences : EF-40 à EF-49, EF-50, RG-01, RG-02, RG-09, RG-15.
+
+- La vidéo est facultative : les blocs « opt » ne s'exécutent que s'il y a une vidéo. Sans vidéo, le coach saisit les actions directement, et elles n'ont pas de temps de vidéo.
 
 - La vidéo part **directement** du téléphone vers le stockage, avec une adresse signée valable quelques minutes. Elle ne passe pas par le serveur.
 - À la clôture, la vidéo est supprimée et les stats sont publiées.

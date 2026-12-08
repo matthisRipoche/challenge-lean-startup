@@ -2,7 +2,7 @@
 
 **Problématique** : « Comment aider les sportifs amateurs à entraîner leur mental et à comprendre son impact sur leurs performances ? »
 
-PWA **multisport** pour sportifs amateurs en club ou en association (sports collectifs, volley en priorité). Le coach importe la vidéo des matchs et en tire les stats de chaque joueur. Le joueur suit son état mental et donne son avis sur ses matchs, avec son consentement. Il voit le lien entre son mental et ses performances. Il choisit ce qu'il partage avec son coach.
+PWA **multisport** pour sportifs amateurs en club ou en association (sports collectifs, volley en priorité). Le coach saisit les stats de chaque joueur, en regardant la vidéo du match ou sans vidéo. Le joueur suit son état mental et donne son avis sur ses matchs, avec son consentement. Il voit le lien entre son mental et ses performances. Il choisit ce qu'il partage avec son coach.
 
 Langue de l'interface et des contenus : français.
 
@@ -18,7 +18,7 @@ Langue de l'interface et des contenus : français.
 ## Rôles
 
 - **Joueur** (cible principale) : consulte ses stats, fait son check-in mental, donne son avis sur ses matchs et gère son consentement et son partage. Il ne saisit pas de stats et n'importe pas de vidéo. Sans équipe, il n'a accès qu'au suivi mental : ses stats apparaissent quand il rejoint une équipe.
-- **Coach** : crée une équipe, invite des joueurs par code, définit les types de stats, importe les vidéos et **fait seul l'analyse vidéo**. Il ne voit le suivi mental d'un joueur que si celui-ci l'a partagé.
+- **Coach** : crée une équipe, invite des joueurs par code, définit les types de stats et **est le seul à saisir les stats**, avec ou sans vidéo. Il ne voit le suivi mental d'un joueur que si celui-ci l'a partagé.
 
 ## Contrainte : MVP en 1 semaine
 
@@ -29,7 +29,7 @@ Toujours choisir la solution la plus simple qui marche. Pas d'abstraction antici
 1. **Comptes** : inscription avec date de naissance. Moins de 18 ans : accord parental requis (voir RGPD).
 2. **Équipe** : le coach crée l'équipe, choisit son sport et invite par code.
 3. **Types de stats personnalisés** : à la création de l'équipe, le coach part du modèle de son sport (ou d'aucun modèle). Il crée ensuite, renomme, réordonne et archive librement les types de stats de son équipe.
-4. **Séances, matchs et vidéo** : le coach crée les matchs (date, adversaire, domicile ou extérieur) et les entraînements (date). Pour un match, il importe la vidéo et la regarde dans l'appli en saisissant les actions horodatées de chaque joueur.
+4. **Séances et saisie des stats** : le coach crée les matchs (date, adversaire, domicile ou extérieur) et les entraînements (date). Pour un match, il saisit les actions de chaque joueur, de deux façons : en regardant la vidéo importée dans l'appli, ou directement sans vidéo.
 5. **Stats** : totaux et pourcentage de réussite par type, par match et par mois, avec la progression visible. Le joueur voit les siennes, le coach celles de toute l'équipe.
 6. **Consentement au suivi mental**, puis **choix du partage avec le coach** (voir « Suivi mental »).
 7. **Check-in mental** de 30 s, proposé avant chaque séance.
@@ -78,12 +78,13 @@ Modèles du MVP (propositions à valider par des coachs de chaque sport) :
 | Handball | Tir (réussite), Passe décisive (compteur), Arrêt (compteur), Perte de balle (compteur), Exclusion 2 min (compteur) |
 | Rugby | Plaquage (réussite), Touche (réussite), Essai (compteur), Franchissement (compteur), Pénalité concédée (compteur) |
 
-## Vidéo
+## Saisie des stats et vidéo
 
-- Import depuis le téléphone, envoi **direct** vers un stockage d'objets dans l'UE (URL signée), jamais en passant par le serveur Next.
+- **La vidéo est facultative.** Sans vidéo, le coach saisit les stats sur une grille joueurs × types de stats, pendant ou après le match : un tap sur « + » (compteur) ou sur « réussi / raté » (réussite) crée une action, sans temps de vidéo. Les stats calculées sont les mêmes qu'avec la vidéo.
+- Avec la vidéo : import depuis le téléphone, envoi **direct** vers un stockage d'objets dans l'UE (URL signée), jamais en passant par le serveur Next.
 - Saisie : pendant la lecture, choisir le joueur, le type de stat et le résultat (pour le mode `reussite`). L'action est enregistrée avec le temps de la vidéo.
-- **Seul le coach** importe, regarde et analyse la vidéo. Les stats arrivent « quelques jours après le match », au rythme de sa saisie manuelle. Le joueur ne voit que les stats qui en sortent.
-- **Droit à l'image** : avant l'import, un écran rappelle d'informer les équipes et l'arbitre. La vidéo n'est visible que par le coach qui l'a importée. Elle est **supprimée après l'analyse** (bouton « analyse terminée », ou automatiquement après une durée à fixer) : seules les stats restent.
+- **Seul le coach** saisit les stats et importe, regarde et analyse la vidéo. Le joueur ne voit que les stats qui en sortent, une fois que le coach a marqué la saisie comme terminée.
+- **Droit à l'image** : avant l'import, un écran rappelle d'informer les équipes et l'arbitre. La vidéo n'est visible que par le coach qui l'a importée. Elle est **supprimée après l'analyse** (bouton « saisie terminée », ou automatiquement après une durée à fixer) : seules les stats restent.
 - Une vidéo de mauvaise qualité donne des stats fausses : la correction manuelle d'une action saisie doit rester possible.
 
 ## Suivi mental

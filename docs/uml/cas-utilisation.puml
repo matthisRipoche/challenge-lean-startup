@@ -21,7 +21,7 @@ rectangle "Application" {
   usecase "Donner son avis sur un match" as UC5
   usecase "Consulter ses stats\net son suivi" as UC6
   usecase "Créer l'équipe\net les types de stats" as UC7
-  usecase "Analyser la vidéo d'un match" as UC8
+  usecase "Saisir les stats d'un match\n(avec ou sans vidéo)" as UC8
   usecase "Consulter les stats\net le suivi partagé" as UC9
 }
 
