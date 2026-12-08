@@ -94,7 +94,7 @@ Les **modèles de stats par sport** ne sont pas en base : ils vivent dans un fic
 | UI | **Tailwind CSS** + **shadcn/ui** | Composants accessibles, mobiles, rapides à assembler | Une librairie de composants lourde (MUI) |
 | Graphiques | **Recharts** (via les composants chart de shadcn/ui) | Progression mensuelle, évolution du mental | — |
 | Base de données | **PostgreSQL** | Standard, disponible chez les hébergeurs HDS, schémas séparés | NoSQL : se prête mal aux relations |
-| ORM | **Drizzle ORM** | Proche du SQL, gère plusieurs schémas, migrations simples | Prisma : plus lourd en multi-schémas |
+| ORM | **Prisma** | Maîtrisé par le développeur, client typé, migrations, Prisma Studio, gère plusieurs schémas (`multiSchema`), adaptateur Better Auth | Drizzle : plus léger mais moins connu de l'équipe |
 | Authentification | **Better Auth** (e-mail + mot de passe) | Auto-hébergée dans notre base | Clerk, Auth0 (données aux États-Unis), Supabase Auth (dépendance) |
 | Stockage vidéo | **Stockage d'objets compatible S3** dans l'UE (ex. **Scaleway Object Storage**, Paris) + **AWS SDK S3** pour les URL signées | Envoi direct depuis le téléphone, accès privé, portable | Vercel Blob : lié à Vercel ; envoi via le serveur : limite de taille des requêtes |
 | Envoi des vidéos | **Upload multipart** côté navigateur (URL signées par morceau) | Fichiers de plusieurs centaines de Mo, reprise en cas de coupure | Un envoi en une seule requête |
@@ -139,7 +139,7 @@ Pour rester portable dès le premier jour :
 
 | Jour | Contenu |
 |---|---|
-| J1 | Mise en place : Next, Tailwind, shadcn, Drizzle et Neon, Better Auth, schémas et migrations, seed, déploiement Vercel, manifeste PWA. Inscription avec date de naissance et accord parental |
+| J1 | Mise en place : Next, Tailwind, shadcn, Prisma et Neon, Better Auth, schémas et migrations, seed, déploiement Vercel, manifeste PWA. Inscription avec date de naissance et accord parental |
 | J2 | Équipe et choix du sport, invitation par code, rôles coach et joueur, modèles de stats par sport, types personnalisés, création des séances |
 | J3 | Saisie sans vidéo (grille joueurs × types), puis import vidéo direct vers le stockage, lecteur, saisie des actions horodatées, correction d'une action, suppression de la vidéo |
 | J4 | Calcul et affichage des stats (par match, par mois, progression), consentement au suivi mental et choix du partage, check-in, avis sur le match |

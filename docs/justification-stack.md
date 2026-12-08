@@ -28,7 +28,7 @@ Chaque choix technique répond à au moins une de ces contraintes. Elles viennen
 | Framework | **Next.js** (App Router) + **TypeScript** | C1, C3 |
 | Interface | **Tailwind CSS** + **shadcn/ui** + **Recharts** | C1, C2 |
 | Base de données | **PostgreSQL** | C3, C5, C6 |
-| Accès à la base | **Drizzle ORM** + **Zod** | C1, C3 |
+| Accès à la base | **Prisma** + **Zod** | C1, C3 |
 | Authentification | **Better Auth** | C3, C5 |
 | Stockage des vidéos | **Stockage compatible S3** en France (ex. Scaleway Object Storage) | C4, C5, C6 |
 | Hébergement de la démo | **Vercel** + **Neon** (régions UE), données fictives | C1, C7 |
@@ -70,16 +70,19 @@ La veille de l'équipe hésitait entre plusieurs bases. Comparaison sur nos beso
 | Relations équipe → séances → actions → joueurs | Oui | Oui | Mal adapté |
 | Séparer les données mentales dans un **schéma** à part, dans la même base | Oui | Non : il faut une seconde base | Non |
 | Offre managée chez les hébergeurs HDS français | Oui | Oui | Rare |
-| Support par Drizzle et Better Auth | Oui | Oui | Partiel |
+| Support par Prisma et Better Auth | Oui | Oui | Partiel |
 
 **Pourquoi PostgreSQL** : il permet de ranger les données mentales (check-ins, avis) dans un schéma séparé, avec ses propres droits d'accès, tout en restant dans la même base. C'est la façon la plus simple de respecter la séparation demandée par le RGPD (C3). MariaDB ferait l'affaire, mais demanderait une seconde base de données à gérer. Les bases NoSQL se prêtent mal aux nombreuses relations de notre modèle.
 
-### 3.4 Drizzle ORM et Zod
+### 3.4 Prisma et Zod
 
-- **Drizzle** décrit les tables en TypeScript et génère les migrations. Il est proche du SQL, léger, et gère plusieurs schémas PostgreSQL (C1, C3).
+- **Prisma** décrit les tables dans un fichier de schéma lisible, génère les migrations et un client entièrement typé en TypeScript. C'est l'ORM le plus utilisé de l'écosystème Node.js, celui que le développeur maîtrise : c'est le critère décisif en une semaine (C1).
+- **Prisma Studio** permet de consulter et corriger les données de démo sans écrire de requête.
+- **Plusieurs schémas PostgreSQL** : Prisma sait répartir les tables entre le schéma public et le schéma des données mentales (option `multiSchema`, à activer selon la version utilisée) (C3).
+- **Better Auth** fournit un adaptateur Prisma : les comptes utilisent le même outil que le reste.
 - **Zod** valide chaque donnée reçue par le serveur : une note de check-in doit être entre 1 et 5, un commentaire ne doit pas dépasser 280 caractères. Aucune donnée n'est enregistrée sans être vérifiée.
 
-**Alternative écartée** : Prisma, plus connu mais plus lourd, et moins direct pour travailler avec plusieurs schémas. Si le développeur le connaît mieux, il peut le remplacer sans rien changer au reste.
+**Alternative écartée** : Drizzle, plus léger et plus proche du SQL, mais moins connu du développeur. Le gain de légèreté ne compense pas le temps d'apprentissage sur une semaine.
 
 ### 3.5 Better Auth pour l'authentification
 
@@ -136,7 +139,7 @@ Pas le temps de tout tester en une semaine. Les tests se concentrent sur ce qui 
 
 | Risque | Parade |
 |---|---|
-| Le développeur ne connaît pas une brique | Chaque brique a une alternative plus connue qui ne change rien au reste (Prisma au lieu de Drizzle, Auth.js au lieu de Better Auth) |
+| Le développeur ne connaît pas une brique | Chaque brique a une alternative plus connue qui ne change rien au reste (Auth.js au lieu de Better Auth) |
 | Le planning déborde | Ordre de coupe défini : formulaire de retours, constats mental et performance, graphiques, puis vidéo (la saisie sans vidéo suffit pour la démo) |
 | Vidéo d'iPhone illisible sur Android | Le guide de tournage conseille le format le plus compatible |
 | Coût de l'hébergement HDS pour le pilote | À chiffrer avant le pilote (option HDS et niveau de support requis chez l'hébergeur) |
