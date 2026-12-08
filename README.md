@@ -118,6 +118,24 @@ Les données de santé (suivi mental) vont dans le schéma PostgreSQL `mental`, 
 - [Inventaire RGPD](docs/rgpd-inventaire.md)
 - [Diagrammes UML](docs/uml/)
 
+## Développer avec Claude Code
+
+Le dépôt fournit un workflow de sous-agents, lancé avec `/feature <EF-xx, issue ou description>` :
+
+1. **planner** (`.claude/agents/planner.md`) : lit le cahier des charges et le code, écrit un plan dans `docs/plans/`. On valide le plan avant la suite.
+2. **dev** (`.claude/agents/dev.md`) : implémente le plan, sans écrire les tests ni commiter.
+3. **testeur** (`.claude/agents/testeur.md`) : écrit les tests Vitest, lance lint, types, tests et build, vérifie les règles RGPD et renvoie les bugs au dev (3 allers-retours au plus).
+
+Chaque agent charge ses skills, installés dans `.claude/skills/` et figés dans `skills-lock.json` :
+
+| Agent | Skills |
+|---|---|
+| planner | `writing-plans` |
+| dev | `vercel-react-best-practices`, `prisma-client-api`, `prisma-cli`, `better-auth-best-practices`, `shadcn`, `systematic-debugging` |
+| testeur | `tdd`, `vitest`, `verification-before-completion` |
+
+Mettre les skills à jour : `npx skills update -p`, puis relire le diff avant de commiter.
+
 ## Contribuer
 
 Les tâches sont dans les [issues GitHub](https://github.com/matthisRipoche/challenge-lean-startup/issues), regroupées par milestone (installation, CI/CD, maquettage, développement).
