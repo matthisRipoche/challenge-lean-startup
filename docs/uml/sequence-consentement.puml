@@ -1,0 +1,44 @@
+@startuml sequence-consentement
+!theme plain
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBorderColor #4A6FA5
+skinparam ArrowColor #4A6FA5
+hide footbox
+
+title Séquence : consentement, partage et consultation par le coach
+
+actor "Joueur" as J
+participant "Appli" as A
+participant "Serveur" as S
+database "Base de données" as B
+actor "Coach" as C
+
+== Consentement et partage ==
+J -> A : accepte le suivi mental
+A -> S : enregistrer le consentement
+S -> B : consentement (date, version du texte)
+J -> A : choisit ce que voit le coach
+A -> S : enregistrer le partage
+S -> B : partage (ressenti : oui, avis : non...)
+
+== Check-in ==
+J -> A : remplit son check-in
+A -> S : envoyer le check-in
+S -> B : consentement valide ?
+alt consentement valide
+  S -> B : enregistrer le check-in
+  S --> A : enregistré
+else pas de consentement
+  S --> A : refusé
+end
+
+== Le coach consulte le joueur ==
+C -> A : ouvre la fiche du joueur
+A -> S : demander le suivi du joueur
+S -> B : lire le partage et les données
+S -> S : filtrer selon le partage
+S --> A : données partagées,\n« non partagé » pour le reste
+A --> C : affiche la fiche
+
+@enduml

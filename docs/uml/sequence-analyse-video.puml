@@ -1,0 +1,47 @@
+@startuml sequence-analyse-video
+!theme plain
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBorderColor #4A6FA5
+skinparam ArrowColor #4A6FA5
+hide footbox
+
+title Séquence : analyse vidéo d'un match
+
+actor "Coach" as C
+participant "Appli" as A
+participant "Serveur" as S
+participant "Stockage vidéo" as V
+database "Base de données" as B
+actor "Joueur" as J
+
+== Import ==
+C -> A : confirme avoir informé les personnes filmées
+C -> A : choisit la vidéo du match
+A -> S : demander une adresse d'envoi
+S --> A : adresse signée (quelques minutes)
+A -> V : envoyer la vidéo directement
+V --> A : vidéo reçue
+
+== Analyse ==
+loop pour chaque action
+  C -> A : joueur + type de stat + résultat
+  A -> S : enregistrer l'action (temps de la vidéo)
+  S -> B : action
+end
+
+== Clôture ==
+C -> A : analyse terminée
+A -> S : clôturer l'analyse
+S -> V : supprimer la vidéo
+S -> B : publier les stats du match
+
+== Le joueur consulte ==
+J -> A : ouvre ses stats
+A -> S : demander ses stats
+S -> B : lire ses actions
+S -> S : calculer totaux et % de réussite
+S --> A : stats du joueur
+A --> J : affiche ses stats
+
+@enduml
