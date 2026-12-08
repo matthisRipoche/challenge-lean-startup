@@ -1,0 +1,108 @@
+# Appli stats et suivi mental pour sportifs amateurs
+
+PWA multisport : le coach saisit les stats de match de chaque joueur, avec ou sans vidéo, et le joueur suit son état mental pour comprendre son impact sur ses performances. Projet du Challenge Lean Startup (My Digital School, décembre 2026).
+
+Contexte complet du projet (produit, MVP, RGPD, stack, règles git) : [AGENTS.md](AGENTS.md).
+
+## Prérequis
+
+- **Node.js** 20 ou plus récent (testé avec Node 24) et **npm**
+- **Docker** avec Docker Compose (pour PostgreSQL en local)
+
+## Installation
+
+```bash
+git clone https://github.com/matthisRipoche/challenge-lean-startup.git
+cd challenge-lean-startup
+cp .env.example .env
+npm install
+```
+
+`npm install` génère aussi le client Prisma (`prisma generate`).
+
+## Lancer le projet
+
+1. **Démarrer la base PostgreSQL** :
+
+   ```bash
+   docker compose up -d db
+   ```
+
+   Elle écoute sur `127.0.0.1:5433`, pour ne pas gêner un autre PostgreSQL local sur le 5432. Le port se change avec `DB_PORT` dans `.env` (et dans `DATABASE_URL`).
+
+2. **Appliquer les migrations** :
+
+   ```bash
+   npm run db:migrate
+   ```
+
+3. **Lancer l'appli** :
+
+   ```bash
+   npm run dev
+   ```
+
+4. Ouvrir [http://localhost:3000](http://localhost:3000) : la page doit afficher **« Base connectée »**. La route [/api/health](http://localhost:3000/api/health) répond `200` si la base répond, `503` sinon.
+
+## Commandes utiles
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production (sortie `standalone`) |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Génère les types des routes puis vérifie TypeScript |
+| `npm run db:migrate` | Crée et applique une migration Prisma |
+| `npm run db:studio` | Ouvre Prisma Studio |
+| `docker compose down` | Arrête la base (les données sont gardées dans un volume) |
+
+## Consulter la base (en local uniquement)
+
+- **Prisma Studio**, pour consulter et corriger les données : `npm run db:studio`.
+- **Adminer**, pour le SQL (équivalent de phpMyAdmin) :
+
+  ```bash
+  docker compose --profile dev up -d adminer
+  ```
+
+  puis [http://localhost:8080](http://localhost:8080) : système **PostgreSQL**, serveur **db**, identifiants de `.env`.
+
+**Ne jamais exposer ces outils sur le VPS.** Pour consulter la base du VPS, passer par un tunnel SSH (`ssh -L 5432:localhost:5432 utilisateur@vps`) et utiliser les outils en local.
+
+## Organisation du code
+
+```
+prisma/
+  schema.prisma        Modèle de données (schémas "public" et "mental")
+  migrations/          Migrations SQL
+src/
+  app/                 Pages et routes (App Router)
+  components/ui/       Composants shadcn/ui
+  lib/db.ts            Client Prisma partagé (serveur uniquement)
+  generated/prisma/    Client Prisma généré (non versionné)
+docs/                  Cahier des charges, analyse technique, RGPD, UML
+```
+
+Les données de santé (suivi mental) vont dans le schéma PostgreSQL `mental`, séparé du reste. Voir [docs/uml/classes.md](docs/uml/classes.md).
+
+## Documentation
+
+- [Cahier des charges fonctionnel](docs/cahier-des-charges-fonctionnel.md) : exigences EF-xx et règles RG-xx
+- [Analyse du besoin et des technos](docs/analyse-besoin-et-technos.md)
+- [Justification de la stack](docs/justification-stack.md)
+- [Inventaire RGPD](docs/rgpd-inventaire.md)
+- [Diagrammes UML](docs/uml/)
+
+## Contribuer
+
+Les tâches sont dans les [issues GitHub](https://github.com/matthisRipoche/challenge-lean-startup/issues), regroupées par milestone (installation, CI/CD, maquettage, développement).
+
+Pour chaque tâche (détail dans [AGENTS.md](AGENTS.md#règles-git)) :
+
+1. Créer une branche depuis `main` à jour : `feat/…`, `fix/…`, `refacto/…`, `docs/…` ou `chore/…`
+2. Faire les modifications sur cette branche
+3. Commiter avec un message `type : description courte`, en citant l'issue (ex. `feat : saisie des stats sans vidéo (#27)`)
+4. Rebaser sur `main` : `git fetch` puis `git rebase origin/main`
+5. Merger dans `main` en avance rapide : `git checkout main` puis `git merge --ff-only <branche>`
+
+**Données** : uniquement des données fictives tant que l'hébergement n'est pas certifié HDS.
