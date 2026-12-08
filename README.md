@@ -72,6 +72,24 @@ npm install
 
 **Ne jamais exposer ces outils sur le VPS.** Pour consulter la base du VPS, passer par un tunnel SSH (`ssh -L 5432:localhost:5432 utilisateur@vps`) et utiliser les outils en local.
 
+## Image de production (Docker)
+
+Le `Dockerfile` a deux cibles :
+
+```bash
+# L'appli (sortie standalone de Next.js, utilisateur non root)
+docker build -t mdsu-app .
+# Les migrations Prisma, à lancer avant l'appli à chaque déploiement
+docker build --target migrate -t mdsu-migrate .
+```
+
+```bash
+docker run --rm -e DATABASE_URL=... mdsu-migrate
+docker run -p 3000:3000 -e DATABASE_URL=... mdsu-app
+```
+
+Les secrets (`DATABASE_URL`…) sont passés au démarrage du conteneur, jamais copiés dans l'image (voir `.dockerignore`).
+
 ## Organisation du code
 
 ```
