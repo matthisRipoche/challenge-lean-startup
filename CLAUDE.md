@@ -1,10 +1,12 @@
-# Appli stats et prévention des blessures pour sportifs amateurs
+# Appli stats et suivi mental pour sportifs amateurs
 
-PWA **multisport** pour sportifs amateurs en club ou en association (sports collectifs, volley en priorité). Le coach importe la vidéo des matchs et en tire les stats de chaque joueur. Le joueur suit sa progression et sa condition physique et mentale, pour éviter les surcharges et les blessures. Le coach (et plus tard un kiné ou un médecin du sport) accède à ce que le joueur choisit de partager sur sa santé.
+**Problématique** : « Comment aider les sportifs amateurs à entraîner leur mental et à comprendre son impact sur leurs performances ? »
+
+PWA **multisport** pour sportifs amateurs en club ou en association (sports collectifs, volley en priorité). Le coach importe la vidéo des matchs et en tire les stats de chaque joueur. Le joueur suit son état mental et donne son avis sur ses matchs, avec son consentement. Il voit le lien entre son mental et ses performances. Il choisit ce qu'il partage avec son coach.
 
 Langue de l'interface et des contenus : français.
 
-**Source de vérité produit** : le Lean Canvas du groupe (« Lean_Canvas_projet_sport », Google Slides). En cas de contradiction avec ce fichier ou avec les docs, le canvas l'emporte : signaler l'écart plutôt que de trancher seul.
+**Source de vérité produit** : le Lean Canvas du groupe (« Lean_Canvas_projet_sport », Google Slides). Exception : depuis le 08/12/2026, le **suivi mental remplace la gestion des blessures** (décision du groupe, à reporter dans le canvas). Pour le reste, en cas de contradiction avec ce fichier ou avec les docs, le canvas l'emporte : signaler l'écart plutôt que de trancher seul.
 
 **Spécifications détaillées** : [docs/cahier-des-charges-fonctionnel.md](docs/cahier-des-charges-fonctionnel.md) (exigences EF-xx, règles de gestion RG-xx). S'y référer par leur ID dans le code et les commits.
 
@@ -15,9 +17,8 @@ Langue de l'interface et des contenus : français.
 
 ## Rôles
 
-- **Joueur** (cible principale) : consulte ses stats et sa progression, fait son check-in et gère son partage. Il ne saisit pas de stats et n'importe pas de vidéo. Sans équipe, il n'a accès qu'au suivi de sa forme : ses stats apparaissent quand il rejoint une équipe.
-- **Coach** : crée une équipe, invite des joueurs par code, définit les types de stats, importe les vidéos et **fait seul l'analyse vidéo**.
-- **Kiné, médecin du sport** : accès choisi par le joueur. Hors MVP.
+- **Joueur** (cible principale) : consulte ses stats, fait son check-in mental, donne son avis sur ses matchs et gère son consentement et son partage. Il ne saisit pas de stats et n'importe pas de vidéo. Sans équipe, il n'a accès qu'au suivi mental : ses stats apparaissent quand il rejoint une équipe.
+- **Coach** : crée une équipe, invite des joueurs par code, définit les types de stats, importe les vidéos et **fait seul l'analyse vidéo**. Il ne voit le suivi mental d'un joueur que si celui-ci l'a partagé.
 
 ## Contrainte : MVP en 1 semaine
 
@@ -28,15 +29,19 @@ Toujours choisir la solution la plus simple qui marche. Pas d'abstraction antici
 1. **Comptes** : inscription avec date de naissance. Moins de 18 ans : accord parental requis (voir RGPD).
 2. **Équipe** : le coach crée l'équipe, choisit son sport et invite par code.
 3. **Types de stats personnalisés** : à la création de l'équipe, le coach part du modèle de son sport (ou d'aucun modèle). Il crée ensuite, renomme, réordonne et archive librement les types de stats de son équipe.
-4. **Matchs et vidéo** (coach) : créer un match (date, adversaire, domicile ou extérieur), importer la vidéo, puis la regarder dans l'appli en saisissant les actions horodatées de chaque joueur.
+4. **Séances, matchs et vidéo** : le coach crée les matchs (date, adversaire, domicile ou extérieur) et les entraînements (date). Pour un match, il importe la vidéo et la regarde dans l'appli en saisissant les actions horodatées de chaque joueur.
 5. **Stats** : totaux et pourcentage de réussite par type, par match et par mois, avec la progression visible. Le joueur voit les siennes, le coach celles de toute l'équipe.
-6. **Ressenti** : check-in de 30 s (volets physique et mental), effort ressenti après chaque séance ou match, charge, alerte de surcharge.
-7. **Partage avec le coach**, consentements, filet de sécurité minimal, droits RGPD dans les paramètres.
-8. **Tuto au premier lancement** (prise en main en moins de 5 min), **guide pour filmer un match**, **formulaire de retours** dans l'appli.
+6. **Consentement au suivi mental**, puis **choix du partage avec le coach** (voir « Suivi mental »).
+7. **Check-in mental** de 30 s, proposé avant chaque séance.
+8. **Avis sur mon match** : après chaque match, le joueur note sa performance et dit comment il s'est senti.
+9. **Suivi** : évolution du mental dans le temps, et pour chaque match, l'état mental, l'avis du joueur et les stats côte à côte.
+10. **Vue coach** : stats de l'équipe, suivi mental des joueurs qui le partagent, moral moyen anonyme de l'équipe.
+11. **Filet de sécurité**, droits RGPD dans les paramètres.
+12. **Tuto au premier lancement** (prise en main en moins de 5 min), **guide pour filmer un match**, **formulaire de retours** dans l'appli.
 
 ### Hors MVP (plus tard)
 
-Accès kiné et médecin, rappels (notifications push), montres et capteurs (impossibles à lire depuis une PWA : il faudra une appli native ou les API des fabricants), exercices mentaux audio, paiement et abonnements, analyse en direct (exclue par le canvas), analyse automatique de la vidéo.
+Exercices mentaux audio, partage avec un préparateur mental ou un psychologue du sport, rappels (notifications push), paiement et abonnements, analyse en direct (exclue par le canvas), analyse automatique de la vidéo. Suivi des blessures, de la charge et de la condition physique : abandonnés.
 
 ## Types de stats personnalisés
 
@@ -52,7 +57,7 @@ Règles :
 
 - Un type déjà utilisé ne se supprime pas : il s'archive, pour garder l'historique. On peut le renommer, mais pas changer son mode.
 - Les stats relèvent du **volet jeu** : ce ne sont pas des données de santé, et le coach de l'équipe les voit.
-- **Les types de stats décrivent des actions de jeu, jamais un état de santé** (pas de « douleur », « blessure », « fatigue »). Les données de santé passent uniquement par le check-in, qui a ses consentements. Afficher ce rappel dans l'écran de création.
+- **Les types de stats décrivent des actions de jeu, jamais un état mental ou de santé** (pas de « stress », « confiance », « blessure »). Ces données passent uniquement par le suivi mental, qui a son consentement. Afficher ce rappel dans l'écran de création.
 
 ### Modèles par sport
 
@@ -81,27 +86,53 @@ Modèles du MVP (propositions à valider par des coachs de chaque sport) :
 - **Droit à l'image** : avant l'import, un écran rappelle d'informer les équipes et l'arbitre. La vidéo n'est visible que par le coach qui l'a importée. Elle est **supprimée après l'analyse** (bouton « analyse terminée », ou automatiquement après une durée à fixer) : seules les stats restent.
 - Une vidéo de mauvaise qualité donne des stats fausses : la correction manuelle d'une action saisie doit rester possible.
 
+## Suivi mental
+
+### Ce qu'on demande au joueur
+
+| Moment | Questions | Format |
+|---|---|---|
+| **Check-in** (avant chaque séance, 1 fois par jour au maximum) | Humeur, stress, confiance, motivation, sommeil | Échelles de 1 à 5, moins de 30 s |
+| **Avis sur mon match** (après chaque match) | Note de ma performance ; comment je me suis senti pendant le match (pression, concentration) ; ce qui a bien marché ; ce qui a moins bien marché | Note de 1 à 5, échelles de 1 à 5, 2 champs de texte courts et facultatifs |
+
+Le check-in peut aussi être fait sans séance prévue, depuis l'accueil.
+
+### Consentement, puis partage
+
+1. **Consentement** : avant la première question, un écran dédié explique ce qui est collecté, pourquoi, qui peut le voir et combien de temps c'est gardé. Le joueur l'accepte par une action positive (pas de case précochée). Sans ce consentement, aucune question n'est posée : le joueur garde ses stats.
+2. **Partage avec le coach** : juste après, le joueur choisit pour chaque catégorie si son coach peut la voir. Par défaut, rien n'est partagé.
+
+| Catégorie | Contenu partagé si le joueur accepte |
+|---|---|
+| Mon ressenti (check-in) | Les réponses aux check-ins et leur évolution |
+| Mon avis sur mes matchs | La note de performance et le ressenti pendant le match |
+| Mes commentaires écrits | Les textes « ce qui a bien marché / moins bien marché » |
+
+Le joueur peut modifier ces choix à tout moment dans les paramètres, avec un effet immédiat. Il peut aussi masquer un avis précis au coach.
+
+### Ce que le joueur voit
+
+- Son évolution mentale dans le temps.
+- Pour chaque match : son check-in d'avant-match, son avis et les stats saisies par le coach, côte à côte.
+- Le lien entre mental et performance, présenté simplement (ex. « tes 3 meilleurs matchs en réception, ta confiance d'avant-match était à 4 ou plus »). Uniquement des constats, jamais d'interprétation psychologique.
+
 ## Volets de données
 
-| Volet | Données | Consentement | Par défaut |
+| Volet | Données | Base | Par défaut |
 |---|---|---|---|
-| Jeu | Matchs, présence, actions saisies, stats | CGU (pas de donnée de santé) | Actif |
+| Jeu | Équipe, séances, actions saisies, stats | CGU (pas de donnée de santé) | Actif |
 | Vidéo | Vidéos de match (images de personnes) | Information et engagement avant l'import | Actif à l'import |
-| Santé physique | Fatigue, douleur et zone, effort ressenti, charge | Consentement explicite dédié | Désactivé |
-| Santé mentale | Humeur, stress, confiance, sommeil | Consentement explicite dédié | Désactivé |
-
-- Sans aucun volet de santé, le joueur garde les matchs, la vidéo et ses stats.
-- **Charge** = durée de la séance (ou du match) × effort ressenti (1 à 10). L'alerte de surcharge et la forme du jour se calculent à partir des volets activés.
+| Mental | Check-ins, avis sur les matchs, commentaires | Consentement explicite dédié (donnée de santé) | Désactivé |
 
 ## Règles produit (non négociables)
 
-- **Le joueur choisit ce que voit son coach** pour la santé, à trois niveaux : rien / « disponible ou à surveiller » / détail. Modifiable à tout moment. Le filtrage se fait **côté serveur**.
-- **Le coach voit toujours** le volet jeu de son équipe. **Ce qui suit le niveau de partage** : la charge, l'alerte de surcharge, le statut « disponible ou à surveiller » et le détail des check-ins.
-- **Données absentes ≠ zéro** : le coach voit « non partagé », jamais une charge ou un score à zéro.
-- **Moral de l'équipe uniquement en moyenne**, sur les joueurs qui ont activé le volet mental, à partir de 5 réponses.
-- **Filet de sécurité** (volet mental) : si les réponses restent très basses plusieurs jours, ou si le joueur l'indique, afficher un message bienveillant et des ressources : 3114, médecin traitant, Mon soutien psy. Le coach n'est pas prévenu. Les ressources restent accessibles à tous depuis les paramètres.
-- **Aucun diagnostic**, aucun mot médical. En cas de douleur, conseiller de consulter un professionnel de santé. Les conseils santé seront validés par un kiné ou un médecin du sport.
-- **Ton** : celui de l'entraînement. Phrases courtes, tutoiement.
+- **Rien n'est demandé sans consentement**, et **rien n'est partagé avec le coach sans l'accord du joueur**, catégorie par catégorie. Le filtrage se fait **côté serveur**.
+- **Le coach voit toujours** le volet jeu de son équipe. Il ne voit le volet mental que pour les catégories partagées.
+- **Données absentes ≠ zéro** : le coach voit « non partagé », jamais une note à zéro.
+- **Moral de l'équipe uniquement en moyenne**, sur les joueurs qui ont consenti au suivi mental, à partir de 5 réponses. L'écran de consentement mentionne cet usage anonyme.
+- **Filet de sécurité** : si les réponses restent très basses plusieurs jours, ou si le joueur l'indique, afficher un message bienveillant et des ressources : 3114, médecin traitant, Mon soutien psy. Le coach n'est pas prévenu, même si le joueur partage ses check-ins. Les ressources restent accessibles à tous depuis les paramètres.
+- **Aucun diagnostic**, aucun mot médical (« dépression », « trouble », « anxiété »). L'appli constate, elle n'interprète pas.
+- **Ton** : celui de l'entraînement, pas du soin. « Travailler son mental, ce n'est pas se soigner, c'est s'entraîner. » Phrases courtes, tutoiement.
 
 ## Données (RGPD)
 
@@ -110,12 +141,11 @@ Référence complète, rédigée par l'équipe cyber : [docs/rgpd-inventaire.md]
 Règles à appliquer dans le code du MVP :
 
 - **Minimisation** : chaque champ collecté sert une fonction du MVP.
-- **Consentement séparé par volet de santé** : un écran dédié, distinct des CGU, sans case précochée, avec la preuve conservée (date, version du texte).
-- **Retrait aussi simple que l'accord**, depuis les paramètres. Il supprime les données du volet concerné.
+- **Le volet mental est une donnée de santé** : consentement explicite sur un écran dédié, distinct des CGU, avec la preuve conservée (date, version du texte). Le choix de partage avec le coach est enregistré à part, avec sa date.
+- **Retrait aussi simple que l'accord**, depuis les paramètres. Il supprime toutes les données du volet mental.
 - **Droits dans les paramètres** : voir ses données, les exporter et supprimer son compte.
 - **Mineurs** : accord parental pour les moins de 18 ans (choix du canvas, plus strict que le seuil légal de 15 ans cité par le document cyber). Pour le MVP : saisie de l'e-mail d'un parent et accord enregistré. La vérification réelle de l'identité du parent est à prévoir avant le pilote.
-- **Statut « à surveiller » = profilage** : expliquer au joueur comment il est calculé. Jamais de décision automatique.
-- **Sécurité** : mots de passe hachés, HTTPS, données de santé dans un schéma séparé et liées par un identifiant pseudonyme, pas de données de santé dans les logs ni les URL, vidéos dans un stockage privé (accès par URL signée de courte durée).
+- **Sécurité** : mots de passe hachés, HTTPS, données mentales dans un schéma séparé et liées par un identifiant pseudonyme, pas de données mentales dans les logs ni les URL, vidéos dans un stockage privé (accès par URL signée de courte durée).
 - **Pas de réutilisation** des données ni des vidéos (entraînement d'IA, revente), pas d'outil de mesure d'audience tiers.
 - **Données réelles** : la semaine de MVP sert de démo avec des données fictives. Le **pilote club** prévu par le canvas utilisera de vraies données : il demande un hébergeur certifié HDS dans l'UE et l'AIPD terminée.
 
@@ -135,5 +165,7 @@ Pour chaque fonctionnalité, correctif ou refacto :
 
 ## Points ouverts
 
+- **Canvas** : y reporter le passage de la prévention des blessures au suivi mental.
+- **Questions du suivi mental** : faire valider les questions et leur formulation par un préparateur mental ou un psychologue du sport.
 - **Modèles de stats** : faire valider le contenu de chaque modèle par un coach du sport.
-- **Durée de conservation** des vidéos avant suppression automatique.
+- **Durée de conservation** des vidéos avant suppression automatique, et des données mentales.
