@@ -2,6 +2,15 @@
 !theme plain
 skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4A6FA5
+  ArrowColor #4A6FA5
+}
 hide methods
 hide circle
 
@@ -12,16 +21,16 @@ package "Compte et jeu" {
     accordéLe
     retiréLe
   }
-  class Partage {
-    ressenti : oui | non
-    avis : oui | non
-    commentaires : oui | non
-  }
   class Utilisateur {
     prenom
     email
     dateNaissance
     role : joueur | coach
+  }
+  class Partage {
+    ressenti : oui | non
+    avis : oui | non
+    commentaires : oui | non
   }
   class Equipe {
     nom
@@ -65,18 +74,23 @@ package "Suivi mental (données de santé, schéma séparé)" #F4F8FD {
   }
 }
 
-Utilisateur "1..*" -- "0..*" Equipe : membre de >
-Equipe "1" *-- "0..*" TypeDeStat
-Equipe "1" *-- "0..*" Seance
-Seance "1" *-- "0..1" Video
-Seance "1" *-- "0..*" Action
-Action "0..*" --> "1" TypeDeStat
-Action "0..*" --> "1" Utilisateur : joueur >
+' Compte
+Consentement "0..1" -right- "1" Utilisateur
+Partage -[hidden]up- Consentement
+Partage "0..1" -right- "1" Utilisateur
 
-Utilisateur "1" -- "0..1" Consentement
-Utilisateur "1" -- "0..1" Partage
-Utilisateur "1" -- "0..*" CheckIn
-Utilisateur "1" -- "0..*" AvisMatch
-AvisMatch "0..*" --> "1" Seance : match >
+' Jeu
+Utilisateur "1..*" -down- "0..*" Equipe : membre de
+Equipe "1" *-right- "0..*" TypeDeStat
+Equipe "1" *-down- "0..*" Seance
+Seance "1" *-left- "0..1" Video
+Seance "1" *-down- "0..*" Action
+Action "0..*" -up-> "1" TypeDeStat
+Action "0..*" -left-> "1" Utilisateur : joueur
+
+' Suivi mental
+Utilisateur "1" -right- "0..*" CheckIn
+Utilisateur "1" -right- "0..*" AvisMatch
+AvisMatch "0..*" -down-> "1" Seance : match
 
 @enduml
