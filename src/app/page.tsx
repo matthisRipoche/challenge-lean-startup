@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { pluralize } from "@/lib/format";
 import { checkDatabase } from "@/lib/health";
 
 export default function Home() {
@@ -28,7 +29,7 @@ async function DatabaseStatus() {
   return (
     <StatusCard
       label="Base connectée"
-      detail={`${health.teamCount} équipe${health.teamCount > 1 ? "s" : ""} enregistrée${health.teamCount > 1 ? "s" : ""}`}
+      detail={`${pluralize(health.teamCount, "équipe")} ${health.teamCount > 1 ? "enregistrées" : "enregistrée"}`}
       tone="ok"
     />
   );

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Lint, types, tests, migrations et build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mdsu
+          POSTGRES_PASSWORD: mdsu
+          POSTGRES_DB: mdsu
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mdsu -d mdsu"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://mdsu:mdsu@localhost:5432/mdsu
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Génère aussi le client Prisma (postinstall)
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Migrations sur une base vide
+        run: npx prisma migrate deploy
+
+      - name: Build
+        run: npm run build

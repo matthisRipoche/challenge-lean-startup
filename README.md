@@ -1,5 +1,7 @@
 # Appli stats et suivi mental pour sportifs amateurs
 
+[![CI](https://github.com/matthisRipoche/challenge-lean-startup/actions/workflows/ci.yml/badge.svg)](https://github.com/matthisRipoche/challenge-lean-startup/actions/workflows/ci.yml)
+
 PWA multisport : le coach saisit les stats de match de chaque joueur, avec ou sans vidéo, et le joueur suit son état mental pour comprendre son impact sur ses performances. Projet du Challenge Lean Startup (My Digital School, décembre 2026).
 
 Contexte complet du projet (produit, MVP, RGPD, stack, règles git) : [AGENTS.md](AGENTS.md).
@@ -52,6 +54,7 @@ npm install
 | `npm run build` | Build de production (sortie `standalone`) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Génère les types des routes puis vérifie TypeScript |
+| `npm test` | Tests Vitest |
 | `npm run db:migrate` | Crée et applique une migration Prisma |
 | `npm run db:studio` | Ouvre Prisma Studio |
 | `docker compose down` | Arrête la base (les données sont gardées dans un volume) |
@@ -104,5 +107,7 @@ Pour chaque tâche (détail dans [AGENTS.md](AGENTS.md#règles-git)) :
 3. Commiter avec un message `type : description courte`, en citant l'issue (ex. `feat : saisie des stats sans vidéo (#27)`)
 4. Rebaser sur `main` : `git fetch` puis `git rebase origin/main`
 5. Merger dans `main` en avance rapide : `git checkout main` puis `git merge --ff-only <branche>`
+
+La CI (GitHub Actions) vérifie chaque push et chaque pull request : lint, types, tests, migrations sur une base vide et build.
 
 **Données** : uniquement des données fictives tant que l'hébergement n'est pas certifié HDS.
