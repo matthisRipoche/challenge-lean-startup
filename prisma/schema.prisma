@@ -1,0 +1,23 @@
+// Schéma de la base. Modèle complet : docs/uml/classes.md (issue #21).
+// Deux schémas PostgreSQL : "public" pour le compte et le jeu,
+// "mental" pour les données de santé, séparées et pseudonymisées.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public", "mental"]
+}
+
+model Team {
+  id             String   @id @default(cuid())
+  name           String
+  sport          String
+  invitationCode String   @unique
+  createdAt      DateTime @default(now())
+
+  @@schema("public")
+}
