@@ -1,4 +1,4 @@
-# Développement local. La production utilise docker-compose.prod.yml (issue #9).
+# Développement local. La production utilise docker-compose.prod.yml.
 # Lancé depuis la racine du dépôt par les scripts npm db:* (lit le .env de la racine).
 name: mdsu
 

@@ -1,0 +1,101 @@
+name: Déployer
+
+# Déclenchement manuel uniquement. Le déploiement automatique de main est l'issue #10.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deployer:
+    name: Construire et déployer sur le VPS
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+
+    env:
+      DOMAIN: ${{ vars.DOMAIN }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la configuration
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          for nom in DOMAIN SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS POSTGRES_PASSWORD; do
+            [ -n "${!nom}" ] || { echo "::error::$nom manquant dans l'environnement production"; exit 1; }
+          done
+          [[ "$POSTGRES_PASSWORD" =~ ^[A-Za-z0-9]{24,}$ ]] \
+            || { echo "::error::POSTGRES_PASSWORD : 24 lettres ou chiffres au minimum (openssl rand -hex 32)"; exit 1; }
+
+      - name: Construire et publier les images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "APP_IMAGE=$repo/app:$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "MIGRATE_IMAGE=$repo/migrate:$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f deploy/Dockerfile -t "$repo/app:$GITHUB_SHA" .
+          docker build -f deploy/Dockerfile --target migrate -t "$repo/migrate:$GITHUB_SHA" .
+          docker push "$repo/app:$GITHUB_SHA"
+          docker push "$repo/migrate:$GITHUB_SHA"
+
+      - name: Préparer la connexion SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copier la configuration sur le VPS
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          (
+            umask 077
+            cat > prod.env <<FIN
+          DOMAIN=$DOMAIN
+          POSTGRES_USER=mdsu
+          POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+          POSTGRES_DB=mdsu
+          APP_IMAGE=$APP_IMAGE
+          MIGRATE_IMAGE=$MIGRATE_IMAGE
+          FIN
+          )
+          scp -p prod.env "$SSH_USER@$SSH_HOST:/opt/mdsu/.env"
+          scp deploy/docker-compose.prod.yml deploy/Caddyfile "$SSH_USER@$SSH_HOST:/opt/mdsu/"
+          rm prod.env
+
+      # Le jeton GitHub expire à la fin du job et n'est pas conservé sur le VPS.
+      - name: Démarrer l'appli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | ssh "$SSH_USER@$SSH_HOST" "
+            set -e
+            cd /opt/mdsu
+            export DOCKER_CONFIG=\$(mktemp -d)
+            trap 'rm -rf \"\$DOCKER_CONFIG\"' EXIT
+            docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            docker compose -f docker-compose.prod.yml up -d --no-deps --force-recreate caddy
+          "
+
+      - name: Vérifier /api/health
+        run: curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "https://$DOMAIN/api/health"

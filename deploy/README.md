@@ -1,0 +1,51 @@
+# Mettre en production (issue #9)
+
+> Démo uniquement, avec des **données fictives** : le VPS n'est pas couvert par la certification HDS.
+
+## Où sont les secrets
+
+Dans GitHub : **Settings → Environments → production**. Seule la branche `main` peut les utiliser.
+
+| Nom | Type | Contenu |
+|---|---|---|
+| `DOMAIN` | variable | Domaine de la démo |
+| `POSTGRES_PASSWORD` | secret | Généré par le script |
+| `SSH_HOST`, `SSH_USER` | secret | Adresse et utilisateur du VPS |
+| `SSH_PRIVATE_KEY` | secret | Clé dédiée au déploiement (`~/.ssh/mdsu_deploy`) |
+| `SSH_KNOWN_HOSTS` | secret | Empreinte du VPS |
+
+GitHub ne permet pas de relire un secret. À chaque déploiement, le workflow écrit `/opt/mdsu/.env` sur le VPS (lisible par le seul utilisateur SSH) : ne pas le modifier à la main.
+
+La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. Toute personne qui peut pousser sur `main` peut l'utiliser.
+
+## Une seule fois
+
+1. [Préparer le VPS](vps/README.md).
+2. Vérifier que rien d'autre n'écoute sur les ports 80 et 443 du VPS : `sudo ss -ltnp | grep -E ':(80|443) '`.
+3. Créer l'enregistrement DNS **A** du domaine vers l'IP du VPS.
+4. Sur ton poste :
+
+   ```bash
+   ./deploy/github-secrets.sh demo.mondomaine.fr
+   ssh-copy-id -i ~/.ssh/mdsu_deploy.pub vpsperso
+   ```
+
+## Déployer
+
+GitHub → **Actions → Déployer → Run workflow** sur `main` (ou `gh workflow run deploy.yml`).
+
+Le workflow construit les images, les publie sur GitHub Container Registry, copie la configuration sur le VPS, applique les migrations, démarre l'appli et vérifie `https://<domaine>/api/health`.
+
+## En cas de problème
+
+Sur le VPS :
+
+```bash
+cd /opt/mdsu
+docker compose -f docker-compose.prod.yml ps -a
+docker compose -f docker-compose.prod.yml logs --tail 50 migrate app caddy
+```
+
+## Changer le mot de passe de la base
+
+Modifier le secret ne suffit pas, la base garde l'ancien. Le changer aussi dans PostgreSQL (`ALTER USER mdsu PASSWORD '…';`), puis mettre à jour le secret et redéployer.

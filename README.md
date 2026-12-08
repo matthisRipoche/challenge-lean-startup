@@ -115,6 +115,7 @@ Les données de santé (suivi mental) vont dans le schéma PostgreSQL `mental`, 
 - [Analyse du besoin et des technos](docs/analyse-besoin-et-technos.md)
 - [Justification de la stack](docs/justification-stack.md)
 - [Préparer le VPS OVH](deploy/vps/README.md)
+- [Mettre en production](deploy/README.md)
 - [Inventaire RGPD](docs/rgpd-inventaire.md)
 - [Diagrammes UML](docs/uml/)
 

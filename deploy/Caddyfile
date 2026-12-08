@@ -1,0 +1,5 @@
+# HTTPS automatique (Let's Encrypt) pour le domaine fourni par la variable DOMAIN.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
