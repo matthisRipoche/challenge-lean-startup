@@ -15,6 +15,7 @@ Langue de l'interface et des contenus : français.
 - **Next.js** (App Router) + TypeScript, en **PWA** : installable, mobile d'abord.
 - **Prisma** + PostgreSQL, **Better Auth**, vidéos sur **OVHcloud Object Storage** (S3).
 - **Hébergement de la démo** : VPS OVHcloud de l'équipe, en Docker Compose (appli, PostgreSQL, Caddy). Données fictives uniquement : le VPS n'est pas couvert par la certification HDS d'OVHcloud.
+- **Administration de la base, en local uniquement** : Prisma Studio (`npx prisma studio`) au quotidien, Adminer pour le SQL (service Docker Compose du profil `dev`, attaché à `127.0.0.1:8080`). **Ne jamais exposer Adminer ni Prisma Studio sur le VPS** : pour consulter la base du VPS, passer par un tunnel SSH (`ssh -L 5432:localhost:5432 …`), jamais par un port ouvert.
 - Détail et justification : [docs/analyse-besoin-et-technos.md](docs/analyse-besoin-et-technos.md) et [docs/justification-stack.md](docs/justification-stack.md).
 
 ## Rôles

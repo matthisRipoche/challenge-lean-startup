@@ -118,6 +118,27 @@ Pour rester portable dès le premier jour :
 
 Sur le VPS, prévoir aussi : mises à jour de sécurité du système, pare-feu (seuls les ports 22, 80 et 443 ouverts), connexion SSH par clé uniquement, sauvegarde quotidienne de la base (`pg_dump`).
 
+### Administration de la base (local uniquement)
+
+PostgreSQL n'a pas de phpMyAdmin. Deux outils le remplacent, **uniquement sur le poste du développeur** :
+
+| Outil | Usage | Mise en place |
+|---|---|---|
+| **Prisma Studio** | Consulter et corriger les données au quotidien | Fourni avec Prisma : `npx prisma studio` |
+| **Adminer** | Requêtes SQL, structure des tables, export (le plus proche de phpMyAdmin) | Service du Docker Compose, profil `dev`, port attaché à `127.0.0.1` |
+
+```yaml
+  adminer:
+    image: adminer:4.8.1
+    ports:
+      - "127.0.0.1:8080:8080"
+    profiles: ["dev"]
+```
+
+Lancement : `docker compose --profile dev up`, puis `http://localhost:8080`. Le profil `dev` n'est jamais activé sur le VPS.
+
+**Règle** : aucune interface d'administration de la base n'est exposée sur le VPS. Elle donnerait accès à toutes les données, y compris les données mentales. Pour consulter la base du VPS, ouvrir un tunnel SSH depuis son poste (`ssh -L 5432:localhost:5432 utilisateur@vps`), puis utiliser Prisma Studio ou Adminer en local.
+
 ### Ce qu'on ne prend pas
 
 - **Analyse automatique de la vidéo** (vision par ordinateur) : hors délai, et elle pose la question de la biométrie.
