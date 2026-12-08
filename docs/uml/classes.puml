@@ -1,0 +1,82 @@
+@startuml classes
+!theme plain
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+hide methods
+hide circle
+
+title Diagramme de classes
+
+package "Compte et jeu" {
+  class Consentement {
+    accordéLe
+    retiréLe
+  }
+  class Partage {
+    ressenti : oui | non
+    avis : oui | non
+    commentaires : oui | non
+  }
+  class Utilisateur {
+    prenom
+    email
+    dateNaissance
+    role : joueur | coach
+  }
+  class Equipe {
+    nom
+    sport
+    codeInvitation
+  }
+  class TypeDeStat {
+    nom
+    code
+    mode : compteur | réussite
+  }
+  class Seance {
+    type : match | entraînement
+    date
+    adversaire
+  }
+  class Video {
+    importéeLe
+    suppriméeLe
+  }
+  class Action {
+    résultat : réussi | raté
+    tempsVidéo
+  }
+}
+
+package "Suivi mental (données de santé, schéma séparé)" #F4F8FD {
+  class CheckIn {
+    date
+    humeur
+    stress
+    confiance
+    motivation
+    sommeil
+  }
+  class AvisMatch {
+    notePerf
+    pression
+    concentration
+    commentaires
+  }
+}
+
+Utilisateur "1..*" -- "0..*" Equipe : membre de >
+Equipe "1" *-- "0..*" TypeDeStat
+Equipe "1" *-- "0..*" Seance
+Seance "1" *-- "0..1" Video
+Seance "1" *-- "0..*" Action
+Action "0..*" --> "1" TypeDeStat
+Action "0..*" --> "1" Utilisateur : joueur >
+
+Utilisateur "1" -- "0..1" Consentement
+Utilisateur "1" -- "0..1" Partage
+Utilisateur "1" -- "0..*" CheckIn
+Utilisateur "1" -- "0..*" AvisMatch
+AvisMatch "0..*" --> "1" Seance : match >
+
+@enduml

@@ -1,0 +1,26 @@
+# Diagramme de classes
+
+![Diagramme de classes](classes.png)
+
+Source : [classes.puml](classes.puml) (PlantUML). Pour régénérer l'image :
+
+```bash
+curl -s -X POST https://kroki.io/plantuml/png -H "Content-Type: text/plain" --data-binary "@classes.puml" -o classes.png
+```
+
+| Classe | Rôle | Exigences |
+|---|---|---|
+| Utilisateur | Joueur ou coach | EF-01 à EF-04 |
+| Equipe | Équipe d'un coach, avec son sport et son code d'invitation | EF-10 à EF-13 |
+| TypeDeStat | Type de stat de l'équipe, copié du modèle du sport puis personnalisé | EF-20 à EF-25, RG-08, RG-11 |
+| Seance | Match ou entraînement | EF-30 à EF-32 |
+| Video | Vidéo d'un match, supprimée après l'analyse | EF-40 à EF-48 |
+| Action | Geste de jeu saisi par le coach sur la vidéo | EF-44 à EF-46, RG-01, RG-02 |
+| Consentement | Accord du joueur au suivi mental | EF-60, EF-65, RG-03 |
+| Partage | Ce que le joueur montre à son coach, par catégorie | EF-62 à EF-64, RG-04 |
+| CheckIn | Check-in mental | EF-70 à EF-72 |
+| AvisMatch | Avis du joueur sur un match | EF-80 à EF-82 |
+
+**Deux blocs séparés** : les données mentales (CheckIn, AvisMatch) sont des données de santé. Elles sont stockées dans un schéma à part, reliées à l'utilisateur uniquement par un identifiant pseudonyme. Le consentement et le choix de partage restent dans le bloc « Compte et jeu » : ce ne sont pas des données de santé, et le serveur en a besoin pour filtrer ce que voit le coach.
+
+Simplifications par rapport au modèle de données de l'analyse technique : l'appartenance à une équipe est une simple association (la table `membership` en base), l'accord parental et le formulaire de retours ne sont pas représentés.
