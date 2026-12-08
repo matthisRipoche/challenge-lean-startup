@@ -1,6 +1,6 @@
 # Inventaire RGPD des données de l'application
 
-> Document rédigé par l'équipe cyber du groupe. Il couvre l'appli complète, au-delà du MVP (vidéo, capteurs, IA, paiement, localisation). Les règles qui s'appliquent au MVP sont résumées dans le `CLAUDE.md` à la racine.
+> Document rédigé par l'équipe cyber du groupe. Il couvre l'appli complète, au-delà du MVP (vidéo, capteurs, IA, paiement, localisation). Les règles qui s'appliquent au MVP sont résumées dans le `AGENTS.md` à la racine.
 
 ## Données collectées
 

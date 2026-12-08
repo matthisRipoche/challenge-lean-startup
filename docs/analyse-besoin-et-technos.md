@@ -1,6 +1,6 @@
 # Analyse du besoin et choix techniques du MVP
 
-> Base : le Lean Canvas du groupe (source de vérité), le `CLAUDE.md` et [rgpd-inventaire.md](rgpd-inventaire.md). Délai : 1 semaine. Contrainte posée : PWA avec Next.js.
+> Base : le Lean Canvas du groupe (source de vérité), le `AGENTS.md` et [rgpd-inventaire.md](rgpd-inventaire.md). Délai : 1 semaine. Contrainte posée : PWA avec Next.js.
 
 ## 1. Analyse du besoin
 
