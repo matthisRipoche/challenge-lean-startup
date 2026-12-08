@@ -8,7 +8,7 @@ Dans GitHub : **Settings → Environments → production**. Seule la branche `ma
 
 | Nom | Type | Contenu |
 |---|---|---|
-| `DOMAIN` | variable | Domaine de la démo |
+| `DOMAIN` | variable | `lucidd.matthisripoche.com` |
 | `POSTGRES_PASSWORD` | secret | Généré par le script |
 | `SSH_HOST`, `SSH_USER` | secret | Adresse et utilisateur du VPS |
 | `SSH_PRIVATE_KEY` | secret | Clé dédiée au déploiement (`~/.ssh/mdsu_deploy`) |
@@ -25,7 +25,7 @@ La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. 
 3. Sur ton poste :
 
    ```bash
-   ./deploy/github-secrets.sh demo.mondomaine.fr
+   ./deploy/github-secrets.sh lucidd.matthisripoche.com
    ssh-copy-id -i ~/.ssh/mdsu_deploy.pub vpsperso
    ```
 
