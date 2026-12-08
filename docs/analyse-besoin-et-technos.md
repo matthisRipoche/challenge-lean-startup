@@ -96,7 +96,7 @@ Les **modèles de stats par sport** ne sont pas en base : ils vivent dans un fic
 | Base de données | **PostgreSQL** | Standard, disponible chez les hébergeurs HDS, schémas séparés | NoSQL : se prête mal aux relations |
 | ORM | **Prisma** | Maîtrisé par le développeur, client typé, migrations, Prisma Studio, gère plusieurs schémas (`multiSchema`), adaptateur Better Auth | Drizzle : plus léger mais moins connu de l'équipe |
 | Authentification | **Better Auth** (e-mail + mot de passe) | Auto-hébergée dans notre base | Clerk, Auth0 (données aux États-Unis), Supabase Auth (dépendance) |
-| Stockage vidéo | **Stockage d'objets compatible S3** dans l'UE (ex. **Scaleway Object Storage**, Paris) + **AWS SDK S3** pour les URL signées | Envoi direct depuis le téléphone, accès privé, portable | Vercel Blob : lié à Vercel ; envoi via le serveur : limite de taille des requêtes |
+| Stockage vidéo | **OVHcloud Object Storage** (compatible S3, en France) + **AWS SDK S3** pour les URL signées | Envoi direct depuis le téléphone, accès privé, portable | Vercel Blob : lié à Vercel ; envoi via le serveur : limite de taille des requêtes |
 | Envoi des vidéos | **Upload multipart** côté navigateur (URL signées par morceau) | Fichiers de plusieurs centaines de Mo, reprise en cas de coupure | Un envoi en une seule requête |
 | Lecteur vidéo | Balise **`<video>`** native | `currentTime` donne le temps de l'action, aucune dépendance | Un lecteur tiers |
 | Validation | **Zod** | Chaque entrée validée côté serveur | — |
@@ -107,14 +107,16 @@ Les **modèles de stats par sport** ne sont pas en base : ils vivent dans un fic
 
 | Phase | Hébergement | Pourquoi |
 |---|---|---|
-| **Démo (cette semaine)** | **Vercel** (région UE) + **Neon** Postgres (UE) + **Scaleway Object Storage** (Paris) | Déploiement rapide, offres gratuites ou peu chères. Acceptable avec des données fictives |
-| **Pilote club et production** | Hébergeur **certifié HDS** en France (ex. **Scaleway** ou **OVHcloud**) : conteneur + Postgres managé + stockage d'objets | Obligatoire pour de vraies données de santé. Vérifier la certification et le périmètre des produits sur la liste de l'ANS |
+| **Démo (cette semaine)** | **VPS OVHcloud de l'équipe** avec Docker Compose : l'appli Next.js, PostgreSQL et Caddy (HTTPS automatique) + **OVHcloud Object Storage** pour les vidéos | Déjà disponible, en France, sans coût en plus. Acceptable avec des données fictives |
+| **Pilote club et production** | **OVHcloud, produits couverts par la certification HDS** : instance Public Cloud (même image Docker), base PostgreSQL managée (Managed Relational Database), Object Storage. Option HDS activée, support Business ou Enterprise, avenant santé signé | Obligatoire pour de vraies données de santé. Le VPS n'est **pas** dans la liste des produits HDS d'OVHcloud |
 
 Pour rester portable dès le premier jour :
 - `output: "standalone"` et un `Dockerfile` ;
 - du Postgres standard via `DATABASE_URL` ;
 - du stockage via l'API S3 standard (point d'accès dans une variable d'environnement) ;
-- pas d'API propre à Vercel (KV, Blob, Edge Config, Analytics).
+- pas de service propre à une plateforme (pas de Vercel KV, Blob ou Analytics par exemple).
+
+Sur le VPS, prévoir aussi : mises à jour de sécurité du système, pare-feu (seuls les ports 22, 80 et 443 ouverts), connexion SSH par clé uniquement, sauvegarde quotidienne de la base (`pg_dump`).
 
 ### Ce qu'on ne prend pas
 
@@ -139,7 +141,7 @@ Pour rester portable dès le premier jour :
 
 | Jour | Contenu |
 |---|---|
-| J1 | Mise en place : Next, Tailwind, shadcn, Prisma et Neon, Better Auth, schémas et migrations, seed, déploiement Vercel, manifeste PWA. Inscription avec date de naissance et accord parental |
+| J1 | Mise en place : Next, Tailwind, shadcn, Prisma et PostgreSQL, Better Auth, schémas et migrations, seed, déploiement sur le VPS (Docker Compose + Caddy), manifeste PWA. Inscription avec date de naissance et accord parental |
 | J2 | Équipe et choix du sport, invitation par code, rôles coach et joueur, modèles de stats par sport, types personnalisés, création des séances |
 | J3 | Saisie sans vidéo (grille joueurs × types), puis import vidéo direct vers le stockage, lecteur, saisie des actions horodatées, correction d'une action, suppression de la vidéo |
 | J4 | Calcul et affichage des stats (par match, par mois, progression), consentement au suivi mental et choix du partage, check-in, avis sur le match |

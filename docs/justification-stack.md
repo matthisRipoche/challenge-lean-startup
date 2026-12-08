@@ -30,9 +30,9 @@ Chaque choix technique répond à au moins une de ces contraintes. Elles viennen
 | Base de données | **PostgreSQL** | C3, C5, C6 |
 | Accès à la base | **Prisma** + **Zod** | C1, C3 |
 | Authentification | **Better Auth** | C3, C5 |
-| Stockage des vidéos | **Stockage compatible S3** en France (ex. Scaleway Object Storage) | C4, C5, C6 |
-| Hébergement de la démo | **Vercel** + **Neon** (régions UE), données fictives | C1, C7 |
-| Hébergement réel | **Hébergeur certifié HDS** en France (ex. OVHcloud, Scaleway) | C3, C5 |
+| Stockage des vidéos | **OVHcloud Object Storage** (compatible S3, en France) | C4, C5, C6 |
+| Hébergement de la démo | **VPS OVHcloud** de l'équipe (Docker Compose), données fictives | C1, C5, C7 |
+| Hébergement réel | **Produits OVHcloud couverts par la certification HDS** | C3, C5 |
 | Tests | **Vitest** sur les règles critiques | C3 |
 
 ## 3. Justification choix par choix
@@ -96,25 +96,27 @@ La veille de l'équipe hésitait entre plusieurs bases. Comparaison sur nos beso
 
 ### 3.6 Stockage des vidéos compatible S3
 
-- **Envoi direct** : le serveur donne au téléphone une adresse d'envoi valable quelques minutes, et la vidéo part directement vers le stockage. Le serveur ne reçoit jamais le fichier, ce qui évite ses limites de taille (les fonctions Vercel refusent les requêtes de plus de quelques Mo) (C4).
+- **Envoi direct** : le serveur donne au téléphone une adresse d'envoi valable quelques minutes, et la vidéo part directement vers le stockage. Le serveur ne reçoit jamais le fichier : il n'a ni à le stocker, ni à absorber des envois de plusieurs centaines de Mo (C4).
 - **Accès privé** : les vidéos ne sont lisibles qu'avec une adresse signée de courte durée, réservée au coach.
-- **Standard S3** : le même code marche chez Scaleway, OVHcloud ou tout autre fournisseur compatible. Changer d'hébergeur revient à changer une adresse dans la configuration (C6).
+- **Standard S3** : le même code marche chez OVHcloud ou tout autre fournisseur compatible. Changer d'hébergeur revient à changer une adresse dans la configuration (C6).
 - La vidéo est **facultative** (EF-49) : l'appli marche aussi sans.
 
 ### 3.7 Hébergement en deux temps
 
 | Phase | Hébergement | Pourquoi |
 |---|---|---|
-| **Démo (cette semaine)** | Vercel + Neon (régions UE) + stockage S3 en France | Mise en ligne en quelques minutes, offres gratuites (C1, C7). Acceptable car **uniquement des données fictives** |
-| **Pilote club et production** | Hébergeur **certifié HDS** en France : conteneur + PostgreSQL managé + stockage S3 | Obligatoire dès qu'il y a de vraies données de santé (C3) |
+| **Démo (cette semaine)** | **VPS OVHcloud** de l'équipe : Docker Compose avec l'appli, PostgreSQL et Caddy (HTTPS automatique), + OVHcloud Object Storage | Déjà disponible, en France, sans coût en plus (C5, C7). Acceptable car **uniquement des données fictives** |
+| **Pilote club et production** | **OVHcloud, produits couverts par la certification HDS** : instance Public Cloud, PostgreSQL managé, Object Storage | Obligatoire dès qu'il y a de vraies données de santé (C3) |
 
-**Pourquoi un hébergeur HDS** : l'humeur, le stress et la confiance sont des données de santé mentale. Dès qu'un vrai joueur les saisit, elles doivent être hébergées chez un prestataire certifié HDS. Ce n'est pas à nous d'être certifiés, mais à notre hébergeur. OVHcloud est certifié HDS, sous conditions (option HDS à activer, support Business ou Enterprise, avenant au contrat). Scaleway est aussi une option. Dans tous les cas, il faut vérifier la certification et les produits couverts sur la liste officielle de l'ANS.
+**Pourquoi un hébergeur HDS** : l'humeur, le stress et la confiance sont des données de santé mentale. Dès qu'un vrai joueur les saisit, elles doivent être hébergées chez un prestataire certifié HDS. Ce n'est pas à nous d'être certifiés, mais à notre hébergeur. OVHcloud est certifié HDS, mais **produit par produit** et sous conditions : option HDS à activer, support Business ou Enterprise, avenant santé au contrat. **Le VPS ne fait pas partie des produits couverts** : il sert uniquement à la démo. Pour le pilote, on passe sur les produits couverts (instances Public Cloud, base de données managée, Object Storage). Il faut aussi vérifier la certification sur la liste officielle de l'ANS.
 
 **Comment on garantit le passage sans réécriture (C6)** :
 - l'appli est empaquetée dans un conteneur Docker (sortie `standalone` de Next.js) ;
 - la base est du PostgreSQL standard, configuré par une seule variable (`DATABASE_URL`) ;
 - le stockage utilise l'API S3 standard ;
-- aucune fonction propre à Vercel n'est utilisée (pas de Vercel KV, Blob ou Analytics).
+- aucun service propre à une plateforme n'est utilisé.
+
+Le passage du VPS au pilote revient donc à relancer la même image Docker sur une instance Public Cloud, et à changer les adresses de la base et du stockage.
 
 ### 3.8 Vitest pour les tests
 
@@ -142,4 +144,5 @@ Pas le temps de tout tester en une semaine. Les tests se concentrent sur ce qui 
 | Le développeur ne connaît pas une brique | Chaque brique a une alternative plus connue qui ne change rien au reste (Auth.js au lieu de Better Auth) |
 | Le planning déborde | Ordre de coupe défini : formulaire de retours, constats mental et performance, graphiques, puis vidéo (la saisie sans vidéo suffit pour la démo) |
 | Vidéo d'iPhone illisible sur Android | Le guide de tournage conseille le format le plus compatible |
-| Coût de l'hébergement HDS pour le pilote | À chiffrer avant le pilote (option HDS et niveau de support requis chez l'hébergeur) |
+| Coût de l'hébergement HDS pour le pilote | À chiffrer avant le pilote : instances Public Cloud, base managée et support Business chez OVHcloud |
+| Le VPS est administré par l'équipe | Mises à jour de sécurité, pare-feu, SSH par clé, sauvegarde quotidienne de la base |

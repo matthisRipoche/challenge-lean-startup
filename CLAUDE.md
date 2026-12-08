@@ -13,7 +13,9 @@ Langue de l'interface et des contenus : français.
 ## Stack
 
 - **Next.js** (App Router) + TypeScript, en **PWA** : installable, mobile d'abord.
-- Détail et justification : [docs/analyse-besoin-et-technos.md](docs/analyse-besoin-et-technos.md).
+- **Prisma** + PostgreSQL, **Better Auth**, vidéos sur **OVHcloud Object Storage** (S3).
+- **Hébergement de la démo** : VPS OVHcloud de l'équipe, en Docker Compose (appli, PostgreSQL, Caddy). Données fictives uniquement : le VPS n'est pas couvert par la certification HDS d'OVHcloud.
+- Détail et justification : [docs/analyse-besoin-et-technos.md](docs/analyse-besoin-et-technos.md) et [docs/justification-stack.md](docs/justification-stack.md).
 
 ## Rôles
 
