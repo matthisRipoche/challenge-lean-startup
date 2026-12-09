@@ -15,6 +15,11 @@
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
   --font-heading: var(--font-sans);
+  --color-face-1: var(--face-1);
+  --color-face-2: var(--face-2);
+  --color-face-3: var(--face-3);
+  --color-face-4: var(--face-4);
+  --color-face-5: var(--face-5);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -84,6 +89,12 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 14px;
+  /* Visages du ressenti, de 1 (ça ne va pas) à 5 (ça va bien). */
+  --face-1: #ff4885;
+  --face-2: #ffb3cb;
+  --face-3: #eceaf2;
+  --face-4: #e4ffa0;
+  --face-5: #c6ff34;
   --sidebar: #ffffff;
   --sidebar-foreground: #1d1d1b;
   --sidebar-primary: #7f3cee;

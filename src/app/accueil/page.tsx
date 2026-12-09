@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Lock, Smile } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
@@ -7,6 +7,8 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { getAuthMode } from "@/lib/auth-mode";
+import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
+import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment } from "@/lib/feeling";
 import { requireAccess } from "@/lib/session";
 import { getMyTeam, getRoster } from "@/lib/team";
 
@@ -28,6 +30,22 @@ async function Accueil() {
   // Prototype : carte « Mon équipe » avec l'effectif en prénoms (aucune donnée mentale, EF-03).
   const roster = profileMode && team ? (await getRoster(team.id)).filter((m) => m.user.role === "PLAYER") : [];
 
+  // EF-50 / EF-51 : la carte du ressenti, pour un joueur. Une carte par moment à faire.
+  const feelingCards: { href: string; title: string; text: string }[] = [];
+  if (!isCoach) {
+    const [sessions, feelings] = await Promise.all([getMyTeamSessions(user.id), getMyFeelings(user.id)]);
+    const now = new Date();
+    for (const moment of ["BEFORE", "AFTER"] as const) {
+      const session = sessions.find((s) => s.id === pickSessionForFeeling(sessions, feelings, now, moment));
+      if (!session) continue;
+      feelingCards.push({
+        href: `/ressenti/${session.id}/${slugFromMoment(moment)}`,
+        title: moment === "BEFORE" ? "Comment tu te sens ?" : "Comment c'était ?",
+        text: `${moment === "BEFORE" ? "Avant" : "Après"} : ${sessionTitle(session).toLowerCase()} · ${sessionWhen(session.date, now)} · 30 s`,
+      });
+    }
+  }
+
   // EF-13 : sans équipe, on propose de rejoindre (joueur) ou de créer (coach).
   const teamLink = team
     ? { href: isCoach ? "/equipe/gestion" : "/equipe", title: "Mon équipe", text: team.name }
@@ -44,6 +62,45 @@ async function Accueil() {
           {profileMode && <span className="first-letter:uppercase"> · {today}</span>}
         </p>
       </div>
+      {!isCoach &&
+        (feelingCards.length > 0 ? (
+          feelingCards.map((card) => (
+            <Link key={card.href} href={card.href} className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
+              <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+                <Smile className="size-[30px]" />
+              </span>
+              <span className="flex grow flex-col gap-0.5">
+                <span className="text-[17px] leading-[23px] font-semibold">{card.title}</span>
+                <span className="text-[13px] leading-[18px] opacity-90 first-letter:uppercase">{card.text}</span>
+              </span>
+              <ChevronRight aria-hidden className="size-5 shrink-0" />
+            </Link>
+          ))
+        ) : (
+          <CardSection>
+            <Link href="/ressenti" className="flex min-h-11 items-center justify-between gap-3">
+              <span className="flex flex-col">
+                <span className="font-semibold">Ton ressenti</span>
+                <span className="text-sm text-muted-foreground">Tout est noté. Ton historique t&apos;attend.</span>
+              </span>
+              <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </CardSection>
+        ))}
+      {!isCoach && (
+        <CardSection>
+          <Link href="/reglages" className="flex min-h-11 items-center justify-between gap-3">
+            <span className="flex items-center gap-3">
+              <Lock aria-hidden className="size-5 text-primary" />
+              <span className="flex flex-col">
+                <span className="font-semibold">Ce que voit ton coach</span>
+                <span className="text-sm text-muted-foreground">Tes réglages de partage</span>
+              </span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+          </Link>
+        </CardSection>
+      )}
       {profileMode ? (
         <CardSection>
           <span className="flex flex-col gap-1">
