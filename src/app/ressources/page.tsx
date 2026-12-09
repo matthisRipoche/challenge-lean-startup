@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { ChevronRight, Lightbulb } from "lucide-react";
+
 import { AppShell } from "@/components/app-shell";
 import { CardSection } from "@/components/ui/card-section";
 
@@ -33,6 +36,13 @@ export default function RessourcesPage() {
         >
           Voir le site
         </a>
+      </CardSection>
+      <CardSection>
+        <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
+          <Lightbulb aria-hidden className="size-5 text-primary" />
+          Fiches conseils
+          <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
+        </Link>
       </CardSection>
     </AppShell>
   );

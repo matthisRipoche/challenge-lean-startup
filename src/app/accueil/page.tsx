@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
+import { SafetyNetCard } from "@/components/safety-net-card";
 import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, sessionMeta } from "@/components/attendance-ui";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { getAuthMode } from "@/lib/auth-mode";
 import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment } from "@/lib/feeling";
 import { dayLabel, isSameDay, messageDateLabel } from "@/lib/format";
+import { showSafetyNet } from "@/lib/safety-net";
 import { requireAccess } from "@/lib/session";
 import { getMyTeam, getRoster } from "@/lib/team";
 import { getLatestMessage } from "@/lib/team-message-data";
@@ -39,9 +41,11 @@ async function Accueil() {
 
   // EF-50 / EF-51 : la carte du ressenti, pour un joueur. Une carte par moment à faire.
   const feelingCards: { href: string; title: string; text: string }[] = [];
+  let showNet = false;
   if (!isCoach) {
     const [sessions, feelings] = await Promise.all([getMyTeamSessions(user.id), getMyFeelings(user.id)]);
     const now = new Date();
+    showNet = showSafetyNet(feelings);
     for (const moment of ["BEFORE", "AFTER"] as const) {
       const session = sessions.find((s) => s.id === pickSessionForFeeling(sessions, feelings, now, moment));
       if (!session) continue;
@@ -81,6 +85,7 @@ async function Accueil() {
           {profileMode && <span className="first-letter:uppercase"> · {today}</span>}
         </p>
       </div>
+      {!isCoach && showNet && <SafetyNetCard />}
       {latestMessage && (
         <Link href="/groupe" className="flex flex-col gap-1.5 rounded-[20px] bg-card p-4 text-card-foreground">
           <span className="flex items-center gap-2 text-xs leading-4 font-semibold tracking-[0.04em] text-muted-foreground uppercase">

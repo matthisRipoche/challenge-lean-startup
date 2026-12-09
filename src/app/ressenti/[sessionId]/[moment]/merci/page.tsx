@@ -5,7 +5,12 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { buttonVariants } from "@/components/ui/button";
-import { getMySession } from "@/lib/feeling-data";
+import { CardLink } from "@/components/card-link";
+import { SafetyNetCard } from "@/components/safety-net-card";
+import { CardSection } from "@/components/ui/card-section";
+import { getCycleEnabled, getMyFeelings, getMySession } from "@/lib/feeling-data";
+import { suggestCards } from "@/lib/knowledge-cards";
+import { showSafetyNet } from "@/lib/safety-net";
 import { momentFromSlug } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
 
@@ -25,6 +30,12 @@ async function Merci({ params }: { params: Promise<{ sessionId: string; moment: 
   if (!moment) notFound();
   if (!(await getMySession(user.id, sessionId))) notFound();
 
+  // EF-71, EF-80 : calculés côté serveur sur les ressentis du joueur connecté. Rien dans l'URL.
+  const [feelings, cycleEnabled] = await Promise.all([getMyFeelings(user.id), getCycleEnabled(user.id)]);
+  const current = feelings.find((f) => f.sessionId === sessionId && f.moment === moment);
+  const suggestions = current ? suggestCards(current, cycleEnabled) : [];
+  const net = showSafetyNet(feelings);
+
   return (
     <AppShell>
       <div className="flex flex-col items-start gap-2.5 rounded-[20px] bg-foreground p-5 text-background">
@@ -33,6 +44,15 @@ async function Merci({ params }: { params: Promise<{ sessionId: string; moment: 
           {moment === "BEFORE" ? "Ton ressenti reste privé, sauf ce que tu partages. Bonne séance." : "Ton ressenti reste privé, sauf ce que tu partages. Bien joué d'avoir pris le temps."}
         </p>
       </div>
+      {net && <SafetyNetCard />}
+      {suggestions.length > 0 && (
+        <CardSection aria-label="Pour t'aider">
+          <h2 className="text-base font-semibold">Pour t&apos;aider</h2>
+          {suggestions.map((card) => (
+            <CardLink key={card.slug} card={card} />
+          ))}
+        </CardSection>
+      )}
       <div className="mt-auto flex flex-col gap-2.5">
         <Link href={`/ressenti/${sessionId}/${slug}`} className={buttonVariants({ variant: "outline", size: "lg", className: "border-input" })}>
           Modifier mon ressenti

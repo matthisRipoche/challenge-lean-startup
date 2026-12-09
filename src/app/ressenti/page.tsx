@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, History, LifeBuoy } from "lucide-react";
+import { ChevronRight, History, Lightbulb, LifeBuoy } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -66,6 +66,11 @@ async function Ressenti() {
         <Link href="/ressenti/historique" className="flex min-h-11 items-center gap-3 font-semibold">
           <History aria-hidden className="size-5 text-primary" />
           Mon historique
+          <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
+        </Link>
+        <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
+          <Lightbulb aria-hidden className="size-5 text-primary" />
+          Conseils
           <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
         </Link>
         <Link href="/ressources" className="flex min-h-11 items-center gap-3 font-semibold">

@@ -50,4 +50,12 @@ describe("matcher", () => {
   it("couvre /accueil, /accord-parental et /equipe", () => {
     expect(config.matcher).toEqual(expect.arrayContaining(["/accueil", "/accord-parental", "/equipe/:path*"]));
   });
+  it("couvre /conseils et laisse /ressources ouvert à tous (EF-82)", () => {
+    expect(config.matcher).toContain("/conseils/:path*");
+    expect(config.matcher.some((m) => m.startsWith("/ressources"))).toBe(false);
+  });
+  it("/conseils/sommeil sans profil : redirection vers /profil", () => {
+    const res = proxy(req("/conseils/sommeil"));
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/profil");
+  });
 });
