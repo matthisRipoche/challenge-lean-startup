@@ -1,6 +1,6 @@
 # Diagramme de classes
 
-> **Basé sur la v0.2 du cahier des charges (08/12/2026)** : les identifiants EF-xx et RG-xx cités ici renvoient à l'ancienne version. Le périmètre a changé le 09/12 (prototype Lucidd, voir [AGENTS.md](../../AGENTS.md) et la [roadmap](../roadmap.md)) : à mettre à jour.
+> **Mis à jour le 09/12 pour le prototype Lucidd** (voir [AGENTS.md](../../AGENTS.md) et la [roadmap](../roadmap.md)) : le texte et le source PlantUML suivent le schéma Prisma. L'image `classes.png` est à régénérer avec la commande ci-dessous (non refaite : elle envoie le diagramme à un service externe).
 
 ![Diagramme de classes](classes.png)
 
@@ -21,10 +21,15 @@ curl -s -X POST https://kroki.io/plantuml/png -H "Content-Type: text/plain" --da
 | Action | Geste de jeu saisi par le coach, sur la vidéo ou sans (pas de temps de vidéo dans ce cas) | EF-44 à EF-46, EF-49, RG-01, RG-02, RG-15 |
 | Consentement | Accord du joueur au suivi mental | EF-60, EF-65, RG-03 |
 | Partage | Ce que le joueur montre à son coach, par catégorie | EF-62 à EF-64, RG-04 |
-| CheckIn | Check-in mental | EF-70 à EF-72 |
-| AvisMatch | Avis du joueur sur un match | EF-80 à EF-82 |
+| Ressenti | Ressenti d'un joueur avant ou après une séance (5 critères, commentaire, note vocale, phase du cycle) | EF-50 à EF-56 |
+| RéglageRessenti | Suivi du cycle activé ou non | EF-54 |
+| Presence | Réponse présent ou absent à une séance (pas de ligne = pas de réponse) | EF-10 à EF-12, RG-21 |
+| Convocation | Joueur retenu ou non pour un match, avec justification | EF-20 à EF-22, RG-22, RG-23 |
+| MessageEquipe | Message du coach au groupe | EF-63 |
+| SystemeDeJeu | Fichier de système de jeu de l'équipe | EF-64 |
+| AvisCoachMatch | Avis du coach sur un match, visible de lui seul | EF-57 |
 
-**Deux blocs séparés** : les données mentales (CheckIn, AvisMatch) sont des données de santé. Elles sont stockées dans un schéma à part, reliées à l'utilisateur uniquement par un identifiant pseudonyme. Le consentement et le choix de partage restent dans le bloc « Compte et jeu » : ce ne sont pas des données de santé, et le serveur en a besoin pour filtrer ce que voit le coach.
+**Deux blocs séparés** : les données mentales (Ressenti, RéglageRessenti) sont des données de santé. Elles sont stockées dans un schéma à part, reliées à l'utilisateur uniquement par un identifiant pseudonyme. Le consentement et le choix de partage restent dans le bloc « Compte et jeu » : ce ne sont pas des données de santé, et le serveur en a besoin pour filtrer ce que voit le coach.
 
 **Équipe et utilisateur** : un coach crée 0 à plusieurs équipes (`coach de`). Un joueur appartient à 0 ou 1 équipe (`joueur de`, la table `membership` en base).
 

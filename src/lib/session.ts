@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 
 import { getAccessStatus } from "@/lib/access";
 import { auth } from "@/lib/auth";
+import { getAuthMode } from "@/lib/auth-mode";
 import { db } from "@/lib/db";
+import { getProfileUser } from "@/lib/profile";
 
 export type SessionUser = {
   id: string;
@@ -17,6 +19,8 @@ export type SessionUser = {
 };
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  // Prototype : le profil choisi dans le sélecteur. Better Auth reste disponible (AUTH_MODE=better-auth).
+  if (getAuthMode() === "profil") return getProfileUser();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   const { id, name, email, role, birthDate } = session.user as typeof session.user & {
@@ -28,7 +32,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 
 export async function requireAccess(): Promise<SessionUser> {
   const user = await getSessionUser();
-  if (!user) redirect("/connexion");
+  if (!user) redirect(getAuthMode() === "profil" ? "/profil" : "/connexion");
   const consent = await db.parentalConsent.findUnique({
     where: { userId: user.id },
     select: { grantedAt: true },

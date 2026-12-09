@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { pluralize } from "@/lib/format";
+import { getAuthMode } from "@/lib/auth-mode";
 import { checkDatabase } from "@/lib/health";
 import { getSessionUser } from "@/lib/session";
 
@@ -32,6 +33,14 @@ async function AuthLinks() {
     return (
       <Link href="/accueil" className={buttonVariants({ size: "lg" })}>
         Ouvrir mon accueil
+      </Link>
+    );
+  }
+
+  if (getAuthMode() === "profil") {
+    return (
+      <Link href="/profil" className={buttonVariants({ size: "lg" })}>
+        Choisir mon profil
       </Link>
     );
   }

@@ -40,7 +40,7 @@ export async function getRoster(teamId: string) {
   return db.teamMember.findMany({
     where: { teamId },
     orderBy: { joinedAt: "asc" },
-    select: { id: true, userId: true, user: { select: { firstName: true } } },
+    select: { id: true, userId: true, user: { select: { firstName: true, role: true } } },
   });
 }
 

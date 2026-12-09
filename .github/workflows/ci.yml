@@ -59,5 +59,9 @@ jobs:
       - name: Migrations sur une base vide
         run: npx prisma migrate deploy
 
+      # Le seed est rejoué à chaque déploiement : un seed cassé doit échouer ici.
+      - name: Seed des données de démo
+        run: npx prisma db seed
+
       - name: Build
         run: npm run build

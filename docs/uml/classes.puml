@@ -17,21 +17,19 @@ hide circle
 title Diagramme de classes
 
 package "Suivi mental (données de santé, schéma séparé)" #F4F8FD {
-  class CheckIn {
-    date
-    humeur
+  class Ressenti {
+    moment : avant | après
+    fatigue
+    douleur
     stress
-    confiance
     motivation
     sommeil
+    commentaire
+    noteVocale
+    phaseCycle
   }
-  class AvisMatch {
-    notePerf
-    pression
-    concentration
-    bienMarché
-    moinsBienMarché
-    masquéAuCoach : oui | non
+  class RéglageRessenti {
+    suiviDuCycle : oui | non
   }
 }
 
@@ -59,9 +57,10 @@ package "Compte et jeu" {
     versionTexte
   }
   class Partage {
-    ressenti : oui | non
-    avis : oui | non
+    humeurGlobale : oui | non
+    détail : oui | non
     commentaires : oui | non
+    cycle : oui | non
     modifiéLe
   }
   class Equipe {
@@ -84,8 +83,28 @@ package "Compte et jeu" {
     adversaire
     domicile : oui | non
     saisieTerminéeLe
+    convocationsPubliéesLe
+  }
+  class Presence {
+    statut : présent | absent
+  }
+  class Convocation {
+    retenu : oui | non
+    justification
+  }
+  class MessageEquipe {
+    texte
+  }
+  class SystemeDeJeu {
+    titre
+    fichier
+  }
+  class AvisCoachMatch {
+    note
+    commentaire
   }
   class Video {
+    fichier
     droitImageConfirméLe
     importéeLe
     suppriméeLe
@@ -112,10 +131,18 @@ Action "0..*" -up-> "1" TypeDeStat
 Action "0..*" -up-> "1" Utilisateur : joueur
 
 ' Suivi mental
-Utilisateur "1" -right- "0..*" CheckIn
-Utilisateur "1" -right- "0..*" AvisMatch
-AvisMatch "0..*" -down-> "1" Seance : match
+Utilisateur "1" -right- "0..*" Ressenti : par pseudonyme
+Utilisateur "1" -right- "0..1" RéglageRessenti : par pseudonyme
+Ressenti "0..*" -down-> "1" Seance : séance
+
+' Présences, convocations, message, systèmes, avis du coach
+Seance "1" *-- "0..*" Presence
+Seance "1" *-- "0..*" Convocation
+Presence "0..*" -- "1" Utilisateur : joueur
+Convocation "0..*" -- "1" Utilisateur : joueur
+Equipe "1" *-- "0..*" MessageEquipe
+Equipe "1" *-- "0..*" SystemeDeJeu
+Seance "1" *-- "0..1" AvisCoachMatch
 
 Partage -[hidden]left- AccordParental
-TypeDeStat -[hidden]right- AvisMatch
 @enduml
