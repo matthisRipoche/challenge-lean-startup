@@ -12,12 +12,222 @@ datasource db {
   schemas  = ["public", "mental"]
 }
 
+enum Role {
+  PLAYER
+  COACH
+
+  @@schema("public")
+}
+
+enum SessionType {
+  MATCH
+  TRAINING
+
+  @@schema("public")
+}
+
+enum StatMode {
+  COUNTER // compteur : on compte les occurrences
+  SUCCESS // réussite : réussi ou raté, donne un pourcentage
+
+  @@schema("public")
+}
+
+enum ActionResult {
+  SUCCESS
+  FAILURE
+
+  @@schema("public")
+}
+
+// ---------- Compte ----------
+
+model User {
+  id            String   @id @default(cuid())
+  firstName     String
+  lastName      String? // facultatif : non demandé par le MVP
+  email         String   @unique
+  birthDate     DateTime @db.Date
+  weight        Int? // facultatif : non demandé par le MVP
+  occupation    String? // facultatif : non demandé par le MVP
+  sex           String? // facultatif : non demandé par le MVP
+  role          Role
+  cguAcceptedAt DateTime
+  cguVersion    String
+  createdAt     DateTime @default(now())
+
+  parentalConsent ParentalConsent?
+  mentalConsent   MentalConsent?
+  sharing         SharingChoice?
+  memberships     TeamMember[]
+  actions         StatAction[]
+
+  @@schema("public")
+}
+
+// Moins de 18 ans : accord d'un parent (déclaratif au MVP).
+model ParentalConsent {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  parentEmail String
+  grantedAt   DateTime
+  textVersion String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@schema("public")
+}
+
+// Consentement au suivi mental : preuve conservée (date, version du texte).
+// pseudonymId est le seul lien avec le schéma "mental".
+model MentalConsent {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  pseudonymId String    @unique @default(uuid())
+  grantedAt   DateTime
+  withdrawnAt DateTime?
+  textVersion String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@schema("public")
+}
+
+// Partage avec le coach, catégorie par catégorie. Par défaut, rien n'est partagé.
+model SharingChoice {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  feelings   Boolean  @default(false) // check-ins
+  reviews    Boolean  @default(false) // note et ressenti des matchs
+  comments   Boolean  @default(false) // textes écrits
+  modifiedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@schema("public")
+}
+
+// ---------- Équipe et jeu ----------
+
 model Team {
   id             String   @id @default(cuid())
   name           String
   sport          String
+  club           String?
+  level          String?
+  category       String?
   invitationCode String   @unique
   createdAt      DateTime @default(now())
 
+  members   TeamMember[]
+  statTypes StatType[]
+  sessions  TeamSession[]
+
   @@schema("public")
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  teamId   String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@schema("public")
+}
+
+// Décrit une action de jeu, jamais un état mental ou de santé.
+model StatType {
+  id       String   @id @default(cuid())
+  teamId   String
+  name     String
+  code     String
+  mode     StatMode // non modifiable une fois le type utilisé
+  position Int
+  archived Boolean  @default(false)
+
+  team    Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  actions StatAction[]
+
+  @@unique([teamId, code])
+  @@schema("public")
+}
+
+model TeamSession {
+  id          String      @id @default(cuid())
+  teamId      String
+  type        SessionType
+  date        DateTime
+  opponent    String? // match seulement
+  home        Boolean? // match seulement
+  entryDoneAt DateTime? // saisie terminée : les stats deviennent visibles au joueur
+
+  team    Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  video   Video?
+  actions StatAction[]
+
+  @@schema("public")
+}
+
+model Video {
+  id                    String    @id @default(cuid())
+  sessionId             String    @unique
+  imageRightConfirmedAt DateTime
+  importedAt            DateTime  @default(now())
+  deletedAt             DateTime?
+
+  session TeamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@schema("public")
+}
+
+model StatAction {
+  id         String        @id @default(cuid())
+  sessionId  String
+  playerId   String
+  statTypeId String
+  result     ActionResult? // seulement pour le mode réussite
+  videoTime  Int? // secondes, absent en saisie sans vidéo
+
+  session  TeamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  player   User        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  statType StatType    @relation(fields: [statTypeId], references: [id])
+
+  @@schema("public")
+}
+
+// ---------- Suivi mental (schéma séparé, lié par pseudonymId) ----------
+// Pas de clé étrangère vers "public" : le retrait du consentement supprime
+// les lignes par pseudonymId, et rien ici ne contient d'identité.
+
+model CheckIn {
+  id          String   @id @default(cuid())
+  pseudonymId String
+  date        DateTime @default(now())
+  mood        Int
+  stress      Int
+  confidence  Int
+  motivation  Int
+  sleep       Int
+
+  @@index([pseudonymId, date])
+  @@schema("mental")
+}
+
+model MatchReview {
+  id              String  @id @default(cuid())
+  pseudonymId     String
+  sessionId       String // match concerné (pas de clé étrangère inter-schéma)
+  performance     Int
+  pressure        Int
+  concentration   Int
+  wentWell        String?
+  wentLessWell    String?
+  hiddenFromCoach Boolean @default(false)
+
+  @@unique([pseudonymId, sessionId])
+  @@schema("mental")
 }

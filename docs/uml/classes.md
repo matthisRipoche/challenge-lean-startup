@@ -12,8 +12,9 @@ curl -s -X POST https://kroki.io/plantuml/png -H "Content-Type: text/plain" --da
 
 | Classe | Rôle | Exigences |
 |---|---|---|
-| Utilisateur | Joueur ou coach | EF-01 à EF-04 |
-| Equipe | Équipe d'un coach, avec son sport et son code d'invitation | EF-10 à EF-13 |
+| Utilisateur | Joueur ou coach (prénom, nom, e-mail, date de naissance, poids, métier, sexe) | EF-01 à EF-04 |
+| AccordParental | Accord d'un parent pour un utilisateur de moins de 18 ans | EF-03, RG-10 |
+| Equipe | Équipe d'un coach : sport, club, niveau, catégorie, code d'invitation | EF-10 à EF-13 |
 | TypeDeStat | Type de stat de l'équipe, copié du modèle du sport puis personnalisé | EF-20 à EF-25, RG-08, RG-11 |
 | Seance | Match ou entraînement | EF-30 à EF-32 |
 | Video | Vidéo d'un match, supprimée après l'analyse | EF-40 à EF-48 |
@@ -25,4 +26,8 @@ curl -s -X POST https://kroki.io/plantuml/png -H "Content-Type: text/plain" --da
 
 **Deux blocs séparés** : les données mentales (CheckIn, AvisMatch) sont des données de santé. Elles sont stockées dans un schéma à part, reliées à l'utilisateur uniquement par un identifiant pseudonyme. Le consentement et le choix de partage restent dans le bloc « Compte et jeu » : ce ne sont pas des données de santé, et le serveur en a besoin pour filtrer ce que voit le coach.
 
-Simplifications par rapport au modèle de données de l'analyse technique : l'appartenance à une équipe est une simple association (la table `membership` en base), l'accord parental et le formulaire de retours ne sont pas représentés.
+**Équipe et utilisateur** : un coach crée 0 à plusieurs équipes (`coach de`). Un joueur appartient à 0 ou 1 équipe (`joueur de`, la table `membership` en base).
+
+**À trancher** : `poids`, `metier`, `sexe`, `club`, `niveau` et `categorie` viennent de la première conception du groupe. Aucune exigence EF-xx ne les utilise, et la règle de minimisation (RG RGPD, AGENTS.md) demande qu'un champ serve une fonction du MVP. Le poids et le sexe sont de plus proches de données de santé. À garder seulement si le groupe leur trouve un usage, sinon à retirer du diagramme.
+
+Simplifications par rapport au modèle de données de l'analyse technique : le formulaire de retours n'est pas représenté.

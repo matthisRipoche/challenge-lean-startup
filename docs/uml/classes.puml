@@ -2,9 +2,9 @@
 !theme plain
 skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
+skinparam nodesep 80
+skinparam ranksep 90
 skinparam linetype ortho
-skinparam nodesep 60
-skinparam ranksep 70
 skinparam packageStyle rectangle
 skinparam class {
   BackgroundColor #FFFFFF
@@ -15,47 +15,6 @@ hide methods
 hide circle
 
 title Diagramme de classes
-
-package "Compte et jeu" {
-  class Consentement {
-    accordéLe
-    retiréLe
-  }
-  class Utilisateur {
-    prenom
-    email
-    dateNaissance
-    role : joueur | coach
-  }
-  class Partage {
-    ressenti : oui | non
-    avis : oui | non
-    commentaires : oui | non
-  }
-  class Equipe {
-    nom
-    sport
-    codeInvitation
-  }
-  class TypeDeStat {
-    nom
-    code
-    mode : compteur | réussite
-  }
-  class Seance {
-    type : match | entraînement
-    date
-    adversaire
-  }
-  class Video {
-    importéeLe
-    suppriméeLe
-  }
-  class Action {
-    résultat : réussi | raté
-    tempsVidéo [0..1]
-  }
-}
 
 package "Suivi mental (données de santé, schéma séparé)" #F4F8FD {
   class CheckIn {
@@ -70,27 +29,93 @@ package "Suivi mental (données de santé, schéma séparé)" #F4F8FD {
     notePerf
     pression
     concentration
-    commentaires
+    bienMarché
+    moinsBienMarché
+    masquéAuCoach : oui | non
+  }
+}
+
+package "Compte et jeu" {
+  class Utilisateur {
+    prenom
+    nom
+    email
+    motDePasseHaché
+    dateNaissance
+    poids
+    metier
+    sexe
+    role : joueur | coach
+    cguAcceptéesLe
+  }
+  class AccordParental {
+    emailParent
+    accordéLe
+    versionTexte
+  }
+  class Consentement {
+    accordéLe
+    retiréLe
+    versionTexte
+  }
+  class Partage {
+    ressenti : oui | non
+    avis : oui | non
+    commentaires : oui | non
+    modifiéLe
+  }
+  class Equipe {
+    sport
+    club
+    niveau
+    categorie
+    codeInvitation
+  }
+  class TypeDeStat {
+    nom
+    code
+    mode : compteur | réussite
+    ordre
+    archivé : oui | non
+  }
+  class Seance {
+    type : match | entraînement
+    date
+    adversaire
+    domicile : oui | non
+    saisieTerminéeLe
+  }
+  class Video {
+    droitImageConfirméLe
+    importéeLe
+    suppriméeLe
+  }
+  class Action {
+    résultat : réussi | raté
+    tempsVidéo [0..1]
   }
 }
 
 ' Compte
-Consentement "0..1" -right- "1" Utilisateur
-Partage -[hidden]up- Consentement
-Partage "0..1" -right- "1" Utilisateur
+Consentement "0..1" -down- "1" Utilisateur
+Utilisateur "1" -left- "0..1" Partage
+Utilisateur "1" -left- "0..1" AccordParental : moins de 18 ans
+AccordParental -[hidden]down- Partage
 
-' Jeu
+' Équipe
 Utilisateur "1..*" -down- "0..*" Equipe : membre de
-Equipe "1" *-right- "0..*" TypeDeStat
+Equipe "1" *-left- "0..*" TypeDeStat
 Equipe "1" *-down- "0..*" Seance
 Seance "1" *-left- "0..1" Video
 Seance "1" *-down- "0..*" Action
 Action "0..*" -up-> "1" TypeDeStat
-Action "0..*" -left-> "1" Utilisateur : joueur
+Action "0..*" -up-> "1" Utilisateur : joueur
 
 ' Suivi mental
 Utilisateur "1" -right- "0..*" CheckIn
 Utilisateur "1" -right- "0..*" AvisMatch
 AvisMatch "0..*" -down-> "1" Seance : match
 
+Partage -[hidden]left- AccordParental
+TypeDeStat -[hidden]right- AvisMatch
 @enduml
