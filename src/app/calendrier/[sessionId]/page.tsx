@@ -1,12 +1,16 @@
+import Link from "next/link";
+import { ChevronRight, ClipboardList } from "lucide-react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
+import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
 import { canAnswerAttendance } from "@/lib/attendance";
 import { getAttendanceSummaries } from "@/lib/attendance-data";
+import { getMyCallup } from "@/lib/callups-data";
 import { getMySession } from "@/lib/feeling-data";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
@@ -34,6 +38,9 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
   const now = new Date();
   const open = canAnswerAttendance(session.date, now);
   const mine = user.role === "PLAYER" ? summary.rows.find((r) => r.playerId === user.id)?.status : undefined;
+  // Convocation : le joueur ne reçoit que la sienne (RG-23). Match à venir seulement pour le coach.
+  const isMatch = session.type === "MATCH";
+  const myCallup = user.role === "PLAYER" && isMatch ? await getMyCallup(user.id, session.id) : null;
 
   return (
     <AppShell back={{ href: "/calendrier", label: "Calendrier" }}>
@@ -46,6 +53,20 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
           </p>
         </div>
       </div>
+
+      {myCallup && (
+        <CallupCard callup={myCallup} matchLine={`${dayLabel(session.date)} · ${sessionMeta(session)}`} />
+      )}
+      {user.role === "PLAYER" && isMatch && !myCallup && open && (
+        <p className="rounded-[18px] bg-card px-4 py-3 text-sm text-muted-foreground">Pas encore de convocation.</p>
+      )}
+      {user.role === "COACH" && isMatch && open && (
+        <Link href={`/convocations/${session.id}`} className="flex min-h-11 items-center gap-3 rounded-[20px] bg-primary p-4 text-primary-foreground">
+          <ClipboardList aria-hidden className="size-6 shrink-0" />
+          <span className="grow text-[15px] leading-[21px] font-semibold">Convoquer les joueurs</span>
+          <ChevronRight aria-hidden className="size-5 shrink-0" />
+        </Link>
+      )}
 
       {user.role === "PLAYER" && open && (
         <section aria-label="Ta réponse" className="flex flex-col gap-2.5 rounded-[20px] bg-card p-4">

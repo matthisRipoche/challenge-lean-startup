@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { ChevronRight, HeartPulse, Lock, Smile } from "lucide-react";
+import { ChevronRight, ClipboardList, HeartPulse, Lock, Smile } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
+import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, sessionMeta } from "@/components/attendance-ui";
 import { Button } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { getAttendanceSummaries, getNextSession } from "@/lib/attendance-data";
+import { getMyCallup, getNextMatch } from "@/lib/callups-data";
 import { getAuthMode } from "@/lib/auth-mode";
 import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment } from "@/lib/feeling";
@@ -54,6 +56,10 @@ async function Accueil() {
   const nextSession = team ? await getNextSession(team.id, new Date()) : null;
   const nextSummary = nextSession && team ? (await getAttendanceSummaries(team.id, [nextSession.id])).get(nextSession.id) : undefined;
   const myAnswer = !isCoach && nextSummary ? nextSummary.rows.find((r) => r.playerId === user.id)?.status : undefined;
+
+  // EF-20 / EF-22 : le prochain match. Le joueur ne reçoit que sa convocation, et rien tant qu'elle n'est pas publiée.
+  const nextMatch = team ? await getNextMatch(team.id, new Date()) : null;
+  const myCallup = !isCoach && nextMatch ? await getMyCallup(user.id, nextMatch.id) : null;
 
   // EF-13 : sans équipe, on propose de rejoindre (joueur) ou de créer (coach).
   const teamLink = team
@@ -130,6 +136,23 @@ async function Accueil() {
             <AttendanceButtons sessionId={nextSession.id} current={myAnswer && myAnswer !== "NO_ANSWER" ? myAnswer : null} />
           )}
         </CardSection>
+      )}
+      {myCallup && nextMatch && (
+        <CallupCard callup={myCallup} matchLine={`${dayLabel(nextMatch.date)} · ${sessionMeta(nextMatch)}`} href={`/calendrier/${nextMatch.id}`} />
+      )}
+      {isCoach && nextMatch && (
+        <Link href={`/convocations/${nextMatch.id}`} className="flex items-center gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
+          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+            <ClipboardList className="size-[30px]" />
+          </span>
+          <span className="flex grow flex-col gap-0.5">
+            <span className="text-[17px] leading-[23px] font-semibold">Convocations</span>
+            <span className="text-[13px] leading-[18px] text-muted-foreground">
+              {sessionTitle(nextMatch)} · {nextMatch.callupsPublished ? "publiées" : "à publier"}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
       )}
       {isCoach && team && (
         <Link href="/sante" className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
