@@ -20,10 +20,10 @@ const { state } = h;
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/team", () => ({
-  requireCoachTeam: async () => {
-    if (h.state.role !== "COACH") throw new Error("REDIRECT:/accueil");
-    return { user: { id: "coach", role: "COACH" }, team: { id: "t1" } };
+vi.mock("@/lib/session", () => ({
+  requireRole: async (role: string) => {
+    if (h.state.role !== role) throw new Error("REDIRECT:/accueil");
+    return { id: "coach", role };
   },
 }));
 vi.mock("@/lib/db", () => {
@@ -35,6 +35,7 @@ vi.mock("@/lib/db", () => {
         return !!s && match(s, v);
       }
       if (v && typeof v === "object" && "not" in v) return row[k] !== v.not;
+      if (v && typeof v === "object" && "in" in v) return (v.in as unknown[]).includes(row[k]);
       return row[k] === v;
     });
   return {
@@ -47,7 +48,12 @@ vi.mock("@/lib/db", () => {
           return { count: rows.length };
         },
       },
-      teamMember: { findFirst: async ({ where }: { where: Record<string, unknown> }) => h.state.members.find((m) => match(m, where)) ?? null },
+      teamMember: {
+        findFirst: async ({ where }: { where: Record<string, unknown> }) => h.state.members.find((m) => match(m, where)) ?? null,
+        // Mes équipes (listMyTeams du vrai @/lib/team).
+        findMany: async ({ where }: { where: { userId: string } }) =>
+          h.state.members.filter((m) => m.userId === where.userId).map((m) => ({ team: { id: m.teamId } })),
+      },
       statType: { findFirst: async ({ where }: { where: Record<string, unknown> }) => h.state.types.find((t) => match(t, where)) ?? null },
       callup: { findFirst: async ({ where }: { where: Record<string, unknown> }) => h.state.callups.find((c) => match(c, where)) ?? null },
       statAction: {
@@ -91,7 +97,7 @@ beforeEach(() => {
     { id: "m1", teamId: "t1", type: "MATCH", entryDoneAt: null, callupsPublishedAt: new Date() },
     { id: "other", teamId: "t2", type: "MATCH", entryDoneAt: null, callupsPublishedAt: null },
   ];
-  state.members = [{ teamId: "t1", userId: "A" }, { teamId: "t1", userId: "B" }];
+  state.members = [{ teamId: "t1", userId: "coach" }, { teamId: "t1", userId: "A" }, { teamId: "t1", userId: "B" }];
   state.types = [
     { id: "att", teamId: "t1", mode: "SUCCESS", archived: false },
     { id: "blo", teamId: "t1", mode: "COUNTER", archived: false },
@@ -155,8 +161,10 @@ describe("undoLastStatActionAction et deleteStatActionAction", () => {
   it("corrige : supprime une action de son équipe seulement", async () => {
     await addStatActionAction(tap());
     state.actions.push({ id: "foreign-a", createdAt: 9, sessionId: "other", playerId: "A", statTypeId: "att", result: "SUCCESS" });
-    expect((await deleteStatActionAction("foreign-a")).ok).toBe(false);
-    expect(await deleteStatActionAction("a1")).toEqual({ ok: true });
+    // Action d'une autre équipe : ni via mon match, ni via le sien.
+    expect((await deleteStatActionAction("m1", "foreign-a")).ok).toBe(false);
+    expect((await deleteStatActionAction("other", "foreign-a")).ok).toBe(false);
+    expect(await deleteStatActionAction("m1", "a1")).toEqual({ ok: true });
     expect(state.actions.map((a) => a.id)).toEqual(["foreign-a"]);
   });
 });

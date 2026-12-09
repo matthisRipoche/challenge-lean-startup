@@ -16,21 +16,24 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), connection: async () => {} }));
 vi.mock("@/lib/storage", () => ({ createUploadUrl: h.createUploadUrl, getDownloadUrl: h.getDownloadUrl }));
-vi.mock("@/lib/session", () => ({ requireAccess: async () => ({ id: "u1", role: h.role }) }));
-vi.mock("@/lib/team", () => ({
-  getMyTeam: async () => ({ id: h.teamId }),
-  requireCoachTeam: async () => {
-    if (h.role !== "COACH") throw new Error("REDIRECT:/accueil");
-    return { team: { id: h.teamId } };
+vi.mock("@/lib/session", () => ({
+  requireAccess: async () => ({ id: "u1", role: h.role }),
+  requireRole: async (role: string) => {
+    if (h.role !== role) throw new Error("REDIRECT:/accueil");
+    return { id: "u1", role };
   },
 }));
 vi.mock("@/lib/db", () => ({
   db: {
+    // h.teamId : l'équipe dont le profil est membre (listMyTeams du vrai @/lib/team). Le match m1 est à t1.
+    teamMember: { findMany: async () => [{ team: { id: h.teamId } }] },
     teamSession: {
-      findFirst: async ({ where }: { where: { id: string; teamId: string } }) =>
-        where.id === "m1" && where.teamId === "t1"
-          ? { id: "m1", type: "MATCH", date: new Date(), opponent: "Nord", home: true, video: h.hasVideo ? { deletedAt: null } : null }
-          : null,
+      findFirst: async ({ where }: { where: { id: string; teamId: string | { in: string[] } } }) => {
+        const mine = typeof where.teamId === "string" ? where.teamId === "t1" : where.teamId.in.includes("t1");
+        return where.id === "m1" && mine
+          ? { id: "m1", teamId: "t1", type: "MATCH", date: new Date(), opponent: "Nord", home: true, video: h.hasVideo ? { deletedAt: null } : null }
+          : null;
+      },
     },
     video: {
       findFirst: async ({ where }: { where: { sessionId: string; session: { teamId: string } } }) =>

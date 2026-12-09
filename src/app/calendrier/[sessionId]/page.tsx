@@ -11,11 +11,10 @@ import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/
 import { canAnswerAttendance } from "@/lib/attendance";
 import { getAttendanceSummaries } from "@/lib/attendance-data";
 import { getMyCallup } from "@/lib/callups-data";
-import { getMySession } from "@/lib/feeling-data";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { getMyTeam } from "@/lib/team";
+import { findMySession, listMyTeams } from "@/lib/team";
 
 export default function SeancePage({ params }: PageProps<"/calendrier/[sessionId]">) {
   return (
@@ -29,9 +28,10 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
   await connection();
   const { sessionId } = await params;
   const user = await requireAccess();
-  // Séance de mon équipe seulement : sinon 404, jamais les données d'une autre équipe.
-  const [session, team] = await Promise.all([getMySession(user.id, sessionId), getMyTeam(user.id)]);
-  if (!session || !team) notFound();
+  // Séance d'une de mes équipes seulement : sinon 404, jamais les données d'une autre équipe.
+  const [found, teams] = await Promise.all([findMySession(user.id, sessionId), listMyTeams(user.id)]);
+  if (!found) notFound();
+  const { session, team } = found;
   const summary = (await getAttendanceSummaries(team.id, [session.id])).get(session.id);
   if (!summary) notFound();
 
@@ -47,6 +47,7 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
       <div className="flex items-center gap-3">
         <SessionIcon type={session.type} />
         <div className="flex flex-col gap-0.5">
+          {teams.length > 1 && <span className="text-xs font-semibold">{team.name}</span>}
           <h1>{sessionTitle(session)}</h1>
           <p className="text-sm leading-5 text-muted-foreground first-letter:uppercase">
             {dayLabel(session.date)} · {sessionMeta(session)}

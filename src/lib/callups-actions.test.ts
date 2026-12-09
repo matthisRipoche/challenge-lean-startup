@@ -38,6 +38,7 @@ vi.mock("@/lib/db", () => {
         return !!s && match(s, v);
       }
       if (v && typeof v === "object" && "not" in v) return row[k] !== v.not;
+      if (v && typeof v === "object" && "in" in v) return (v.in as unknown[]).includes(row[k]);
       return row[k] === v;
     });
   const tx = {
@@ -64,7 +65,11 @@ vi.mock("@/lib/db", () => {
         const m = h.state.members.find((x) => match(x, where));
         return m ? { ...m, team: { id: m.teamId } } : null;
       },
-      findMany: async ({ where }: { where: { teamId: string } }) => h.state.members.filter((m) => m.teamId === where.teamId && m.role === "PLAYER"),
+      // Par userId : mes équipes (listMyTeams du vrai @/lib/team) ; par teamId : l'effectif.
+      findMany: async ({ where }: { where: { teamId?: string; userId?: string } }) =>
+        where.userId
+          ? h.state.members.filter((m) => m.userId === where.userId).map((m) => ({ ...m, team: { id: m.teamId } }))
+          : h.state.members.filter((m) => m.teamId === where.teamId && m.role === "PLAYER"),
     },
   };
   return {
@@ -83,19 +88,6 @@ vi.mock("@/lib/db", () => {
     },
   };
 });
-vi.mock("@/lib/team", () => ({
-  getMyTeam: async (userId: string) => {
-    const m = h.state.members.find((x) => x.userId === userId);
-    return m ? { id: m.teamId } : null;
-  },
-  requireCoachTeam: async () => {
-    if (h.state.role !== "COACH") throw new Error("REDIRECT:/accueil");
-    const m = h.state.members.find((x) => x.userId === h.state.userId);
-    if (!m) throw new Error("REDIRECT:/equipe");
-    return { user: { id: h.state.userId }, team: { id: m.teamId } };
-  },
-}));
-
 import { publishCallupsAction } from "@/app/convocations/actions";
 import { getMyCallup } from "@/lib/callups-data";
 

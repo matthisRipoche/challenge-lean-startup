@@ -4,17 +4,17 @@ import { db } from "@/lib/db";
 import type { AttendanceRowStatus } from "@/lib/attendance";
 import { validateCallups, type CallupEntry } from "@/lib/callups";
 import type { PlayerSession } from "@/lib/feeling-data";
-import { getMyTeam } from "@/lib/team";
+import { findMySession } from "@/lib/team";
 
 // Couche données des convocations. La justification d'un non-retenu n'est lue que par le joueur concerné
 // (where playerId = moi) et par le coach de l'équipe (RG-22, RG-23). Aucun lien avec le ressenti.
 
 export type MyCallup = { selected: boolean; justification: string | null };
 
-// La convocation du joueur pour un match de son équipe : seulement SA ligne, seulement si elle est publiée.
+// La convocation du joueur pour un match d'une de ses équipes : seulement SA ligne, seulement si elle est publiée.
 // null si rien n'est publié (le filtre porte sur la requête, pas sur l'affichage).
 export async function getMyCallup(userId: string, sessionId: string): Promise<MyCallup | null> {
-  const team = await getMyTeam(userId);
+  const team = (await findMySession(userId, sessionId))?.team;
   if (!team) return null;
   const row = await db.callup.findFirst({
     where: {

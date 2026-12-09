@@ -135,7 +135,7 @@ export function EntryClient({ sessionId, done, types, players, actions }: Props)
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() => run(() => deleteStatActionAction(a.id))}
+                    onClick={() => run(() => deleteStatActionAction(sessionId, a.id))}
                     aria-label={`Supprimer : ${typeName(a.statTypeId)}${a.result ? (a.result === "SUCCESS" ? ", réussi" : ", raté") : ""}`}
                     className="flex size-11 items-center justify-center rounded-lg text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring"
                   >

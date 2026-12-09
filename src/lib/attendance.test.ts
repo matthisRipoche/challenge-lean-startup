@@ -42,7 +42,8 @@ vi.mock("@/lib/db", () => ({
           .map((m) => ({ userId: m.userId, user: { firstName: m.firstName } })),
     },
     teamSession: {
-      findFirst: async ({ where }: W) => h.state.sessions.find((s) => s.id === where.id && s.teamId === where.teamId) ?? null,
+      findFirst: async ({ where }: W) =>
+        h.state.sessions.find((s) => s.id === where.id && (where.teamId.in ? where.teamId.in.includes(s.teamId) : s.teamId === where.teamId)) ?? null,
       findMany: async ({ where }: W) =>
         h.state.sessions
           .filter((s) => s.teamId === where.teamId && s.date >= where.date.gte && s.date < where.date.lt)

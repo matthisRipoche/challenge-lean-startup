@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { SwitchForm } from "@/components/switch-form";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { getCycleEnabled, getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { MOOD_WORDS, globalMood } from "@/lib/feeling";
@@ -47,7 +48,10 @@ async function Reglages() {
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <div className="flex flex-col gap-1.5">
         <h1>Ce que voit ton coach</h1>
-        <p className="text-sm font-semibold">{team ? team.name : "Rejoins une équipe pour choisir ce que tu partages."}</p>
+        <TeamSwitcher
+          userId={user.id}
+          fallback={<p className="text-sm font-semibold">{team ? team.name : "Rejoins une équipe pour choisir ce que tu partages."}</p>}
+        />
         <p className="text-sm leading-[21px] text-muted-foreground">
           Par défaut, rien n&apos;est partagé. Tu changes d&apos;avis quand tu veux, ça compte tout de suite.
         </p>
@@ -65,7 +69,7 @@ async function Reglages() {
                   {unavailable ? "Active d'abord le suivi du cycle, plus bas." : description}
                 </span>
               </span>
-              <SwitchForm action={setSharingAction} fields={{ category }} checked={sharing[category]} label={`Partager : ${name}`} disabled={unavailable || !team} />
+              <SwitchForm action={setSharingAction} fields={{ category, ...(team && { teamId: team.id }) }} checked={sharing[category]} label={`Partager : ${name}`} disabled={unavailable || !team} />
             </li>
           );
         })}

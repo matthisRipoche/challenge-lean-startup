@@ -9,7 +9,7 @@ import {
   type AttendanceRowStatus,
 } from "@/lib/attendance";
 import type { PlayerSession } from "@/lib/feeling-data";
-import { getMySession } from "@/lib/feeling-data";
+import { findMySession } from "@/lib/team";
 
 // Couche données des présences. La présence est une donnée d'équipe (volet jeu) : tous les profils
 // de l'équipe voient les réponses. Aucune donnée de ressenti ici, aucun lien avec le ressenti.
@@ -74,9 +74,30 @@ export async function getAttendanceSummaries(teamId: string, sessionIds: string[
   return result;
 }
 
+export type CalendarSession = PlayerSession & { teamName: string; summary: AttendanceSummary };
+
+// Les séances de la semaine de plusieurs équipes, par date. `teams` : des équipes dont l'utilisateur est membre.
+export async function getCalendarSessions(
+  teams: readonly { id: string; name: string }[],
+  now: Date,
+  weekOffset = 0,
+): Promise<CalendarSession[]> {
+  const perTeam = await Promise.all(
+    teams.map(async (team) => {
+      const sessions = await getWeekSessions(team.id, now, weekOffset);
+      const summaries = await getAttendanceSummaries(
+        team.id,
+        sessions.map((s) => s.id),
+      );
+      return sessions.map((s) => ({ ...s, teamName: team.name, summary: summaries.get(s.id)! }));
+    }),
+  );
+  return perTeam.flat().sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
 export type SaveAttendanceResult = "ok" | "inconnue" | "fermee";
 
-// RG-21 : seule la réponse du joueur lui-même, pour une séance de son équipe, avant le début.
+// RG-21 : seule la réponse du joueur lui-même, pour une séance d'une de ses équipes, avant le début.
 // Un second envoi met à jour (pas de doublon).
 export async function saveAttendance(
   userId: string,
@@ -84,7 +105,7 @@ export async function saveAttendance(
   status: AttendanceAnswer,
   now: Date,
 ): Promise<SaveAttendanceResult> {
-  const session = await getMySession(userId, sessionId);
+  const session = (await findMySession(userId, sessionId))?.session;
   if (!session) return "inconnue";
   if (!canAnswerAttendance(session.date, now)) return "fermee";
   await db.attendance.upsert({

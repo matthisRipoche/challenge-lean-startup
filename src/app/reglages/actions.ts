@@ -30,6 +30,12 @@ export async function setSharingAction(formData: FormData): Promise<void> {
 
   const team = await getMyTeam(user.id);
   if (!team) return;
+  // RG-11 : l'écran affichait une autre équipe (changée ailleurs) : rien n'est écrit, il se rafraîchit.
+  const shownTeamId = formData.get("teamId");
+  if (shownTeamId !== null && shownTeamId !== team.id) {
+    revalidatePath("/reglages");
+    return;
+  }
   await db.sharingChoice.upsert({
     where: { userId_teamId: { userId: user.id, teamId: team.id } },
     create: { userId: user.id, teamId: team.id, [category]: value },

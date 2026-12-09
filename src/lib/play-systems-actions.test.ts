@@ -73,31 +73,32 @@ beforeEach(() => {
 
 describe("requestPlaySystemUploadAction", () => {
   it("coach : cible d'envoi, équipe tirée du profil", async () => {
-    const res = await requestPlaySystemUploadAction({ contentType: "application/pdf", size: 1000 });
+    const res = await requestPlaySystemUploadAction({ teamId: "t1", contentType: "application/pdf", size: 1000 });
     expect(res.ok).toBe(true);
     expect(h.createUploadUrl).toHaveBeenCalledWith({ kind: "systeme", teamId: "t1", contentType: "application/pdf", size: 1000 });
     if (res.ok) expect(keyBelongsTo("systeme", "t1", res.target.key)).toBe(true);
   });
-  it("ignore un teamId fourni par le client", async () => {
-    await requestPlaySystemUploadAction({ contentType: "application/pdf", size: 1000, teamId: "t2" } as never);
-    expect(h.createUploadUrl.mock.calls[0][0].teamId).toBe("t1");
+  it("équipe affichée différente de l'équipe courante : aucun envoi", async () => {
+    const res = await requestPlaySystemUploadAction({ teamId: "t2", contentType: "application/pdf", size: 1000 });
+    expect(res.ok).toBe(false);
+    expect(h.createUploadUrl).not.toHaveBeenCalled();
   });
   it.each([
     ["type refusé", { contentType: "image/svg+xml", size: 10 }, "Choisis une image PNG ou JPG, ou un PDF."],
     ["trop lourd", { contentType: "image/png", size: 10 * MB + 1 }, "Ce fichier est trop lourd : 10 Mo au maximum."],
     ["vide", { contentType: "image/png", size: 0 }, "Ce fichier est vide."],
   ])("%s : message exact", async (_l, input, error) => {
-    expect(await requestPlaySystemUploadAction(input)).toEqual({ ok: false, error });
+    expect(await requestPlaySystemUploadAction({ teamId: "t1", ...input })).toEqual({ ok: false, error });
     expect(h.createUploadUrl).not.toHaveBeenCalled();
   });
   it("joueur : REDIRECT:/accueil, aucune URL émise", async () => {
     state.role = "PLAYER";
-    await expect(requestPlaySystemUploadAction({ contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/accueil");
+    await expect(requestPlaySystemUploadAction({ teamId: "t1", contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/accueil");
     expect(h.createUploadUrl).not.toHaveBeenCalled();
   });
   it("coach sans équipe : REDIRECT:/equipe", async () => {
     state.teamId = null;
-    await expect(requestPlaySystemUploadAction({ contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/equipe");
+    await expect(requestPlaySystemUploadAction({ teamId: "t1", contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/equipe");
   });
 });
 

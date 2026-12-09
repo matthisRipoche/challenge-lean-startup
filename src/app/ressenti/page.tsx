@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment, type FeelingMomentValue } from "@/lib/feeling";
@@ -34,6 +35,7 @@ async function Ressenti() {
         <h1>Ton ressenti</h1>
         <p className="text-sm text-muted-foreground">30 secondes. Ça reste privé, sauf ce que tu choisis de partager.</p>
       </div>
+      <TeamSwitcher userId={user.id} />
 
       <div className="flex flex-col gap-2.5">
         {moments.map(({ moment, title, empty }) => {

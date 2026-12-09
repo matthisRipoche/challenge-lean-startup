@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { getCoachReview, getEntryScreen } from "@/lib/stat-entry-data";
-import { requireCoachTeam } from "@/lib/team";
+import { getCoachSessionTeam } from "@/lib/team";
 
 import { ReviewForm } from "./review-form";
 
@@ -22,7 +22,8 @@ export default function AvisPage({ params }: PageProps<"/saisie/[sessionId]/avis
 async function Avis({ params }: { params: PageProps<"/saisie/[sessionId]/avis">["params"] }) {
   await connection();
   const { sessionId } = await params;
-  const { team } = await requireCoachTeam();
+  const { team } = await getCoachSessionTeam(sessionId);
+  if (!team) notFound();
   const screen = await getEntryScreen(team.id, sessionId);
   if (!screen) notFound();
   const review = await getCoachReview(team.id, sessionId);

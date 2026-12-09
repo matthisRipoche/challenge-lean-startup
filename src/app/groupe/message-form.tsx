@@ -8,7 +8,7 @@ import { MESSAGE_MAX } from "@/lib/team-message";
 
 import { postMessageAction } from "./actions";
 
-export function MessageForm() {
+export function MessageForm({ teamId }: { teamId: string }) {
   const [state, action, pending] = useActionState(postMessageAction, undefined);
   const ref = useRef<HTMLFormElement>(null);
 
@@ -18,6 +18,7 @@ export function MessageForm() {
 
   return (
     <form ref={ref} action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="teamId" value={teamId} />
       <label htmlFor="body" className="text-[13px] text-muted-foreground">
         Un mot pour tout le groupe.
       </label>

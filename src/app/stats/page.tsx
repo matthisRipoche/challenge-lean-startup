@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { EmptyStats, MatchStatRow, StatCard } from "@/components/stats-ui";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { requireAccess } from "@/lib/session";
 import { getMyStats } from "@/lib/stats-data";
@@ -28,6 +29,7 @@ async function Stats() {
   return (
     <AppShell>
       <h1>Mes stats</h1>
+      <TeamSwitcher userId={user.id} />
       {!data || data.matches.length === 0 ? (
         <EmptyStats />
       ) : (

@@ -76,3 +76,17 @@ export function weekBounds(now: Date, offset = 0): { start: Date; end: Date } {
     end: parisMidnight(b.getUTCFullYear(), b.getUTCMonth() + 1, b.getUTCDate()),
   };
 }
+
+// Filtre du calendrier (EF-10) : seule une de mes équipes compte, sinon « Toutes » (null).
+export function parseTeamFilter(value: string | string[] | undefined, teamIds: readonly string[]): string | null {
+  const first = Array.isArray(value) ? value[0] : value;
+  return first && teamIds.includes(first) ? first : null;
+}
+
+export function calendarHref(offset: number, teamId: string | null): string {
+  const params = new URLSearchParams();
+  if (offset !== 0) params.set("semaine", String(offset));
+  if (teamId) params.set("equipe", teamId);
+  const query = params.toString();
+  return query ? `/calendrier?${query}` : "/calendrier";
+}

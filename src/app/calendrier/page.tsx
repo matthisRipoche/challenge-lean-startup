@@ -6,13 +6,14 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
+import { teamPillClass } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
-import { canAnswerAttendance, weekBounds } from "@/lib/attendance";
-import { getAttendanceSummaries, getWeekSessions } from "@/lib/attendance-data";
+import { calendarHref, canAnswerAttendance, parseTeamFilter, weekBounds } from "@/lib/attendance";
+import { getCalendarSessions } from "@/lib/attendance-data";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel, weekRangeLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { getMyTeam } from "@/lib/team";
+import { listMyTeams } from "@/lib/team";
 
 export default function CalendrierPage({ searchParams }: PageProps<"/calendrier">) {
   return (
@@ -22,7 +23,7 @@ export default function CalendrierPage({ searchParams }: PageProps<"/calendrier"
   );
 }
 
-// ?semaine=-1, 0, 1… : décalage en semaines (jamais une donnée de ressenti dans l'URL).
+// ?semaine=-1, 0, 1… : décalage en semaines. ?equipe=<id> : filtre. Jamais une donnée de ressenti dans l'URL.
 function parseOffset(value: string | string[] | undefined): number {
   const n = Number(Array.isArray(value) ? value[0] : value);
   return Number.isInteger(n) ? Math.max(-12, Math.min(12, n)) : 0;
@@ -31,14 +32,19 @@ function parseOffset(value: string | string[] | undefined): number {
 async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendrier">["searchParams"] }) {
   await connection();
   const user = await requireAccess();
-  const offset = parseOffset((await searchParams).semaine);
-  const team = await getMyTeam(user.id);
+  const { semaine, equipe } = await searchParams;
+  const offset = parseOffset(semaine);
+  const teams = await listMyTeams(user.id);
+  const filter = parseTeamFilter(
+    equipe,
+    teams.map((t) => t.id),
+  );
+  const severalTeams = teams.length > 1;
   const now = new Date();
   const isPlayer = user.role === "PLAYER";
 
   const { start, end } = weekBounds(now, offset);
-  const sessions = team ? await getWeekSessions(team.id, now, offset) : [];
-  const summaries = team ? await getAttendanceSummaries(team.id, sessions.map((s) => s.id)) : new Map();
+  const sessions = await getCalendarSessions(filter ? teams.filter((t) => t.id === filter) : teams, now, offset);
   const range = weekRangeLabel(start, new Date(end.getTime() - 1));
 
   // Séances regroupées par jour.
@@ -52,7 +58,7 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
 
   const nav = (target: number, label: string, Icon: typeof ChevronLeft) => (
     <Link
-      href={target === 0 ? "/calendrier" : `/calendrier?semaine=${target}`}
+      href={calendarHref(target, filter)}
       aria-label={label}
       className="flex size-11 items-center justify-center rounded-full bg-background"
     >
@@ -73,12 +79,22 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
         {nav(offset + 1, "Semaine suivante", ChevronRight)}
       </div>
 
-      {!team && (
+      {severalTeams && (
+        <nav aria-label="Filtrer par équipe" className="flex flex-wrap gap-2">
+          {[{ id: null, name: "Toutes" }, ...teams].map(({ id, name }) => (
+            <Link key={id ?? "toutes"} href={calendarHref(offset, id)} aria-current={id === filter ? "true" : undefined} className={teamPillClass(id === filter)}>
+              {name}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {teams.length === 0 && (
         <CardSection>
           <span className="text-sm text-muted-foreground">Pas encore d&apos;équipe : le calendrier arrive avec elle.</span>
         </CardSection>
       )}
-      {team && days.length === 0 && (
+      {teams.length > 0 && days.length === 0 && (
         <CardSection>
           <span className="text-sm text-muted-foreground">Rien de prévu cette semaine-là. Profites-en pour récupérer.</span>
         </CardSection>
@@ -88,8 +104,8 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
         <section key={day.label} className="flex flex-col gap-2">
           <h2 className="text-[15px] leading-[21px] font-semibold first-letter:uppercase">{day.label}</h2>
           {day.sessions.map((session) => {
-            const summary = summaries.get(session.id);
-            const mine = isPlayer ? summary?.rows.find((r: { playerId: string }) => r.playerId === user.id)?.status : undefined;
+            const { summary } = session;
+            const mine = isPlayer ? summary.rows.find((r) => r.playerId === user.id)?.status : undefined;
             const open = canAnswerAttendance(session.date, now);
             return (
               <article key={session.id} className="flex flex-col gap-3 rounded-[18px] bg-card p-3.5">
@@ -97,12 +113,13 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
                   <SessionIcon type={session.type} />
                   <span className="flex min-w-0 grow flex-col gap-0.5">
                     <span className="text-[15px] leading-[21px] font-semibold">{sessionTitle(session)}</span>
+                    {severalTeams && <span className="text-xs font-semibold">{session.teamName}</span>}
                     <span className="text-xs leading-[17px] text-muted-foreground">{sessionMeta(session)}</span>
                   </span>
                   {isPlayer && <StatusChip status={mine && mine !== "NO_ANSWER" ? mine : open ? "TO_ANSWER" : "NO_ANSWER"} />}
                   <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
-                {summary && <p className="text-xs leading-4 text-muted-foreground">{countsLabel(summary)}</p>}
+                <p className="text-xs leading-4 text-muted-foreground">{countsLabel(summary)}</p>
                 {isPlayer && open && <AttendanceButtons sessionId={session.id} current={mine && mine !== "NO_ANSWER" ? mine : null} />}
               </article>
             );

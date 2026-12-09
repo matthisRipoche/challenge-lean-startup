@@ -14,7 +14,7 @@ import { createPlaySystemAction, requestPlaySystemUploadAction } from "../action
 const inputClass =
   "w-full rounded-lg border-[1.5px] border-input bg-card p-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export function PlaySystemForm() {
+export function PlaySystemForm({ teamId }: { teamId: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
@@ -35,7 +35,7 @@ export function PlaySystemForm() {
     setBusy(true);
     setPercent(0);
     try {
-      const request = await requestPlaySystemUploadAction({ contentType: file.type, size: file.size });
+      const request = await requestPlaySystemUploadAction({ teamId, contentType: file.type, size: file.size });
       if (!request.ok) return setError(request.error);
       await uploadFile(request.target, file, setPercent);
       const created = await createPlaySystemAction({ title, key: request.target.key, contentType: file.type });

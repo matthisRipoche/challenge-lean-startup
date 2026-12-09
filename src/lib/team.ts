@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import type { StatType, Team } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import type { PlayerSession } from "@/lib/feeling-data";
 import { generateInvitationCode } from "@/lib/invitation-code";
 import { getSportTemplate } from "@/lib/stat-templates";
 import { requireRole, type SessionUser } from "@/lib/session";
@@ -37,6 +38,20 @@ export async function getMyTeam(userId: string): Promise<Team | null> {
   return chosen;
 }
 
+// La séance et son équipe, si c'est une de mes équipes. Sans cookie ni redirection : l'équipe vient de la séance.
+export async function findMySession(userId: string, sessionId: string): Promise<{ session: PlayerSession; team: Team } | null> {
+  const teams = await listMyTeams(userId);
+  if (teams.length === 0) return null;
+  const row = await db.teamSession.findFirst({
+    where: { id: sessionId, teamId: { in: teams.map((team) => team.id) } },
+    select: { id: true, type: true, date: true, opponent: true, home: true, teamId: true },
+  });
+  if (!row) return null;
+  const { teamId, ...session } = row;
+  const team = teams.find((t) => t.id === teamId);
+  return team ? { session, team } : null;
+}
+
 // À appeler depuis une action serveur seulement (écriture d'un cookie).
 export async function setCurrentTeam(teamId: string): Promise<void> {
   (await cookies()).set(TEAM_COOKIE, teamId, {
@@ -54,6 +69,12 @@ export async function requireCoachTeam(): Promise<{ user: SessionUser; team: Tea
   const team = await getMyTeam(user.id);
   if (!team) redirect("/equipe");
   return { user, team };
+}
+
+// Coach sur une séance précise : l'équipe est celle de la séance, null si ce n'est pas une des siennes.
+export async function getCoachSessionTeam(sessionId: string): Promise<{ user: SessionUser; team: Team | null }> {
+  const user = await requireRole("COACH");
+  return { user, team: (await findMySession(user.id, sessionId))?.team ?? null };
 }
 
 // null si le type n'appartient pas à cette équipe.

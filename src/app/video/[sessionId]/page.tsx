@@ -7,7 +7,7 @@ import { VideoPlayer } from "@/components/video-player";
 import { VideoUploader } from "@/components/video-uploader";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
-import { requireCoachTeam } from "@/lib/team";
+import { getCoachSessionTeam } from "@/lib/team";
 import { getVideoScreen } from "@/lib/video-data";
 
 export default function VideoPage({ params }: PageProps<"/video/[sessionId]">) {
@@ -22,7 +22,8 @@ export default function VideoPage({ params }: PageProps<"/video/[sessionId]">) {
 async function Video({ params }: { params: PageProps<"/video/[sessionId]">["params"] }) {
   await connection();
   const { sessionId } = await params;
-  const { team } = await requireCoachTeam();
+  const { team } = await getCoachSessionTeam(sessionId);
+  if (!team) notFound();
   const screen = await getVideoScreen(team.id, sessionId);
   if (!screen) notFound();
   const { session, hasVideo } = screen;

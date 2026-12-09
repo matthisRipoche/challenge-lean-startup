@@ -13,10 +13,12 @@ export type CreateResult = { ok: true } | { ok: false; error: string };
 
 // EF-64 : l'équipe vient du profil du coach, jamais du client. Seuls le type et la taille passent ici :
 // le fichier part directement du navigateur vers le stockage.
-export async function requestPlaySystemUploadAction(input: { contentType: string; size: number }): Promise<UploadRequestResult> {
+export async function requestPlaySystemUploadAction(input: { teamId: string; contentType: string; size: number }): Promise<UploadRequestResult> {
   const { team } = await requireCoachTeam();
   const contentType = typeof input?.contentType === "string" ? input.contentType : "";
   const size = typeof input?.size === "number" ? input.size : NaN;
+  // L'écran dit « Pour <équipe> » : on refuse si l'équipe a changé dans un autre onglet.
+  if (input?.teamId !== team.id) return { ok: false, error: "L'équipe affichée a changé. Recharge la page." };
   if (!isAllowedContentType("systeme", contentType)) return { ok: false, error: "Choisis une image PNG ou JPG, ou un PDF." };
   if (size === 0) return { ok: false, error: "Ce fichier est vide." };
   if (!isAllowedSize("systeme", size)) return { ok: false, error: "Ce fichier est trop lourd : 10 Mo au maximum." };

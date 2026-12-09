@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { messageDateLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
@@ -28,7 +29,8 @@ async function Groupe() {
   return (
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <h1>Message du coach</h1>
-      {user.role === "COACH" && team && <MessageForm />}
+      <TeamSwitcher userId={user.id} />
+      {user.role === "COACH" && team && <MessageForm key={team.id} teamId={team.id} />}
       {messages.length === 0 ? (
         <p className="text-sm text-muted-foreground">Pas encore de message.</p>
       ) : (

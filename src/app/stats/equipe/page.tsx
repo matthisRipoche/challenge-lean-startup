@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { EmptyStats, MatchStatRow, RankingList, StatCard } from "@/components/stats-ui";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { requireAccess } from "@/lib/session";
 import { getTeamStats } from "@/lib/stats-data";
 
@@ -23,6 +24,7 @@ async function TeamStats() {
   return (
     <AppShell back={user.role === "COACH" ? undefined : { href: "/stats", label: "Mes stats" }}>
       <h1>Stats de l&apos;équipe</h1>
+      <TeamSwitcher userId={user.id} />
       {!data || data.matches.length === 0 ? (
         <EmptyStats />
       ) : (

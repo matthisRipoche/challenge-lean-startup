@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { messageDateLabel } from "@/lib/format";
@@ -30,6 +31,7 @@ async function Systemes() {
   return (
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <h1>Systèmes de jeu</h1>
+      <TeamSwitcher userId={user.id} />
       {isCoach && team && (
         <Link href="/systemes/nouveau" className={buttonVariants({ size: "lg" })}>
           <Plus aria-hidden data-icon="inline-start" />

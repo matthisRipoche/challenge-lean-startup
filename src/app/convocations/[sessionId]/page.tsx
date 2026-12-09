@@ -7,7 +7,7 @@ import { sessionMeta } from "@/components/attendance-ui";
 import { getCallupEditor } from "@/lib/callups-data";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
-import { requireCoachTeam } from "@/lib/team";
+import { getCoachSessionTeam } from "@/lib/team";
 
 import { CallupsForm } from "./callups-form";
 
@@ -23,7 +23,8 @@ async function Convocations({ params }: { params: PageProps<"/convocations/[sess
   await connection();
   const { sessionId } = await params;
   // Coach de l'équipe seulement (un joueur est renvoyé à l'accueil). Un match d'une autre équipe : 404.
-  const { team } = await requireCoachTeam();
+  const { team } = await getCoachSessionTeam(sessionId);
+  if (!team) notFound();
   const editor = await getCallupEditor(team.id, sessionId);
   if (!editor) notFound();
   const { session } = editor;

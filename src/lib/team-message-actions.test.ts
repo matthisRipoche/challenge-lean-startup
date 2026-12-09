@@ -34,6 +34,7 @@ import { getLatestMessage } from "@/lib/team-message-data";
 function form(body: string) {
   const f = new FormData();
   f.set("body", body);
+  f.set("teamId", "t1");
   return f;
 }
 
@@ -43,6 +44,12 @@ beforeEach(() => {
 });
 
 describe("postMessageAction", () => {
+  it("équipe changée dans un autre onglet : rien n'est envoyé", async () => {
+    const stale = form("Pour l'autre groupe");
+    stale.set("teamId", "t2");
+    expect((await postMessageAction(undefined, stale))?.status).toBe("error");
+    expect(h.rows).toHaveLength(0);
+  });
   it("enregistre le message avec l'équipe et l'auteur du profil", async () => {
     const res = await postMessageAction(undefined, form("Bravo !"));
     expect(res?.status).toBe("ok");

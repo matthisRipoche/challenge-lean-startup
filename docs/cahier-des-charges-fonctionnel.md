@@ -76,13 +76,13 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-02 | Données fictives chargées en base | P1 | Un seed Prisma crée l'équipe de 12 joueurs et 1 coach, avec 4 semaines de séances, stats, ressentis, présences et convocations (RG-20). Relançable pour remettre la démo à zéro |
 | EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le coach voit la prochaine séance, les présences et la santé de l'équipe |
 | EF-05 | Choisir son équipe quand on en a plusieurs | P1 | Coach comme joueur. Sans choix mémorisé, écran de sélection. Avec une seule équipe, pas d'écran |
-| EF-06 | Changer d'équipe depuis son profil | P1 | La pastille ouvre « Mon profil » : mes équipes, créer ou rejoindre une équipe |
+| EF-06 | Changer d'équipe depuis son profil | P1 | La pastille ouvre « Mon profil » : mes équipes, créer ou rejoindre une équipe. Les écrans liés à une équipe affichent l'équipe et permettent d'en changer sur place |
 
 ### 4.2 Calendrier et présences
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-10 | Voir les matchs et entraînements de la semaine | P1 | Date, heure, type (match ou entraînement), adversaire pour un match |
+| EF-10 | Voir les matchs et entraînements de la semaine | P1 | Date, heure, type (match ou entraînement), adversaire pour un match. Les séances de toutes mes équipes, avec un filtre par équipe (« Toutes » par défaut) |
 | EF-11 | Le joueur répond présent ou absent à une séance | P1 | 1 tap. Modifiable jusqu'au début de la séance |
 | EF-12 | Voir les réponses de l'équipe pour chaque séance | P1 | Nombre de présents, d'absents et de sans réponse, et la liste des joueurs |
 

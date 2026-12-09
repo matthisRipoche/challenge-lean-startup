@@ -5,17 +5,20 @@ import { z } from "zod";
 
 import type { CallupEntry, CallupFormState } from "@/lib/callups";
 import { publishCallups } from "@/lib/callups-data";
-import { requireCoachTeam } from "@/lib/team";
+import { requireRole } from "@/lib/session";
+import { getCoachSessionTeam } from "@/lib/team";
 
 const idSchema = z.string().min(1).max(64);
 
-// EF-20 à EF-22 : le coach publie les convocations du match. L'équipe vient de son profil, jamais du formulaire.
+// EF-20 à EF-22 : le coach publie les convocations du match. L'équipe vient du match, jamais du formulaire.
 // Rien n'est renvoyé ni loggé en dehors d'un message et des ids de joueurs à corriger.
 export async function publishCallupsAction(_prev: CallupFormState, formData: FormData): Promise<CallupFormState> {
-  const { team } = await requireCoachTeam();
+  await requireRole("COACH");
 
   const sessionId = idSchema.safeParse(formData.get("sessionId"));
   if (!sessionId.success) return { status: "error", message: "Ce match n'existe pas." };
+  const { team } = await getCoachSessionTeam(sessionId.data);
+  if (!team) return { status: "error", message: "Ce match n'existe pas." };
 
   const selectedIds = new Set(formData.getAll("selected").filter((v): v is string => typeof v === "string"));
   const entries: CallupEntry[] = formData
