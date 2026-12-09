@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { getPlaySystemView } from "@/lib/play-systems-data";
 import { requireAccess } from "@/lib/session";
-import { getMyTeam } from "@/lib/team";
+import { listMyTeams } from "@/lib/team";
 
 export default function SystemePage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -22,17 +22,17 @@ async function Systeme({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const user = await requireAccess();
-  const team = await getMyTeam(user.id);
-  const system = team ? await getPlaySystemView(team.id, id) : null;
+  const teams = await listMyTeams(user.id);
+  const system = await getPlaySystemView(teams.map((team) => team.id), id);
   if (!system) notFound();
   const isPdf = system.contentType === "application/pdf";
 
   return (
     <main className="flex min-h-dvh flex-1 flex-col gap-4 bg-foreground p-4 text-background">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4">
-        <Link href="/systemes" className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-sm font-semibold">
+        <Link href={system.sessionId ? `/calendrier/${system.sessionId}` : "/calendrier"} className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-sm font-semibold">
           <ChevronLeft aria-hidden className="size-4" />
-          Systèmes
+          Le match
         </Link>
         <h1 className="text-xl font-semibold">{system.title}</h1>
         {isPdf ? (

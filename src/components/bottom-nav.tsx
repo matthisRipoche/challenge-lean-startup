@@ -15,7 +15,6 @@ export const COACH_ITEMS: NavItem[] = [
   { href: "/sante", label: "Santé", icon: "health" },
   { href: "/calendrier", label: "Calendrier", icon: "calendar" },
   { href: "/stats/equipe", label: "Stats", icon: "stats" },
-  { href: "/systemes", label: "Systèmes", icon: "systems" },
   { href: "/ressources", label: "Aide", icon: "help" },
 ];
 

@@ -34,7 +34,7 @@ Les tests de jeudi mesurent : le **temps pour donner son ressenti** avant et apr
 | Joueur | **Convocation** | Convoqué ou non au match, avec la justification du coach |
 | Coach | **Saisie rapide des stats** | Par boutons, au bord du terrain ou depuis la feuille de match. Import de la vidéo du match. Ressenti d'après-match du coach |
 | Coach | **Convocations** | Cases à cocher, justification pour les non-retenus |
-| Coach | **Systèmes de jeu** | Schémas en image ou PDF, mis à disposition de l'équipe |
+| Coach | **Systèmes de jeu** | Schémas en image ou PDF, propres à chaque match, ajoutés et consultés sur la fiche du match (décision du 09/12/2026) |
 | Coach | **Santé de l'équipe** | Forme de chaque joueur, limitée à ce qu'il partage |
 | Tous | **Calendrier des présences** | Matchs et entraînements de la semaine, avec les réponses |
 | Tous | **Base de connaissances** | 10 à 15 fiches écrites par l'équipe, proposées selon le ressenti, dont nutrition et cycle menstruel |

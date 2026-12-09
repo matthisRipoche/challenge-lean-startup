@@ -232,6 +232,7 @@ describe("systèmes de jeu de démo (EF-64)", () => {
     expect(new Set(data.playSystems.map((p) => p.id)).size).toBe(3);
     for (const p of data.playSystems) {
       expect(p.teamId).toBe(data.team.id);
+      expect(data.sessions.find((s) => s.id === p.sessionId)?.type).toBe("MATCH");
       expect(p.title.length).toBeGreaterThanOrEqual(1);
       expect(p.title.length).toBeLessThanOrEqual(80);
     }

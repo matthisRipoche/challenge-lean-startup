@@ -14,7 +14,7 @@ import { createPlaySystemAction, requestPlaySystemUploadAction } from "../action
 const inputClass =
   "w-full rounded-lg border-[1.5px] border-input bg-card p-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export function PlaySystemForm({ teamId }: { teamId: string }) {
+export function PlaySystemForm({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
@@ -35,12 +35,12 @@ export function PlaySystemForm({ teamId }: { teamId: string }) {
     setBusy(true);
     setPercent(0);
     try {
-      const request = await requestPlaySystemUploadAction({ teamId, contentType: file.type, size: file.size });
+      const request = await requestPlaySystemUploadAction({ sessionId, contentType: file.type, size: file.size });
       if (!request.ok) return setError(request.error);
       await uploadFile(request.target, file, setPercent);
-      const created = await createPlaySystemAction({ title, key: request.target.key, contentType: file.type });
+      const created = await createPlaySystemAction({ sessionId, title, key: request.target.key, contentType: file.type });
       if (!created.ok) return setError(created.error);
-      router.push("/systemes");
+      router.push(`/calendrier/${sessionId}`);
     } catch {
       setError("L'envoi n'a pas marché. Réessaie.");
     } finally {

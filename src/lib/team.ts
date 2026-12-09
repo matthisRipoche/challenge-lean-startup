@@ -72,9 +72,10 @@ export async function requireCoachTeam(): Promise<{ user: SessionUser; team: Tea
 }
 
 // Coach sur une séance précise : l'équipe est celle de la séance, null si ce n'est pas une des siennes.
-export async function getCoachSessionTeam(sessionId: string): Promise<{ user: SessionUser; team: Team | null }> {
+export async function getCoachSessionTeam(sessionId: string): Promise<{ user: SessionUser; team: Team | null; type: PlayerSession["type"] | null }> {
   const user = await requireRole("COACH");
-  return { user, team: (await findMySession(user.id, sessionId))?.team ?? null };
+  const found = await findMySession(user.id, sessionId);
+  return { user, team: found?.team ?? null, type: found?.session.type ?? null };
 }
 
 // null si le type n'appartient pas à cette équipe.

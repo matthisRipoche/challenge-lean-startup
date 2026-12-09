@@ -10,11 +10,11 @@ const { state } = h;
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), connection: async () => {} }));
 vi.mock("@/lib/session", () => ({ requireAccess: async () => ({ id: h.state.userId }) }));
-vi.mock("@/lib/team", () => ({ getMyTeam: async () => (h.state.teamId ? { id: h.state.teamId } : null) }));
+vi.mock("@/lib/team", () => ({ listMyTeams: async () => (h.state.teamId ? [{ id: h.state.teamId }] : []) }));
 vi.mock("@/lib/play-systems-data", () => ({
-  getPlaySystemFileKey: async (teamId: string, id: string) => {
+  getPlaySystemFileKey: async (teamIds: string[], id: string) => {
     const s = h.state.systems[id];
-    return s && s.teamId === teamId ? { key: s.key, contentType: s.contentType } : null;
+    return s && teamIds.includes(s.teamId) ? { key: s.key, contentType: s.contentType } : null;
   },
 }));
 vi.mock("@/lib/storage", () => ({ getDownloadUrl: h.getDownloadUrl }));

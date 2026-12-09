@@ -9,12 +9,14 @@ import { AttendanceButtons } from "@/components/attendance-buttons";
 import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
 import { FeelingFace } from "@/components/feeling-face";
+import { PlaySystemList } from "@/components/play-system-list";
 import { canAnswerAttendance } from "@/lib/attendance";
 import { getAttendanceSummaries } from "@/lib/attendance-data";
 import { getMyCallup } from "@/lib/callups-data";
 import { globalMood, moodLabel, sessionTitle, slugFromMoment } from "@/lib/feeling";
 import { getMyFeelings, getPseudonymId } from "@/lib/feeling-data";
 import { dayLabel } from "@/lib/format";
+import { listPlaySystems } from "@/lib/play-systems-data";
 import { requireAccess } from "@/lib/session";
 import { findMySession, listMyTeams } from "@/lib/team";
 
@@ -43,6 +45,8 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
   // Convocation : le joueur ne reçoit que la sienne (RG-23). Match à venir seulement pour le coach.
   const isMatch = session.type === "MATCH";
   const myCallup = user.role === "PLAYER" && isMatch ? await getMyCallup(user.id, session.id) : null;
+
+  const systems = isMatch ? await listPlaySystems(team.id, session.id) : [];
 
   return (
     <AppShell back={{ href: "/calendrier", label: "Calendrier" }}>
@@ -98,6 +102,8 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
       )}
 
       {user.role === "PLAYER" && <SessionFeeling userId={user.id} sessionId={session.id} moment={open ? "BEFORE" : "AFTER"} />}
+
+      {isMatch && <PlaySystemList systems={systems} sessionId={session.id} canAdd={user.role === "COACH"} />}
 
       <section aria-labelledby="reponses" className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">

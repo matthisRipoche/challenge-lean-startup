@@ -24,7 +24,6 @@ it("le coach n'a pas d'entrée /ressenti", () => {
   expect(COACH_ITEMS.some((i) => i.href.startsWith("/ressenti"))).toBe(false);
 });
 
-it("le coach a l'entrée Systèmes, le joueur y accède par l'accueil (EF-64)", () => {
-  expect(COACH_ITEMS).toContainEqual({ href: "/systemes", label: "Systèmes", icon: "systems" });
-  expect(PLAYER_ITEMS.some((i) => i.href === "/systemes")).toBe(false);
+it("pas d'entrée Systèmes : les systèmes sont sur la fiche du match (EF-64)", () => {
+  expect([...COACH_ITEMS, ...PLAYER_ITEMS].some((i) => i.href === "/systemes")).toBe(false);
 });

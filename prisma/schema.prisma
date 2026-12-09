@@ -246,6 +246,7 @@ model TeamSession {
   attendances Attendance[]
   callups     Callup[]
   coachReview CoachMatchReview?
+  systems     PlaySystem[]
 
   @@schema("public")
 }
@@ -322,16 +323,20 @@ model TeamMessage {
   @@schema("public")
 }
 
+// Rattaché à un match. sessionId vide : schéma d'avant ce rattachement, plus affiché.
 model PlaySystem {
   id          String   @id @default(cuid())
   teamId      String
+  sessionId   String?
   title       String
   fileKey     String
   contentType String
   createdAt   DateTime @default(now())
 
-  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  team    Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  session TeamSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
+  @@index([sessionId])
   @@schema("public")
 }
 
