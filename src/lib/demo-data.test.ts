@@ -1,6 +1,10 @@
 // Jeu de données fictives du prototype (RG-20) : conformité au plan, déterminisme, règles de partage.
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
+import { contentTypeForKey, isAllowedContentType, isDemoKey } from "@/lib/storage-rules";
 import { buildDemoData, DEMO_EMAIL_DOMAIN, isDemoEmail } from "@/lib/demo-data";
 
 const NOW = new Date("2026-12-09T10:00:00.000Z"); // mercredi
@@ -219,5 +223,31 @@ describe("isDemoEmail", () => {
     expect(isDemoEmail(`x@${DEMO_EMAIL_DOMAIN}`)).toBe(true);
     expect(isDemoEmail("x@gmail.com")).toBe(false);
     expect(isDemoEmail("demo.lucidd.test@gmail.com")).toBe(false);
+  });
+});
+
+describe("systèmes de jeu de démo (EF-64)", () => {
+  it("3 entrées sur l'équipe de démo, ids uniques, titres de 1 à 80 caractères", () => {
+    expect(data.playSystems).toHaveLength(3);
+    expect(new Set(data.playSystems.map((p) => p.id)).size).toBe(3);
+    for (const p of data.playSystems) {
+      expect(p.teamId).toBe(data.team.id);
+      expect(p.title.length).toBeGreaterThanOrEqual(1);
+      expect(p.title.length).toBeLessThanOrEqual(80);
+    }
+  });
+  it("clés de démo, type cohérent avec la clé et autorisé", () => {
+    for (const p of data.playSystems) {
+      expect(isDemoKey(p.fileKey)).toBe(true);
+      expect(p.contentType).toBe(contentTypeForKey(p.fileKey));
+      expect(isAllowedContentType("systeme", p.contentType)).toBe(true);
+    }
+  });
+  it("les fichiers existent dans public/demo/ et pèsent 200 Ko au plus", () => {
+    for (const p of data.playSystems) {
+      const file = path.join(process.cwd(), "public", p.fileKey);
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size).toBeLessThanOrEqual(200 * 1024);
+    }
   });
 });

@@ -48,6 +48,7 @@ async function main() {
         await tx.feeling.createMany({ data: data.feelings });
         await tx.feelingSettings.createMany({ data: data.feelingSettings });
         await tx.teamMessage.create({ data: data.message });
+        await tx.playSystem.createMany({ data: data.playSystems });
         await tx.coachMatchReview.createMany({ data: data.coachReviews });
       },
       { timeout: 60_000 },

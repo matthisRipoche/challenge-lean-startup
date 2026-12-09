@@ -54,6 +54,10 @@ describe("matcher", () => {
     expect(config.matcher).toContain("/conseils/:path*");
     expect(config.matcher.some((m) => m.startsWith("/ressources"))).toBe(false);
   });
+  it("couvre /systemes, pas /api/fichiers (la signature fait foi)", () => {
+    expect(config.matcher).toContain("/systemes/:path*");
+    expect(config.matcher.some((m) => m.startsWith("/api/fichiers"))).toBe(false);
+  });
   it("/conseils/sommeil sans profil : redirection vers /profil", () => {
     const res = proxy(req("/conseils/sommeil"));
     expect(new URL(res.headers.get("location")!).pathname).toBe("/profil");

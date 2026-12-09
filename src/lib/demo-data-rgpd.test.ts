@@ -12,6 +12,7 @@ const texts = [
   data.message.body,
   ...data.coachReviews.flatMap((r) => (r.comment ? [r.comment] : [])),
   ...data.statTypes.map((t) => t.name),
+  ...data.playSystems.map((p) => p.title),
   data.team.name,
   ...data.sessions.flatMap((s) => (s.opponent ? [s.opponent] : [])),
 ];

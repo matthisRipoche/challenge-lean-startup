@@ -84,6 +84,7 @@ export type DemoStatAction = {
   createdAt: Date;
 };
 export type DemoMessage = { id: string; teamId: string; authorId: string; body: string; createdAt: Date };
+export type DemoPlaySystem = { id: string; teamId: string; title: string; fileKey: string; contentType: string; createdAt: Date };
 export type DemoCoachReview = { id: string; sessionId: string; rating: number; comment: string | null; createdAt: Date };
 
 export type DemoData = {
@@ -100,6 +101,7 @@ export type DemoData = {
   mentalConsents: DemoMentalConsent[];
   statActions: DemoStatAction[];
   message: DemoMessage;
+  playSystems: DemoPlaySystem[];
   coachReviews: DemoCoachReview[];
 };
 
@@ -460,6 +462,12 @@ export function buildDemoData(now: Date): DemoData {
     body: "Beau travail ce week-end ! On garde la même énergie. Pense à répondre présent ou absent avant la séance.",
     createdAt: new Date(now.getTime() - DAY),
   };
+  // Systèmes de jeu : schémas fictifs dans public/demo/ (clés demo/, jamais envoyées au stockage).
+  const playSystems: DemoPlaySystem[] = [
+    { id: "demo-system-1", title: "Réception à 5", fileKey: "demo/systeme-1.png", contentType: "image/png", weeks: 1 },
+    { id: "demo-system-2", title: "Rotation à 6", fileKey: "demo/systeme-2.png", contentType: "image/png", weeks: 2 },
+    { id: "demo-system-3", title: "Placement sur le service adverse", fileKey: "demo/systeme-3.pdf", contentType: "application/pdf", weeks: 3 },
+  ].map(({ weeks, ...system }) => ({ ...system, teamId: team.id, createdAt: new Date(now.getTime() - weeks * 7 * DAY) }));
   const coachReviews: DemoCoachReview[] = [
     {
       id: "demo-coachreview-1",
@@ -484,6 +492,7 @@ export function buildDemoData(now: Date): DemoData {
     mentalConsents,
     statActions,
     message,
+    playSystems,
     coachReviews,
   };
 }

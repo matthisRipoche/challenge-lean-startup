@@ -40,6 +40,15 @@ Le workflow construit les images, les publie sur GitHub Container Registry, copi
 
 L'image `migrate` lance uniquement `prisma migrate deploy`. L'équipe fictive n'est jamais chargée en production. En local : `npm run db:seed` (rejouable). Si des comptes `@demo.lucidd.test` ou l'équipe « Volley Club Démo » existent déjà en production (anciens déploiements), ils restent en base : il faut les supprimer à la main.
 
+## Fichiers
+
+Les systèmes de jeu (et plus tard les notes vocales et les vidéos) sont des fichiers, envoyés directement du navigateur vers le stockage par URL signée de 5 minutes.
+
+1. **Tant que les `S3_*` sont vides**, les fichiers vivent dans le volume Docker `files` du VPS (pilote « local »). Ils sont perdus si le volume est supprimé : acceptable, ce sont des données fictives.
+2. **Pour passer à OVHcloud Object Storage** : créer un bucket privé dans une région de l'UE et un utilisateur S3 avec des droits sur ce bucket seulement. Renseigner `S3_ENDPOINT` (`https://s3.<région>.io.cloud.ovh.net`), `S3_REGION` (minuscules, ex. `gra`) et `S3_BUCKET` en variables, `S3_ACCESS_KEY` et `S3_SECRET_KEY` en secrets de l'environnement `production` (`gh secret set S3_ACCESS_KEY --env production`), puis relancer le déploiement. Aucun changement de code.
+3. **CORS du bucket**, obligatoire car le navigateur envoie directement : origines `https://<DOMAIN>` et `http://localhost:3000`, méthodes `PUT` et `GET`, en-têtes autorisés `Content-Type`, `MaxAgeSeconds` 3000. À appliquer avec `aws s3api put-bucket-cors --endpoint-url <S3_ENDPOINT> --bucket <bucket> --cors-configuration file://cors.json`.
+4. **Essai à la main** : envoyer un PNG depuis `/systemes/nouveau`, vérifier qu'il s'affiche, vérifier que l'URL brute du bucket sans signature répond 403, vérifier qu'une URL signée expire après 5 minutes.
+
 ## En cas de problème
 
 Sur le VPS :

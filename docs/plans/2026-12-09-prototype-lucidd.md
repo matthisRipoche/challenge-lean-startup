@@ -449,6 +449,8 @@ function sortForCoach(rows: { playerId: string; view: CoachFeelingView }[]): typ
 
 **Branche : `feat/systemes-de-jeu`**. Exigences : EF-64, EF-65, ENF-05. Dépend de la tranche 1 et de la question 1.
 
+Détail : [stockage et systèmes](2026-12-09-stockage-et-systemes.md), branche `feat/stockage-systemes`.
+
 **Livrable testable seul** : le coach ajoute un schéma (PNG, JPG ou PDF) avec un titre ; tous les joueurs le voient et l'ouvrent en plein écran ; les systèmes de démo du seed sont affichés.
 
 ### Tâche 10.1 : module de stockage

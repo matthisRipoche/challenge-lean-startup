@@ -23,3 +23,8 @@ describe.each([
 it("le coach n'a pas d'entrée /ressenti", () => {
   expect(COACH_ITEMS.some((i) => i.href.startsWith("/ressenti"))).toBe(false);
 });
+
+it("le coach a l'entrée Systèmes, le joueur y accède par l'accueil (EF-64)", () => {
+  expect(COACH_ITEMS).toContainEqual({ href: "/systemes", label: "Systèmes", icon: "systems" });
+  expect(PLAYER_ITEMS.some((i) => i.href === "/systemes")).toBe(false);
+});
