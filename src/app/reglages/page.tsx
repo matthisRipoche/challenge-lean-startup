@@ -47,7 +47,7 @@ async function Reglages() {
   };
 
   return (
-    <AppShell back={{ href: "/accueil", label: "Accueil" }}>
+    <AppShell back={{ href: "/compte", label: "Mon profil" }}>
       <div className="flex flex-col gap-1.5">
         <h1>Ce que voit ton coach</h1>
         {!team && <p className="text-sm font-semibold">Rejoins une équipe pour choisir ce que tu partages.</p>}

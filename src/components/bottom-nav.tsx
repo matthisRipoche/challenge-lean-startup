@@ -7,7 +7,6 @@ export const PLAYER_ITEMS: NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: "home" },
   { href: "/stats", label: "Stats", icon: "stats" },
   { href: "/calendrier", label: "Calendrier", icon: "calendar" },
-  { href: "/reglages", label: "Réglages", icon: "settings" },
   { href: "/ressources", label: "Aide", icon: "help" },
 ];
 export const COACH_ITEMS: NavItem[] = [

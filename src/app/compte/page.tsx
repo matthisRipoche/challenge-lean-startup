@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, History, Lightbulb, Plus } from "lucide-react";
+import { ChevronRight, History, Lightbulb, Plus, Settings } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -55,6 +55,13 @@ async function Compte() {
           <Link href="/ressenti/historique" className="flex min-h-11 items-center gap-3 font-semibold">
             <History aria-hidden className="size-5 text-primary" />
             Mon historique de ressenti
+            <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
+          </Link>
+        )}
+        {!isCoach && (
+          <Link href="/reglages" className="flex min-h-11 items-center gap-3 font-semibold">
+            <Settings aria-hidden className="size-5 text-primary" />
+            Réglages : ce que voit ton coach
             <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
           </Link>
         )}
