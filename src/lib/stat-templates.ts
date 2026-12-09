@@ -16,7 +16,6 @@ export const SPORT_TEMPLATES: SportTemplate[] = [
       { name: "Réception", code: "REC" },
       { name: "Service", code: "SRV" },
       { name: "Bloc", code: "BLO" },
-      { name: "Faute", code: "FAU" },
     ],
   },
   {
@@ -40,7 +39,6 @@ export const SPORT_TEMPLATES: SportTemplate[] = [
       { name: "Lancer franc", code: "LF" },
       { name: "Rebond", code: "REB" },
       { name: "Passe décisive", code: "PDE" },
-      { name: "Balle perdue", code: "BAL" },
     ],
   },
   {
@@ -50,8 +48,6 @@ export const SPORT_TEMPLATES: SportTemplate[] = [
       { name: "Tir", code: "TIR" },
       { name: "Passe décisive", code: "PDE" },
       { name: "Arrêt", code: "ARR" },
-      { name: "Perte de balle", code: "PDB" },
-      { name: "Exclusion 2 min", code: "EXC" },
     ],
   },
   {
@@ -62,7 +58,6 @@ export const SPORT_TEMPLATES: SportTemplate[] = [
       { name: "Touche", code: "TOU" },
       { name: "Essai", code: "ESS" },
       { name: "Franchissement", code: "FRA" },
-      { name: "Pénalité concédée", code: "PEN" },
     ],
   },
 ];

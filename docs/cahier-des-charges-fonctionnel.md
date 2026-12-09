@@ -248,7 +248,6 @@ Propositions à valider par un coach de chaque sport. Le prototype utilise le mo
 | | Réception | REC | réussite |
 | | Service | SER | réussite |
 | | Bloc | BLO | réussite |
-| | Faute | FAU | réussite |
 | Football | Tir cadré | TIR | réussite |
 | | Passe | PAS | réussite |
 | | Duel | DUE | réussite |
@@ -260,14 +259,10 @@ Propositions à valider par un coach de chaque sport. Le prototype utilise le mo
 | | Lancer franc | LF | réussite |
 | | Rebond | REB | réussite |
 | | Passe décisive | PD | réussite |
-| | Balle perdue | BP | réussite |
 | Handball | Tir | TIR | réussite |
 | | Passe décisive | PD | réussite |
 | | Arrêt | ARR | réussite |
-| | Perte de balle | PB | réussite |
-| | Exclusion 2 min | EXC | réussite |
 | Rugby | Plaquage | PLA | réussite |
 | | Touche | TOU | réussite |
 | | Essai | ESS | réussite |
 | | Franchissement | FRA | réussite |
-| | Pénalité concédée | PEN | réussite |

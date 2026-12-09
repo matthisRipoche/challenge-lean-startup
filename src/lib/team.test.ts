@@ -110,9 +110,9 @@ describe("createTeamWithTypes", () => {
       ["Réception", "REC", 1, false],
     ]);
   });
-  it("positions 0..4 pour le volley complet, dans l'ordre du modèle", async () => {
-    await createTeamWithTypes("c", { name: "A", sport: "volley", typeCodes: ["ATT", "REC", "SRV", "BLO", "FAU"] });
-    expect(state.types.map((t) => t.position)).toEqual([0, 1, 2, 3, 4]);
+  it("positions 0..3 pour le volley complet, dans l'ordre du modèle", async () => {
+    await createTeamWithTypes("c", { name: "A", sport: "volley", typeCodes: ["ATT", "REC", "SRV", "BLO"] });
+    expect(state.types.map((t) => t.position)).toEqual([0, 1, 2, 3]);
   });
   it("« autre » sans code : aucun type", async () => {
     await createTeamWithTypes("c", { name: "A", sport: "autre", typeCodes: [] });

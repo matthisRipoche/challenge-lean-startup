@@ -342,7 +342,7 @@ export function buildDemoData(now: Date): DemoData {
       // Le taux de réussite progresse un peu d'un match à l'autre (EF-33).
       const p = Math.min(0.92, (skill.get(name) ?? 0.5) + weekIndex * 0.05);
       for (const type of statTypes) {
-        const count = type.code === "BLO" || type.code === "FAU" ? Math.floor(rand() * 4) : 6 + Math.floor(rand() * 7);
+        const count = type.code === "BLO" ? Math.floor(rand() * 4) : 6 + Math.floor(rand() * 7);
         for (let i = 0; i < count; i++) {
           const result = rand() < p ? "SUCCESS" : "FAILURE";
           statActions.push({

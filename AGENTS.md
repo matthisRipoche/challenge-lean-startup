@@ -108,11 +108,11 @@ Le joueur modifie ces choix à tout moment, avec un effet immédiat. Les donnée
 
 | Sport | Types |
 |---|---|
-| Volley | Attaque, Réception, Service, Bloc, Faute |
+| Volley | Attaque, Réception, Service, Bloc |
 | Football | Tir cadré, Passe, Duel, But, Passe décisive, Récupération |
-| Basket | Tir à 2 pts, Tir à 3 pts, Lancer franc, Rebond, Passe décisive, Balle perdue |
-| Handball | Tir, Passe décisive, Arrêt, Perte de balle, Exclusion 2 min |
-| Rugby | Plaquage, Touche, Essai, Franchissement, Pénalité concédée |
+| Basket | Tir à 2 pts, Tir à 3 pts, Lancer franc, Rebond, Passe décisive |
+| Handball | Tir, Passe décisive, Arrêt |
+| Rugby | Plaquage, Touche, Essai, Franchissement |
 
 ## Vidéo et fichiers
 

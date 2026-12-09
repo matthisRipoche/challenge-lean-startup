@@ -22,7 +22,7 @@ describe("buildDemoData : structure", () => {
     expect(data.users.filter((u) => u.role === "COACH")).toHaveLength(1);
     expect(data.users.filter((u) => u.role === "PLAYER")).toHaveLength(12);
     expect(data.team.sport).toBe("volley");
-    expect(data.statTypes.map((t) => t.code)).toEqual(["ATT", "REC", "SRV", "BLO", "FAU"]);
+    expect(data.statTypes.map((t) => t.code)).toEqual(["ATT", "REC", "SRV", "BLO"]);
   });
 
   it("12 séances passées et 3 à venir, chaque semaine passée = 2 entraînements + 1 match", () => {
