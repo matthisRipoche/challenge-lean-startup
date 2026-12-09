@@ -19,7 +19,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7F3CEE",
+  // Fond sombre des écrans d'accueil et de connexion ; les écrans connectés le changent (voir accueil/layout.tsx)
+  themeColor: "#1D1D1B",
   width: "device-width",
   initialScale: 1,
 };
