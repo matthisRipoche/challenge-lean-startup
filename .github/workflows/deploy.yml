@@ -120,6 +120,11 @@ jobs:
             export DOCKER_CONFIG=\$(mktemp -d)
             trap 'rm -rf \"\$DOCKER_CONFIG\"' EXIT
             docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin
+            # Avant de télécharger, supprime les images des anciens déploiements de cette appli,
+            # et d'elle seule (le VPS est partagé). Sans -f, celles de la version en ligne restent.
+            # Un retour en arrière les retélécharge depuis ghcr.io.
+            docker image ls --filter 'reference=ghcr.io/${GITHUB_REPOSITORY,,}/*' --format '{{.Repository}}:{{.Tag}}' \
+              | xargs -r -n1 docker image rm || true
             docker compose -f docker-compose.prod.yml pull
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
           "

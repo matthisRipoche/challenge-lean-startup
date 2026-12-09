@@ -38,6 +38,8 @@ Le workflow construit les images, les publie sur GitHub Container Registry, copi
 
 ### Pas de seed en production
 
+À chaque déploiement, les images des déploiements précédents de l'appli sont supprimées du VPS avant le téléchargement (les autres projets du VPS ne sont pas touchés).
+
 L'image `migrate` lance uniquement `prisma migrate deploy`. L'équipe fictive n'est jamais chargée en production. En local : `npm run db:seed` (rejouable). Si des comptes `@demo.lucidd.test` ou l'équipe « Volley Club Démo » existent déjà en production (anciens déploiements), ils restent en base : il faut les supprimer à la main.
 
 ## Fichiers
