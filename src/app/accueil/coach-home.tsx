@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { CalendarDays, ChartNoAxesColumn, ChevronRight, Megaphone, Users } from "lucide-react";
+import { ChevronRight, Megaphone } from "lucide-react";
 
 import { CoachMood } from "@/components/coach-mood";
 import { FeelingFace } from "@/components/feeling-face";
+import { Picto } from "@/components/picto";
 import { sessionMeta } from "@/components/attendance-ui";
 import { CardSection } from "@/components/ui/card-section";
 import { getAttendanceSummaries, getNextSession } from "@/lib/attendance-data";
@@ -65,14 +66,14 @@ export async function CoachHome({ teamId, firstName, effectifHref }: { teamId: s
       ? [
           {
             href: `/calendrier/${nextSession.id}`,
-            icon: CalendarDays,
+            picto: "agenda" as const,
             title: `${sessionTitle(nextSession)} · ${dayLabel(nextSession.date)}`,
             text: `${summary.present} présents · ${summary.absent} absents · ${summary.noAnswer} sans réponse`,
           },
         ]
       : []),
-    { href: effectifHref, icon: Users, title: "Effectif de l'équipe", text: health.teamName },
-    { href: "/equipe/gestion/types", icon: ChartNoAxesColumn, title: "Types de stats", text: "Ce que tu notes pendant le match" },
+    { href: effectifHref, picto: "equipe" as const, title: "Effectif de l'équipe", text: health.teamName },
+    { href: "/equipe/gestion/types", picto: "stats" as const, title: "Types de stats", text: "Ce que tu notes pendant le match" },
   ];
 
   return (
@@ -122,7 +123,7 @@ export async function CoachHome({ teamId, firstName, effectifHref }: { teamId: s
       {nextMatch && (
         <Link href={`/convocations/${nextMatch.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-primary/30 bg-card p-4">
           <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <CalendarDays className="size-5" />
+            <Picto name="agenda" />
           </span>
           <span className="flex grow flex-col">
             <span className="text-xs text-muted-foreground">
@@ -195,11 +196,11 @@ export async function CoachHome({ teamId, firstName, effectifHref }: { teamId: s
 
       <CardSection className="gap-0 py-1">
         <ul className="flex flex-col divide-y divide-border">
-          {links.map(({ href, icon: Icon, title, text }) => (
+          {links.map(({ href, icon: Icon, picto, title, text }) => (
             <li key={href}>
               <Link href={href} className="flex min-h-14 items-center gap-3">
                 <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="size-5" />
+                  {picto ? <Picto name={picto} /> : Icon && <Icon className="size-5" />}
                 </span>
                 <span className="flex min-w-0 grow flex-col">
                   <span className="text-[15px] font-semibold">{title}</span>

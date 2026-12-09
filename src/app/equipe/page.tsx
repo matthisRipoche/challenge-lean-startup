@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, Presentation } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { Picto } from "@/components/picto";
 import { RosterGrid } from "@/components/roster-grid";
 import { CardSection } from "@/components/ui/card-section";
 import { StatTiles } from "@/components/stats-ui";
@@ -83,7 +84,7 @@ async function Equipe() {
                   <li key={system.id}>
                     <Link href={`/systemes/${system.id}`} className="flex min-h-14 items-center gap-3">
                       <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Presentation className="size-5" />
+                        <Picto name="sifflet" />
                       </span>
                       <span className="flex grow flex-col">
                         <span className="text-[15px] font-semibold">{system.title}</span>

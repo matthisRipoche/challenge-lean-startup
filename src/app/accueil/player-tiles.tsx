@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ChartLine, Moon } from "lucide-react";
+import { Moon } from "lucide-react";
 
+import { Picto } from "@/components/picto";
 import { WeekBars } from "@/components/week";
 import { getMyFeelings } from "@/lib/feeling-data";
 import { lastDays } from "@/lib/feeling";
@@ -24,7 +25,7 @@ export async function PlayerTiles({ userId }: { userId: string }) {
     <div className="grid grid-cols-2 gap-2.5">
       <Link href="/stats?vue=matchs" className="flex flex-col justify-between gap-3 rounded-2xl border-[1.5px] border-primary/25 bg-card p-3.5">
         <span className="flex items-center gap-2.5">
-          <ChartLine aria-hidden className="size-5 shrink-0" />
+          <Picto name="courbe" />
           <span className="flex flex-col">
             <span className="text-lg leading-6 font-bold">{last ? `${Math.round(last.rate * 100)} %` : "–"}</span>
             <span className="text-[11px] leading-4 text-muted-foreground">
