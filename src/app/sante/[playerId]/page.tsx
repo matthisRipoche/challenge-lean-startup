@@ -7,7 +7,8 @@ import { CoachMood } from "@/components/coach-mood";
 import { CRITERION_ICONS } from "@/components/criterion-icon";
 import { FeelingFace } from "@/components/feeling-face";
 import { CardSection } from "@/components/ui/card-section";
-import { CRITERIA, CYCLE_PHASE_LABELS, faceLabel, faceWord, sessionWhen } from "@/lib/feeling";
+import { CRITERIA, CYCLE_PHASE_LABELS, faceLabel, faceWord } from "@/lib/feeling";
+import { dayLabel } from "@/lib/format";
 import { requireCoachTeam } from "@/lib/team";
 import { getPlayerSheet } from "@/lib/team-health";
 import { voiceDuration } from "@/lib/voice";
@@ -28,7 +29,6 @@ async function PlayerSheetScreen({ params }: Params) {
   const { team } = await requireCoachTeam();
   const sheet = await getPlayerSheet(team.id, playerId);
   if (!sheet) notFound();
-  const now = new Date();
   // Une carte sans contenu partagé (ex. cycle partagé sans phase saisie) ne montre rien : on la masque.
   const visibleFeelings = sheet.feelings.filter(
     ({ view, voice }) => view.state === "partage" && (view.globalMood !== undefined || view.detail || view.comment || voice || view.cyclePhase),
@@ -52,11 +52,9 @@ async function PlayerSheetScreen({ params }: Params) {
           </p>
         ) : (
           <ul className="flex flex-col gap-2.5">
-            {visibleFeelings.map(({ moment, at, view, voice }) => (
-              <li key={`${moment}-${at.getTime()}`} className="flex flex-col gap-2 rounded-2xl bg-muted/60 p-3">
-                <span className="text-xs font-semibold text-muted-foreground uppercase">
-                  {moment === "BEFORE" ? "Avant la séance" : "Après la séance"} · <span className="normal-case first-letter:uppercase">{sessionWhen(at, now)}</span>
-                </span>
+            {visibleFeelings.map(({ day, at, view, voice }) => (
+              <li key={day} className="flex flex-col gap-2 rounded-2xl bg-muted/60 p-3">
+                <span className="text-xs font-semibold text-muted-foreground first-letter:uppercase">{dayLabel(at)}</span>
                 {view.state === "partage" && (
                   <>
                     {view.globalMood !== undefined && (

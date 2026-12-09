@@ -77,29 +77,6 @@ export const feelingSchema = z.object({
 });
 export type FeelingInput = z.infer<typeof feelingSchema>;
 
-export type FeelingMomentValue = "BEFORE" | "AFTER";
-
-// EF-50 : « avant » = la prochaine séance à venir sans ressenti « avant ».
-// EF-51 : « après » = la dernière séance passée, si elle n'a pas encore de ressenti « après ».
-export function pickSessionForFeeling(
-  sessions: readonly { id: string; date: Date }[],
-  feelings: readonly { sessionId: string; moment: FeelingMomentValue }[],
-  now: Date,
-  moment: FeelingMomentValue,
-): string | null {
-  const done = new Set(feelings.filter((f) => f.moment === moment).map((f) => f.sessionId));
-  if (moment === "BEFORE") {
-    const upcoming = sessions
-      .filter((s) => s.date.getTime() > now.getTime() && !done.has(s.id))
-      .sort((a, b) => a.date.getTime() - b.date.getTime());
-    return upcoming[0]?.id ?? null;
-  }
-  const last = sessions
-    .filter((s) => s.date.getTime() <= now.getTime())
-    .sort((a, b) => b.date.getTime() - a.date.getTime())[0];
-  return last && !done.has(last.id) ? last.id : null;
-}
-
 // Textes d'affichage d'une séance.
 export function sessionTitle(session: { type: "MATCH" | "TRAINING"; opponent: string | null }): string {
   if (session.type === "TRAINING") return "Entraînement";
@@ -118,10 +95,7 @@ export function sessionWhen(date: Date, now: Date): string {
   return `${day} · ${hour}`;
 }
 
-// Le moment dans l'URL (jamais une valeur de ressenti).
-export function momentFromSlug(slug: string): FeelingMomentValue | null {
-  return slug === "avant" ? "BEFORE" : slug === "apres" ? "AFTER" : null;
-}
-export function slugFromMoment(moment: FeelingMomentValue): "avant" | "apres" {
-  return moment === "BEFORE" ? "avant" : "apres";
+// Le jour d'un ressenti, « AAAA-MM-JJ » à Paris.
+export function parisDay(date: Date): string {
+  return ymdFormat.format(date);
 }

@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { SwitchForm } from "@/components/switch-form";
 import { Button } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
-import { getCycleEnabled, getMyFeelings, getMyTeamSessions, getPseudonymId } from "@/lib/feeling-data";
+import { getCycleEnabled, getMyFeelings, getPseudonymId } from "@/lib/feeling-data";
 import { MOOD_WORDS, globalMood } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
 import { SHARING_CATEGORIES, SHARING_LABELS, getSharing } from "@/lib/sharing";
@@ -29,14 +29,13 @@ async function Reglages() {
   const user = await requireRole("PLAYER");
   const team = await getMyTeam(user.id);
   const consented = (await getPseudonymId(user.id)) !== null;
-  const [sharing, cycleEnabled, feelings, sessions] = await Promise.all([
+  const [sharing, cycleEnabled, feelings] = await Promise.all([
     getSharing(user.id),
     getCycleEnabled(user.id),
     getMyFeelings(user.id),
-    getMyTeamSessions(user.id),
   ]);
-  // Le plus récent (tri décroissant) parmi les séances de cette équipe : son coach ne voit pas les autres.
-  const last = feelings.find((f) => sessions.some((s) => s.id === f.sessionId)) ?? null;
+  // Le dernier ressenti du joueur (tri par jour décroissant).
+  const last = feelings[0] ?? null;
 
   // Aperçu : ce que le coach voit, ou « Non partagé ». Ce sont les données du joueur lui-même.
   const preview: Record<(typeof SHARING_CATEGORIES)[number], string> = {

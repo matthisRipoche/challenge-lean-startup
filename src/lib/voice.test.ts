@@ -23,16 +23,15 @@ vi.mock("@/lib/session", () => ({ requireRole: async () => ({ id: h.userId, role
 vi.mock("@/lib/storage", () => ({ deleteFile: h.deleteFile, createUploadUrl: vi.fn() }));
 vi.mock("@/lib/team", () => ({
   getMyTeam: async (userId: string) => ({ id: userId === "coach2" ? "t2" : "t1" }),
-  findMySession: async (_userId: string, id: string) =>
-    id === "s1" ? { session: { id, type: "TRAINING", date: new Date(), opponent: null, home: null }, team: { id: "t1" } } : null,
+  listMyTeams: async () => [{ id: "t1" }],
 }));
 vi.mock("@/lib/db", () => ({
   db: {
     feeling: {
       findUnique: async ({ where }: { where: { id?: string } }) =>
         where.id
-          ? where.id === "f1" || where.id === "f2"
-            ? { pseudonymId: "p1", sessionId: where.id === "f1" ? "s1" : "autre", voiceKey: KEY }
+          ? where.id === "f1"
+            ? { pseudonymId: "p1", voiceKey: KEY }
             : null
           : { voiceKey: h.previous },
       upsert: h.upsert,
@@ -45,10 +44,6 @@ vi.mock("@/lib/db", () => ({
       },
     },
     teamMember: { findFirst: async ({ where }: { where: { teamId: string } }) => (where.teamId === "t1" ? { userId: "u1" } : null) },
-    teamSession: {
-      findFirst: async ({ where }: { where: { id: string } }) =>
-        where.id === "s1" ? { id: "s1", type: "TRAINING", date: new Date(), opponent: null, home: null } : null,
-    },
     sharingChoice: { findUnique: async () => ({ comments: h.comments }) },
   },
 }));
@@ -78,11 +73,6 @@ describe("getVoiceKeyFor", () => {
     expect(await getVoiceKeyFor(coach("coach1"), "f1")).toBe(KEY);
   });
 
-  it("le coach n'écoute pas la note d'une séance d'une autre équipe", async () => {
-    h.comments = true;
-    expect(await getVoiceKeyFor(coach("coach1"), "f2")).toBeNull();
-  });
-
   it("refuse le coach d'une autre équipe et un ressenti inconnu", async () => {
     h.comments = true;
     expect(await getVoiceKeyFor(coach("coach2"), "f1")).toBeNull();
@@ -93,7 +83,7 @@ describe("getVoiceKeyFor", () => {
 describe("saveFeelingAction avec une note vocale", () => {
   const send = async (extra: Record<string, string>) => {
     const form = new FormData();
-    const values = { sessionId: "s1", moment: "BEFORE", fatigue: "3", pain: "3", stress: "3", motivation: "3", sleep: "3", ...extra };
+    const values = { fatigue: "3", pain: "3", stress: "3", motivation: "3", sleep: "3", ...extra };
     for (const [name, value] of Object.entries(values)) form.set(name, value);
     try {
       return await saveFeelingAction(undefined, form);

@@ -4,6 +4,7 @@
 
 import { CGU_VERSION } from "./legal";
 import { getSportTemplate } from "./stat-templates";
+import { parisDay } from "./feeling";
 
 export const DEMO_EMAIL_DOMAIN = "demo.lucidd.test";
 
@@ -50,8 +51,7 @@ export type DemoCallup = { id: string; sessionId: string; playerId: string; sele
 export type DemoFeeling = {
   id: string;
   pseudonymId: string;
-  sessionId: string;
-  moment: "BEFORE" | "AFTER";
+  day: string;
   fatigue: Value;
   pain: Value;
   stress: Value;
@@ -364,19 +364,16 @@ export function buildDemoData(now: Date): DemoData {
   // ---------- Ressentis ----------
   const feelings: DemoFeeling[] = [];
   const mood = new Map(PLAYER_NAMES.map((name) => [name, 3.4 + rand() * 0.7]));
-  const lastTwo = pastSessions.slice(-2);
-  const addFeeling = (name: string, session: DemoSession, moment: "BEFORE" | "AFTER", values: Value[] | null) => {
+  const addFeeling = (name: string, daysAgo: number, values: Value[] | null) => {
     const base = mood.get(name) ?? 3.6;
     const v = values ?? [0, 1, 2, 3, 4].map(() => clamp(base + (rand() * 2.4 - 1.4)));
-    const offset = moment === "BEFORE" ? -(30 + Math.floor(rand() * 150)) * 60_000 : (60 + Math.floor(rand() * 120)) * 60_000;
-    const withComment = rand() < 0.2;
-    const comment = withComment ? pick(moment === "BEFORE" ? COMMENTS_BEFORE : COMMENTS_AFTER) : null;
+    const createdAt = new Date(now.getTime() - daysAgo * DAY);
+    const comment = rand() < 0.2 ? pick(rand() < 0.5 ? COMMENTS_BEFORE : COMMENTS_AFTER) : null;
     const cycleIndex = feelings.length % 4;
     feelings.push({
       id: `demo-feeling-${feelings.length + 1}`,
       pseudonymId: pseudonymId(name),
-      sessionId: session.id,
-      moment,
+      day: parisDay(createdAt),
       fatigue: v[0] as Value,
       pain: v[1] as Value,
       stress: v[2] as Value,
@@ -386,42 +383,19 @@ export function buildDemoData(now: Date): DemoData {
       voiceKey: null,
       voiceSeconds: null,
       cyclePhase: CYCLE_PLAYERS.includes(name) ? CYCLE_PHASES[cycleIndex] : null,
-      createdAt: new Date(session.date.getTime() + offset),
+      createdAt,
     });
   };
-  for (const session of pastSessions) {
-    const isLast = session === lastPast;
+  // Les 4 dernières semaines jusqu'à hier, du plus ancien au plus récent.
+  for (let daysAgo = 27; daysAgo >= 1; daysAgo--) {
     for (const name of PLAYER_NAMES) {
-      if (absent.has(`${session.id}|${userId(name)}`)) continue;
-      const inLastTwo = lastTwo.includes(session);
-      let before: Value[] | null = null;
-      let after: Value[] | null = null;
-      let hasBefore = rand() < 0.88;
-      let hasAfter = rand() < 0.82;
-      if (name === "Inès" && inLastTwo) {
-        // Trois derniers ressentis bas ou plus : filet de sécurité de son côté (non partagé).
-        before = LOW_VECTORS[(isLast ? 0 : 1) % LOW_VECTORS.length];
-        after = LOW_VECTORS[(isLast ? 2 : 3) % LOW_VECTORS.length];
-        hasBefore = true;
-        hasAfter = true;
-      }
-      if (name === "Théo" && isLast) {
-        before = [3, 3, 3, 3, 3];
-        after = LOW_VECTORS[1];
-        hasBefore = true;
-        hasAfter = true;
-      }
-      if (name === "Lucas" && isLast) {
-        before = LUCAS_LOW;
-        hasBefore = true;
-        hasAfter = false; // pas de « après » : parcours à tester
-      }
-      if (name === "Léa" && isLast) {
-        hasBefore = true;
-        hasAfter = false;
-      }
-      if (hasBefore) addFeeling(name, session, "BEFORE", before);
-      if (hasAfter) addFeeling(name, session, "AFTER", after);
+      let values: Value[] | null = null;
+      let done = rand() < 0.8;
+      // Trois jours bas d'affilée : filet de sécurité d'Inès (non partagé).
+      if (name === "Inès" && daysAgo <= 3) [values, done] = [LOW_VECTORS[daysAgo - 1], true];
+      if (name === "Théo" && daysAgo === 1) [values, done] = [LOW_VECTORS[1], true];
+      if (name === "Lucas" && daysAgo === 1) [values, done] = [LUCAS_LOW, true];
+      if (done) addFeeling(name, daysAgo, values);
     }
   }
   // EF-53 : deux notes vocales de démo, sur des joueurs qui partagent leurs commentaires.

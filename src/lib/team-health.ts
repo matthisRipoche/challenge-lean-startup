@@ -2,7 +2,6 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { coachViewOfFeeling, isAnythingShared, isLowForCoach, sortForCoach, type CoachFeelingView } from "@/lib/feeling-sharing";
-import type { FeelingMomentValue } from "@/lib/feeling";
 import { NOTHING_SHARED, type SharingState } from "@/lib/sharing";
 import { requireCoachTeam } from "@/lib/team";
 import { teamMood } from "@/lib/team-mood";
@@ -24,16 +23,10 @@ export type PlayerSheet = {
   playerId: string;
   firstName: string;
   shared: boolean; // le joueur partage-t-il au moins une catégorie ? Sinon : « Non partagé »
-  feelings: { moment: FeelingMomentValue; at: Date; view: CoachFeelingView; voice: { id: string; seconds: number } | null }[]; // du plus récent au plus ancien
+  feelings: { day: string; at: Date; view: CoachFeelingView; voice: { id: string; seconds: number } | null }[]; // du plus récent au plus ancien
 };
 
-const SHEET_FEELINGS = 4;
-
-// Le coach ne voit que les ressentis des séances de SON équipe.
-async function getSessionIds(teamId: string): Promise<string[]> {
-  const sessions = await db.teamSession.findMany({ where: { teamId }, select: { id: true } });
-  return sessions.map((s) => s.id);
-}
+const SHEET_FEELINGS = 7;
 
 async function getSharingByUser(teamId: string, userIds: string[]): Promise<Map<string, SharingState>> {
   const rows = await db.sharingChoice.findMany({
@@ -70,8 +63,8 @@ export async function getTeamHealth(teamId: string): Promise<TeamHealth | null> 
   const pseudonymIds = sharers.map((m) => pseudonymByUser.get(m.userId)).filter((id): id is string => !!id);
   const latest = pseudonymIds.length
     ? await db.feeling.findMany({
-        where: { pseudonymId: { in: pseudonymIds }, sessionId: { in: await getSessionIds(teamId) } },
-        orderBy: { createdAt: "desc" },
+        where: { pseudonymId: { in: pseudonymIds } },
+        orderBy: { day: "desc" },
         distinct: ["pseudonymId"],
       })
     : [];
@@ -110,7 +103,7 @@ export async function getPlayerSheet(teamId: string, playerId: string): Promise<
   const sharing = (await getSharingByUser(teamId, [playerId])).get(playerId) ?? NOTHING_SHARED;
   const pseudonymId = isAnythingShared(sharing) ? (await getPseudonymByUser([playerId])).get(playerId) : undefined;
   const rows = pseudonymId
-    ? await db.feeling.findMany({ where: { pseudonymId, sessionId: { in: await getSessionIds(teamId) } }, orderBy: { createdAt: "desc" }, take: SHEET_FEELINGS })
+    ? await db.feeling.findMany({ where: { pseudonymId }, orderBy: { day: "desc" }, take: SHEET_FEELINGS })
     : [];
 
   // Rien de partagé : aucune ligne (ni date ni moment), on ne dit pas s'il existe un ressenti.
@@ -120,7 +113,7 @@ export async function getPlayerSheet(teamId: string, playerId: string): Promise<
     const view = coachViewOfFeeling(row, sharing);
     const voice = view.state === "partage" && view.voiceKey ? { id: row.id, seconds: row.voiceSeconds ?? 0 } : null;
     if (view.state === "partage") delete view.voiceKey;
-    return { moment: row.moment, at: row.createdAt, view, voice };
+    return { day: row.day, at: row.createdAt, view, voice };
   });
   return { playerId, firstName: member.user.firstName, shared, feelings };
 }

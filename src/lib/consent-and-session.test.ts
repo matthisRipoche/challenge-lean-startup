@@ -69,8 +69,8 @@ describe("consentement au ressenti", () => {
     await expect(grantConsentAction(undefined, form({ consent: "on" }))).rejects.toThrow("REDIRECT:/ressenti");
     expect(h.upsert).toHaveBeenCalledWith({
       where: { userId: "u1" },
-      create: { userId: "u1", grantedAt: expect.any(Date), textVersion: "2026-12-09" },
-      update: { grantedAt: expect.any(Date), textVersion: "2026-12-09", withdrawnAt: null },
+      create: { userId: "u1", grantedAt: expect.any(Date), textVersion: "2026-12-09-journalier" },
+      update: { grantedAt: expect.any(Date), textVersion: "2026-12-09-journalier", withdrawnAt: null },
     });
   });
 

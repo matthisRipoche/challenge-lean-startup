@@ -118,13 +118,13 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
 | EF-49 | Consentement au suivi du ressenti | P1 | Écran dédié, case non précochée, preuve (date, version). Retrait dans Réglages : ressentis et notes vocales effacés |
-| EF-50 | Le joueur donne son ressenti avant une séance | P1 | Fatigue, douleur, stress, motivation, sommeil, chacun sur 5 émojis (RG-10). Moins de 30 s. Proposé sur l'accueil le jour de la séance et sur la fiche de la séance |
-| EF-51 | Le joueur donne son ressenti après une séance | P1 | Les mêmes critères. Proposé sur l'accueil après la séance et sur la fiche de la séance |
+| EF-50 | Le joueur donne son ressenti du jour | P1 | Fatigue, douleur, stress, motivation, sommeil, chacun sur 5 émojis (RG-10). Moins de 30 s. Un seul ressenti par jour, avec ou sans séance ; un second envoi le même jour le remplace. Proposé sur l'accueil et sur la fiche d'une séance du jour (décision du 09/12/2026) |
+| EF-51 | ~~Ressenti après une séance~~ | — | Remplacé par le ressenti journalier (EF-50), décision du 09/12/2026 |
 | EF-52 | Ajouter un commentaire écrit | P1 | Facultatif, 280 caractères maximum |
 | EF-53 | Ajouter une note vocale | P1 | Facultative, 1 minute maximum, sans transcription. Le joueur peut la réécouter et la supprimer |
 | EF-54 | Indiquer la phase de son cycle menstruel | P1 | Proposé uniquement aux joueuses qui l'activent dans leurs réglages. Facultatif. Toujours privé par défaut |
 | EF-55 | Choisir ce qu'on partage avec le coach | P1 | Un interrupteur par catégorie (RG-11). Tout est désactivé par défaut. Effet immédiat sur la vue coach. Réglages accessibles depuis « Mon profil » |
-| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, séance par séance. Accessible depuis « Mon profil » |
+| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, jour par jour. Accessible depuis « Mon profil » |
 | EF-57 | Le coach donne son ressenti d'après-match | P1 | Note globale sur 5 émojis et commentaire facultatif. Visible par le coach seulement |
 | EF-58 | Graphique qui relie le ressenti et les stats | P2 | Pour chaque match : ressenti d'avant-match et stats côte à côte. Des constats, jamais d'interprétation (RG-18) |
 | EF-59 | Transcription des notes vocales | P2 | Le texte transcrit est affiché sous la note. Même règle de partage que la note |
@@ -171,7 +171,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | RG-02 | **Stat en mode réussite** = réussies ÷ (réussies + ratées), toujours affichée avec le nombre de tentatives |
 | RG-03 | **Types de stats** : définis par sport dans un fichier de configuration (annexe A). Ils décrivent des actions de jeu, jamais un état mental ou de santé |
 | RG-10 | **Échelle du ressenti** : 5 émojis, codés de 1 (très bas) à 5 (très bien). Pour la fatigue, la douleur et le stress, l'échelle est orientée pour que 5 reste toujours « ça va bien » (ex. 5 = pas de douleur) |
-| RG-11 | **Catégories de partage** : humeur globale, détail du ressenti, commentaires (texte et vocal), cycle menstruel. **Rien n'est partagé par défaut** (décision du 09/12/2026). Les choix se font **équipe par équipe** : un coach ne voit que les ressentis des séances de son équipe |
+| RG-11 | **Catégories de partage** : humeur globale, détail du ressenti, commentaires (texte et vocal), cycle menstruel. **Rien n'est partagé par défaut** (décision du 09/12/2026). Les choix se font **équipe par équipe** : le ressenti du jour est visible du coach de chaque équipe à laquelle le joueur le partage |
 | RG-12 | **Données absentes** : une donnée non partagée ou non saisie s'affiche « non partagé » ou « pas de réponse » côté coach, jamais 0 |
 | RG-13 | **Ressenti bas** : moyenne des critères ≤ 2 sur le dernier ressenti. Sert à mettre un joueur en avant dans la santé de l'équipe, seulement pour les catégories qu'il partage |
 | RG-14 | **Humeur globale** : moyenne des 5 critères du ressenti, arrondie, affichée en un émoji |

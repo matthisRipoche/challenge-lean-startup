@@ -367,18 +367,10 @@ enum CyclePhase {
   @@schema("mental")
 }
 
-enum FeelingMoment {
-  BEFORE
-  AFTER
-
-  @@schema("mental")
-}
-
 model Feeling {
   id           String        @id @default(cuid())
   pseudonymId  String
-  sessionId    String // séance concernée (pas de clé étrangère inter-schéma)
-  moment       FeelingMoment
+  day          String // jour du ressenti, « AAAA-MM-JJ » à Paris : un seul par jour
   fatigue      Int
   pain         Int
   stress       Int
@@ -390,7 +382,7 @@ model Feeling {
   cyclePhase   CyclePhase?
   createdAt    DateTime      @default(now())
 
-  @@unique([pseudonymId, sessionId, moment])
+  @@unique([pseudonymId, day])
   @@index([pseudonymId, createdAt])
   @@schema("mental")
 }

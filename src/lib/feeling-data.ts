@@ -2,16 +2,14 @@ import "server-only";
 
 import type { CyclePhase } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import type { FeelingInput, FeelingMomentValue, FeelingValues, Level } from "@/lib/feeling";
+import { parisDay, type FeelingInput, type FeelingValues, type Level } from "@/lib/feeling";
 import { deleteFile } from "@/lib/storage";
-import { getMyTeam } from "@/lib/team";
 
 // Couche données du ressenti (schéma `mental`). Tout passe par le pseudonymId du joueur
 // du profil : on ne lit ni n'écrit jamais la ligne d'un autre joueur. Rien n'est loggé.
 
 export type MyFeeling = FeelingValues & {
-  sessionId: string;
-  moment: FeelingMomentValue;
+  day: string;
   comment: string | null;
   cyclePhase: CyclePhase | null;
   createdAt: Date;
@@ -37,10 +35,9 @@ export async function getPseudonymId(userId: string): Promise<string | null> {
 export async function getMyFeelings(userId: string): Promise<MyFeeling[]> {
   const pseudonymId = await getPseudonymId(userId);
   if (!pseudonymId) return [];
-  const rows = await db.feeling.findMany({ where: { pseudonymId }, orderBy: { createdAt: "desc" } });
+  const rows = await db.feeling.findMany({ where: { pseudonymId }, orderBy: { day: "desc" } });
   return rows.map((row) => ({
-    sessionId: row.sessionId,
-    moment: row.moment,
+    day: row.day,
     fatigue: row.fatigue as Level,
     pain: row.pain as Level,
     stress: row.stress as Level,
@@ -60,23 +57,10 @@ export async function getCycleEnabled(userId: string): Promise<boolean> {
   return settings?.cycleEnabled ?? false;
 }
 
-// Séances de l'équipe du joueur, de la plus ancienne à la plus récente.
-export async function getMyTeamSessions(userId: string): Promise<PlayerSession[]> {
-  const team = await getMyTeam(userId);
-  if (!team) return [];
-  return db.teamSession.findMany({
-    where: { teamId: team.id },
-    orderBy: { date: "asc" },
-    select: { id: true, type: true, date: true, opponent: true, home: true },
-  });
-}
-
-// Un seul ressenti par séance et par moment : le second envoi met à jour (pas de doublon).
+// Un seul ressenti par jour : le second envoi du jour met à jour (pas de doublon).
 // `voice` : undefined garde la note vocale, null la supprime.
 export async function saveFeeling(
   userId: string,
-  sessionId: string,
-  moment: FeelingMomentValue,
   input: FeelingInput,
   voice?: { key: string; seconds: number } | null,
 ): Promise<boolean> {
@@ -92,9 +76,10 @@ export async function saveFeeling(
     cyclePhase: input.cyclePhase ?? null,
     ...(voice !== undefined && { voiceKey: voice?.key ?? null, voiceSeconds: voice?.seconds ?? null }),
   };
-  const where = { pseudonymId_sessionId_moment: { pseudonymId, sessionId, moment } };
+  const day = parisDay(new Date());
+  const where = { pseudonymId_day: { pseudonymId, day } };
   const previous = voice !== undefined ? await db.feeling.findUnique({ where, select: { voiceKey: true } }) : null;
-  await db.feeling.upsert({ where, create: { pseudonymId, sessionId, moment, ...data }, update: data });
+  await db.feeling.upsert({ where, create: { pseudonymId, day, ...data }, update: data });
   // Le fichier remplacé ou supprimé ne reste pas dans le stockage.
   if (previous?.voiceKey && previous.voiceKey !== voice?.key) await deleteFile(previous.voiceKey);
   return true;

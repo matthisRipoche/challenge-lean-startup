@@ -19,18 +19,15 @@ import {
   faceLabel,
   faceWord,
   type CyclePhaseValue,
-  type FeelingMomentValue,
   type FeelingValues,
   type Level,
 } from "@/lib/feeling";
 import type { FormState } from "@/lib/form-state";
 import { uploadFile } from "@/lib/upload-client";
 
-import { requestVoiceUploadAction, saveFeelingAction } from "../../actions";
+import { requestVoiceUploadAction, saveFeelingAction } from "./actions";
 
 type Props = {
-  sessionId: string;
-  moment: FeelingMomentValue;
   initial: Partial<FeelingValues>;
   initialComment: string;
   initialCycle: CyclePhaseValue | null;
@@ -42,7 +39,7 @@ type Props = {
 const toggleClass =
   "flex h-[46px] items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-input bg-card text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring aria-expanded:border-primary";
 
-export function FeelingForm({ sessionId, moment, initial, initialComment, initialCycle, initialVoice, cycleEnabled, sharedSummary }: Props) {
+export function FeelingForm({ initial, initialComment, initialCycle, initialVoice, cycleEnabled, sharedSummary }: Props) {
   const [draft, setDraft] = useState<VoiceDraft | null>(null);
   const [removed, setRemoved] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -52,7 +49,7 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
   async function submit(previous: FormState, formData: FormData): Promise<FormState> {
     if (draft) {
       try {
-        const upload = await requestVoiceUploadAction({ sessionId, contentType: draft.blob.type, size: draft.blob.size });
+        const upload = await requestVoiceUploadAction({ contentType: draft.blob.type, size: draft.blob.size });
         if (!upload.ok) return { message: upload.error };
         await uploadFile(upload.target, draft.blob);
         formData.set("voiceKey", upload.target.key);
@@ -77,9 +74,6 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
 
   return (
     <form action={action} className="flex flex-1 flex-col gap-3">
-      <input type="hidden" name="sessionId" value={sessionId} />
-      <input type="hidden" name="moment" value={moment} />
-
       <div className="flex flex-col gap-2">
         {CRITERIA.map((criterion) => {
           const Icon = CRITERION_ICONS[criterion];
@@ -96,9 +90,9 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
                 {LEVELS.map((level) => (
                   <label
                     key={level}
-                    className={`flex h-11 cursor-pointer items-center justify-center rounded-[14px] border-[3px] bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring ${
-                      chosen === level ? "border-primary" : "border-transparent"
-                    } ${chosen && chosen !== level ? "opacity-45" : ""}`}
+                    className={`flex h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] has-focus-visible:ring-3 has-focus-visible:ring-ring ${
+                      chosen === level ? "border-primary bg-primary shadow-[0_8px_18px_rgba(127,60,238,.3)]" : "border-border bg-card"
+                    }`}
                   >
                     <input
                       type="radio"
@@ -109,7 +103,7 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
                       className="sr-only"
                     />
                     <span className="sr-only">{faceLabel(criterion, level)}</span>
-                    <FeelingFace level={level} className="size-[34px]" />
+                    <FeelingFace level={level} variant={chosen === level ? "selected" : "line"} className="size-[34px]" />
                   </label>
                 ))}
               </div>

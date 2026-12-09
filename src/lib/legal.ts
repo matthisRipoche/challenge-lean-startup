@@ -1,10 +1,10 @@
 // Textes provisoires, à faire relire par l'équipe cyber avant le pilote.
 export const CGU_VERSION = "2026-12-09";
 export const ACCORD_PARENTAL_VERSION = "2026-12-09";
-export const CONSENTEMENT_RESSENTI_VERSION = "2026-12-09";
+export const CONSENTEMENT_RESSENTI_VERSION = "2026-12-09-journalier";
 
 export const CONSENTEMENT_RESSENTI_TEXTE = [
-  "Tu notes comment tu te sens avant et après une séance : fatigue, douleur, stress, motivation, sommeil. En option : un mot, une note vocale, la phase de ton cycle. Ce sont des données de santé.",
+  "Tu notes une fois par jour comment tu te sens : fatigue, douleur, stress, motivation, sommeil. En option : un mot, une note vocale, la phase de ton cycle. Ce sont des données de santé.",
   "Elles servent à te montrer ton historique et à te proposer des conseils d'entraînement.",
   "Elles restent privées. Ton coach ne voit que ce que tu partages, catégorie par catégorie, équipe par équipe.",
   "Tu peux retirer ton accord à tout moment dans Réglages : tes ressentis sont alors effacés.",

@@ -1,6 +1,6 @@
-// saveFeelingAction et couche données du ressenti : un seul « avant » et un seul « après » par séance,
-// jamais la ligne d'un autre joueur, séance de la seule équipe du joueur.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+// saveFeelingAction et couche données du ressenti : un seul ressenti par jour (heure de Paris),
+// jamais la ligne d'un autre joueur.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
   type Row = Record<string, unknown>;
@@ -9,7 +9,6 @@ const h = vi.hoisted(() => {
     userId: "u1",
     consents: [] as Row[],
     feelings: [] as Row[],
-    sessions: [] as Row[],
     members: [] as Row[],
     settings: [] as Row[],
   };
@@ -42,15 +41,11 @@ vi.mock("@/lib/db", () => ({
       findMany: async ({ where }: { where: { userId: string } }) =>
         h.state.members.filter((x) => x.userId === where.userId).map((m) => ({ ...m, team: { id: m.teamId } })),
     },
-    teamSession: {
-      findFirst: async ({ where }: { where: { id: string; teamId: { in: string[] } } }) =>
-        h.state.sessions.find((s) => s.id === where.id && where.teamId.in.includes(s.teamId as string)) ?? null,
-    },
     feeling: {
       findMany: async ({ where }: { where: { pseudonymId: string } }) => h.state.feelings.filter((f) => f.pseudonymId === where.pseudonymId),
-      upsert: async ({ where, create, update }: { where: { pseudonymId_sessionId_moment: Record<string, string> }; create: Record<string, unknown>; update: Record<string, unknown> }) => {
-        const key = where.pseudonymId_sessionId_moment;
-        const existing = h.state.feelings.find((f) => f.pseudonymId === key.pseudonymId && f.sessionId === key.sessionId && f.moment === key.moment);
+      upsert: async ({ where, create, update }: { where: { pseudonymId_day: Record<string, string> }; create: Record<string, unknown>; update: Record<string, unknown> }) => {
+        const key = where.pseudonymId_day;
+        const existing = h.state.feelings.find((f) => f.pseudonymId === key.pseudonymId && f.day === key.day);
         if (existing) Object.assign(existing, update);
         else h.state.feelings.push({ ...create, createdAt: new Date() });
       },
@@ -67,7 +62,7 @@ const fd = (o: Record<string, string>) => {
   return f;
 };
 const body = (extra: Record<string, string> = {}) =>
-  fd({ sessionId: "s1", moment: "BEFORE", fatigue: "3", pain: "4", stress: "2", motivation: "5", sleep: "4", ...extra });
+  fd({ fatigue: "3", pain: "4", stress: "2", motivation: "5", sleep: "4", ...extra });
 
 async function run(formData: FormData) {
   try {
@@ -92,19 +87,17 @@ beforeEach(() => {
     { userId: "u1", teamId: "t1" },
     { userId: "u2", teamId: "t1" },
   ];
-  state.sessions = [
-    { id: "s1", teamId: "t1", type: "TRAINING", date: new Date(), opponent: null, home: null },
-    { id: "s2", teamId: "t1", type: "TRAINING", date: new Date(), opponent: null, home: null },
-    { id: "autre", teamId: "t2", type: "TRAINING", date: new Date(), opponent: null, home: null },
-  ];
 });
 
-describe("saveFeelingAction (EF-50, EF-51)", () => {
-  it("crée un ressenti avec le pseudonymId du joueur et redirige vers l'écran de fin", async () => {
+describe("saveFeelingAction (EF-50)", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("crée le ressenti du jour avec le pseudonymId du joueur et redirige vers l'écran de fin", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-09T10:00:00Z") });
     const { redirect } = await run(body());
-    expect(redirect).toBe("/ressenti/s1/avant/merci");
+    expect(redirect).toBe("/ressenti/merci");
     expect(state.feelings).toHaveLength(1);
-    expect(state.feelings[0]).toMatchObject({ pseudonymId: "p1", sessionId: "s1", moment: "BEFORE", fatigue: 3, pain: 4, sleep: 4 });
+    expect(state.feelings[0]).toMatchObject({ pseudonymId: "p1", day: "2026-12-09", fatigue: 3, pain: 4, sleep: 4 });
   });
 
   it("la phase du cycle est ignorée par le serveur si le suivi du cycle est coupé", async () => {
@@ -119,37 +112,19 @@ describe("saveFeelingAction (EF-50, EF-51)", () => {
     expect(state.feelings[0].cyclePhase).toBe("MENSTRUATION");
   });
 
-  it("second envoi, même séance et même moment : mise à jour, pas de doublon", async () => {
+  it("second envoi le même jour : mise à jour, pas de doublon", async () => {
     await run(body());
     await run(body({ fatigue: "1", comment: "fatigué ce soir" }));
     expect(state.feelings).toHaveLength(1);
     expect(state.feelings[0]).toMatchObject({ fatigue: 1, comment: "fatigué ce soir" });
   });
 
-  it("« avant » et « après » de la même séance sont deux lignes", async () => {
+  it("le lendemain à Paris, même avant minuit UTC : une nouvelle ligne", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-09T22:30:00Z") });
     await run(body());
-    const { redirect } = await run(body({ moment: "AFTER" }));
-    expect(redirect).toBe("/ressenti/s1/apres/merci");
-    expect(state.feelings).toHaveLength(2);
-  });
-
-  it("séance d'une autre équipe : refus, rien d'écrit", async () => {
-    const { result, redirect } = await run(body({ sessionId: "autre" }));
-    expect(redirect).toBeNull();
-    expect(result?.message).toBeTruthy();
-    expect(state.feelings).toHaveLength(0);
-  });
-
-  it("séance de ma deuxième équipe, ouverte depuis le calendrier : enregistré", async () => {
-    state.members.push({ userId: "u1", teamId: "t2" });
-    const { redirect } = await run(body({ sessionId: "autre" }));
-    expect(redirect).toBe("/ressenti/autre/avant/merci");
-  });
-
-  it("séance inconnue : refus", async () => {
-    const { result } = await run(body({ sessionId: "nope" }));
-    expect(result?.message).toBeTruthy();
-    expect(state.feelings).toHaveLength(0);
+    vi.setSystemTime(new Date("2026-12-09T23:30:00Z"));
+    await run(body());
+    expect(state.feelings.map((f) => f.day)).toEqual(["2026-12-09", "2026-12-10"]);
   });
 
   it("profil coach : redirigé vers /accueil", async () => {
@@ -199,12 +174,6 @@ describe("saveFeelingAction (EF-50, EF-51)", () => {
     expect(state.feelings).toHaveLength(0);
   });
 
-  it("moment inconnu : refus", async () => {
-    const { result } = await run(body({ moment: "PENDANT" }));
-    expect(result?.message).toBeTruthy();
-    expect(state.feelings).toHaveLength(0);
-  });
-
   it("l'id du joueur envoyé par le formulaire est ignoré", async () => {
     await run(body({ userId: "u2", pseudonymId: "p2" }));
     expect(state.feelings[0]?.pseudonymId).toBe("p1");
@@ -220,7 +189,7 @@ describe("saveFeelingAction (EF-50, EF-51)", () => {
 
 describe("getMyFeelings", () => {
   it("ne renvoie jamais la ligne d'un autre joueur", async () => {
-    const row = { sessionId: "s1", moment: "BEFORE", fatigue: 3, pain: 3, stress: 3, motivation: 3, sleep: 3, comment: null, cyclePhase: null, createdAt: new Date() };
+    const row = { day: "2026-12-09", fatigue: 3, pain: 3, stress: 3, motivation: 3, sleep: 3, comment: null, cyclePhase: null, createdAt: new Date() };
     state.feelings = [
       { ...row, pseudonymId: "p1", comment: "à moi" },
       { ...row, pseudonymId: "p2", comment: "à un autre" },

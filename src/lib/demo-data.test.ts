@@ -1,4 +1,5 @@
 // Jeu de données fictives du prototype (RG-20) : conformité au plan, déterminisme, règles de partage.
+import { parisDay } from "@/lib/feeling";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -165,24 +166,16 @@ describe("buildDemoData : ressentis et partage", () => {
     expect(players.size).toBeGreaterThanOrEqual(5);
   });
 
-  it("valeurs de 1 à 5, aucun ressenti pour une séance à venir, jamais dans le futur", () => {
-    const future = new Set(data.sessions.filter((s) => s.date >= NOW).map((s) => s.id));
+  it("valeurs de 1 à 5, un seul ressenti par jour, aucun aujourd'hui ni dans le futur", () => {
     for (const f of data.feelings) {
       for (const v of [f.fatigue, f.pain, f.stress, f.motivation, f.sleep]) {
         expect(Number.isInteger(v) && v >= 1 && v <= 5).toBe(true);
       }
-      expect(future.has(f.sessionId)).toBe(false);
-      expect(f.createdAt.getTime()).toBeLessThanOrEqual(NOW.getTime());
+      expect(f.day < parisDay(NOW)).toBe(true);
+      expect(f.createdAt.getTime()).toBeLessThan(NOW.getTime());
       if (f.comment) expect(f.comment.length).toBeLessThanOrEqual(280);
     }
-  });
-
-  it("Lucas et Léa n'ont pas de « après » pour la dernière séance passée, mais un « avant »", () => {
-    const last = data.sessions.filter((s) => s.date < NOW).at(-1)!;
-    for (const n of ["lucas", "lea"]) {
-      const rows = data.feelings.filter((f) => f.pseudonymId === pseudo(n) && f.sessionId === last.id);
-      expect(rows.map((f) => f.moment)).toEqual(["BEFORE"]);
-    }
+    expect(new Set(data.feelings.map((f) => `${f.pseudonymId}|${f.day}`)).size).toBe(data.feelings.length);
   });
 
   it("cycle : activé pour Emma, Camille et Sarah, partagé par Emma seule", () => {

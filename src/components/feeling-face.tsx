@@ -10,13 +10,18 @@ const MOUTHS: Record<Level, string> = {
 };
 
 // Visage de 1 à 5 : la couleur et la bouche changent, jamais la couleur seule. Décoratif (le libellé est porté par le parent).
-export function FeelingFace({ level, className = "size-8" }: { level: Level; className?: string }) {
+// `line` : au trait, pour la saisie ; `selected` : au trait blanc, sur la tuile violette.
+export function FeelingFace({ level, className = "size-8", variant = "color" }: { level: Level; className?: string; variant?: "color" | "line" | "selected" }) {
+  const white = variant === "selected";
+  const fill = variant === "color" ? FILLS[level] : "fill-none";
+  const stroke = white ? "stroke-primary-foreground" : "stroke-foreground";
+  const dot = white ? "fill-primary-foreground" : "fill-foreground";
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={className}>
-      <circle cx="16" cy="16" r="14" className={`${FILLS[level]} stroke-foreground`} strokeWidth="1.6" />
-      <circle cx="11.5" cy="13" r="1.7" className="fill-foreground" />
-      <circle cx="20.5" cy="13" r="1.7" className="fill-foreground" />
-      <path d={MOUTHS[level]} fill="none" className="stroke-foreground" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="16" cy="16" r="14" className={`${fill} ${stroke}`} strokeWidth="1.6" />
+      <circle cx="11.5" cy="13" r="1.7" className={dot} />
+      <circle cx="20.5" cy="13" r="1.7" className={dot} />
+      <path d={MOUTHS[level]} fill="none" className={stroke} strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

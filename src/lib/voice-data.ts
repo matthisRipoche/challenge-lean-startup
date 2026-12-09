@@ -7,7 +7,7 @@ import { getMyTeam } from "@/lib/team";
 // Qui peut écouter une note vocale : le joueur qui l'a enregistrée, ou le coach de son équipe si le joueur
 // partage la catégorie « Commentaires » (RG-11), vérifié à chaque écoute. Sinon null.
 export async function getVoiceKeyFor(user: { id: string; role: string }, feelingId: string): Promise<string | null> {
-  const feeling = await db.feeling.findUnique({ where: { id: feelingId }, select: { pseudonymId: true, sessionId: true, voiceKey: true } });
+  const feeling = await db.feeling.findUnique({ where: { id: feelingId }, select: { pseudonymId: true, voiceKey: true } });
   if (!feeling?.voiceKey) return null;
 
   if (user.role === "PLAYER") {
@@ -26,9 +26,6 @@ export async function getVoiceKeyFor(user: { id: string; role: string }, feeling
     select: { userId: true },
   });
   if (!member) return null;
-  // La note d'une séance d'une autre équipe ne s'écoute pas ici.
-  const session = await db.teamSession.findFirst({ where: { id: feeling.sessionId, teamId: team.id }, select: { id: true } });
-  if (!session) return null;
   const sharing = await db.sharingChoice.findUnique({
     where: { userId_teamId: { userId: consent.userId, teamId: team.id } },
     select: { comments: true },

@@ -7,11 +7,9 @@ import {
   faceLabel,
   feelingSchema,
   globalMood,
-  momentFromSlug,
-  pickSessionForFeeling,
+  parisDay,
   sessionTitle,
   sessionWhen,
-  slugFromMoment,
   type FeelingValues,
   type Level,
 } from "@/lib/feeling";
@@ -91,51 +89,6 @@ describe("libellés (ENF-04)", () => {
   });
 });
 
-describe("pickSessionForFeeling (EF-50, EF-51)", () => {
-  const now = new Date("2026-12-09T10:00:00Z");
-  const at = (iso: string) => new Date(iso);
-  const sessions = [
-    { id: "passee-1", date: at("2026-12-05T14:00:00Z") },
-    { id: "passee-2", date: at("2026-12-08T18:00:00Z") },
-    { id: "avenir-2", date: at("2026-12-12T14:00:00Z") },
-    { id: "avenir-1", date: at("2026-12-09T18:00:00Z") },
-  ];
-
-  it("avant : la séance à venir la plus proche", () => {
-    expect(pickSessionForFeeling(sessions, [], now, "BEFORE")).toBe("avenir-1");
-  });
-
-  it("avant : déjà fait pour la plus proche, on passe à la suivante, puis null", () => {
-    const one = [{ sessionId: "avenir-1", moment: "BEFORE" as const }];
-    expect(pickSessionForFeeling(sessions, one, now, "BEFORE")).toBe("avenir-2");
-    const two = [...one, { sessionId: "avenir-2", moment: "BEFORE" as const }];
-    expect(pickSessionForFeeling(sessions, two, now, "BEFORE")).toBeNull();
-  });
-
-  it("avant : un ressenti « après » ne compte pas", () => {
-    expect(pickSessionForFeeling(sessions, [{ sessionId: "avenir-1", moment: "AFTER" }], now, "BEFORE")).toBe("avenir-1");
-  });
-
-  it("après : la séance passée la plus récente", () => {
-    expect(pickSessionForFeeling(sessions, [], now, "AFTER")).toBe("passee-2");
-  });
-
-  it("après : null si déjà fait, même s'il reste une séance plus ancienne", () => {
-    expect(pickSessionForFeeling(sessions, [{ sessionId: "passee-2", moment: "AFTER" }], now, "AFTER")).toBeNull();
-  });
-
-  it("sans séance, rien à proposer", () => {
-    expect(pickSessionForFeeling([], [], now, "BEFORE")).toBeNull();
-    expect(pickSessionForFeeling([], [], now, "AFTER")).toBeNull();
-  });
-
-  it("une séance à l'heure pile est passée", () => {
-    const s = [{ id: "pile", date: now }];
-    expect(pickSessionForFeeling(s, [], now, "BEFORE")).toBeNull();
-    expect(pickSessionForFeeling(s, [], now, "AFTER")).toBe("pile");
-  });
-});
-
 describe("affichage d'une séance", () => {
   it("titre", () => {
     expect(sessionTitle({ type: "TRAINING", opponent: null })).toBe("Entraînement");
@@ -148,10 +101,8 @@ describe("affichage d'une séance", () => {
     expect(sessionWhen(new Date("2026-12-12T14:00:00Z"), now)).toBe("samedi 12 décembre · 15h");
   });
 
-  it("moment dans l'URL", () => {
-    expect(momentFromSlug("avant")).toBe("BEFORE");
-    expect(momentFromSlug("apres")).toBe("AFTER");
-    expect(momentFromSlug("BEFORE")).toBeNull();
-    expect(slugFromMoment("AFTER")).toBe("apres");
+  it("jour du ressenti à Paris : après minuit à Paris, c'est le lendemain", () => {
+    expect(parisDay(new Date("2026-12-09T22:30:00Z"))).toBe("2026-12-09");
+    expect(parisDay(new Date("2026-12-09T23:30:00Z"))).toBe("2026-12-10");
   });
 });

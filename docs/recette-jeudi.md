@@ -11,7 +11,7 @@ La démo part vide. Avant l'arrivée des testeurs :
 
 - [ ] Un coach s'inscrit, crée une équipe et ajoute **un entraînement la veille** et **un match à venir**.
 - [ ] Au moins 5 joueurs inventés rejoignent l'équipe et acceptent le suivi.
-- [ ] Chacun donne un ressenti « après » et partage son humeur. **Un seul** note tout très bas : c'est le joueur que les coachs doivent repérer.
+- [ ] Chacun donne son ressenti du jour et partage son humeur. **Un seul** note tout très bas : c'est le joueur que les coachs doivent repérer.
 
 ## 1. Avant de commencer
 
@@ -32,7 +32,7 @@ Une séance créée par erreur ne peut pas être supprimée depuis l'appli.
 | [ ] | Les deux | Se déconnecter, se reconnecter | Retour sur l'accueil |
 | [ ] | Coach | Calendrier → « Ajouter une séance » (entraînement puis match) | La séance apparaît dans le calendrier |
 | [ ] | Joueur | Ressenti → écran d'accord | Case non précochée, puis le suivi s'ouvre |
-| [ ] | Joueur | Ressenti avant puis après, avec note vocale | En **moins de 30 s** chacun (**micro à vérifier sur iPhone**) |
+| [ ] | Joueur | Ressenti du jour, avec note vocale, puis le modifier | En **moins de 30 s** (**micro à vérifier sur iPhone**) |
 | [ ] | Joueur | Calendrier → présent / absent | La réponse est enregistrée |
 | [ ] | Coach | Convocations, saisie des stats, avis d'après-match | Convocations et stats visibles chez le joueur |
 | [ ] | Coach | Santé de l'équipe, chronométré | Le joueur en difficulté est nommé en **moins de 5 s** |
@@ -53,8 +53,7 @@ Chaque testeur utilise un compte inventé.
 
 | Mesure | Comment | Testeur 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
-| Temps du ressenti « avant » (s) | Chronomètre | | | | | |
-| Temps du ressenti « après » (s) | Chronomètre | | | | | |
+| Temps du ressenti du jour (s) | Chronomètre | | | | | |
 | Pictogrammes compris sans lire | « Que veut dire ce visage ? Cette icône ? » | | | | | |
 | Parcours fini sans aide | Oui / non | | | | | |
 | Joueur en difficulté nommé (s) | Coachs seulement | | | | | |

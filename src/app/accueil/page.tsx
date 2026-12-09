@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ChartNoAxesColumn, ChevronRight, ClipboardList, HeartPulse, Lock, Megaphone, Smile } from "lucide-react";
+import { ChartNoAxesColumn, ChevronRight, ClipboardList, HeartPulse, Lock, Megaphone } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
+import { DailyFeelingCard } from "@/components/daily-feeling-card";
 import { SafetyNetCard } from "@/components/safety-net-card";
 import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, sessionMeta } from "@/components/attendance-ui";
@@ -13,8 +14,8 @@ import { CardSection } from "@/components/ui/card-section";
 import { getAttendanceSummaries, getNextSession } from "@/lib/attendance-data";
 import { getMyCallup, getNextMatch } from "@/lib/callups-data";
 import { getAuthMode } from "@/lib/auth-mode";
-import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
-import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment } from "@/lib/feeling";
+import { getMyFeelings } from "@/lib/feeling-data";
+import { sessionTitle } from "@/lib/feeling";
 import { dayLabel, isSameDay, messageDateLabel } from "@/lib/format";
 import { showSafetyNet } from "@/lib/safety-net";
 import { requireAccess } from "@/lib/session";
@@ -39,23 +40,8 @@ async function Accueil() {
   // Prototype : carte « Effectif de l'équipe » avec l'effectif en prénoms (aucune donnée mentale, EF-03).
   const roster = profileMode && team ? (await getRoster(team.id)).filter((m) => m.user.role === "PLAYER") : [];
 
-  // EF-50 / EF-51 : la carte du ressenti, pour un joueur. Une carte par moment à faire.
-  const feelingCards: { href: string; title: string; text: string }[] = [];
-  let showNet = false;
-  if (!isCoach) {
-    const [sessions, feelings] = await Promise.all([getMyTeamSessions(user.id), getMyFeelings(user.id)]);
-    const now = new Date();
-    showNet = showSafetyNet(feelings);
-    for (const moment of ["BEFORE", "AFTER"] as const) {
-      const session = sessions.find((s) => s.id === pickSessionForFeeling(sessions, feelings, now, moment));
-      if (!session) continue;
-      feelingCards.push({
-        href: `/ressenti/${session.id}/${slugFromMoment(moment)}`,
-        title: moment === "BEFORE" ? "Comment tu te sens ?" : "Comment c'était ?",
-        text: `${moment === "BEFORE" ? "Avant" : "Après"} : ${sessionTitle(session).toLowerCase()} · ${sessionWhen(session.date, now)} · 30 s`,
-      });
-    }
-  }
+  // EF-80 : le filet de sécurité, calculé sur les ressentis du joueur connecté.
+  const showNet = !isCoach && showSafetyNet(await getMyFeelings(user.id));
 
   // EF-03 : la prochaine séance et les présences (donnée d'équipe, sans lien avec le ressenti).
   const nextSession = team ? await getNextSession(team.id, new Date()) : null;
@@ -108,18 +94,7 @@ async function Accueil() {
           <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         </Link>
       )}
-      {feelingCards.map((card) => (
-        <Link key={card.href} href={card.href} className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
-          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-            <Smile className="size-[30px]" />
-          </span>
-          <span className="flex grow flex-col gap-0.5">
-            <span className="text-[17px] leading-[23px] font-semibold">{card.title}</span>
-            <span className="text-[13px] leading-[18px] opacity-90 first-letter:uppercase">{card.text}</span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 shrink-0" />
-        </Link>
-      ))}
+      {!isCoach && <DailyFeelingCard userId={user.id} />}
       {nextSession && nextSummary && (
         <CardSection aria-label="Prochaine séance">
           <div className="flex items-center justify-between gap-3">

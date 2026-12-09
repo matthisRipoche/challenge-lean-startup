@@ -5,7 +5,7 @@
 
 **Problématique** : « Comment aider les sportifs amateurs à entraîner leur mental et à comprendre son impact sur leurs performances ? »
 
-**Lucidd** est une PWA pour les équipes amateurs de sports collectifs, en club ou en association. Le joueur dit comment il se sent avant et après chaque séance, consulte ses stats, répond aux convocations et trouve des conseils adaptés à son ressenti. Le coach saisit les stats, gère les convocations et les présences, partage ses systèmes de jeu et voit la forme de son équipe, limitée à ce que chaque joueur accepte de partager.
+**Lucidd** est une PWA pour les équipes amateurs de sports collectifs, en club ou en association. Le joueur dit comment il se sent chaque jour, consulte ses stats, répond aux convocations et trouve des conseils adaptés à son ressenti. Le coach saisit les stats, gère les convocations et les présences, partage ses systèmes de jeu et voit la forme de son équipe, limitée à ce que chaque joueur accepte de partager.
 
 Langue de l'interface et des contenus : français.
 
@@ -21,14 +21,14 @@ Planning : mercredi, maquettes Figma, structure et données fictives ; **jeudi m
 
 Toujours choisir **la solution la plus simple qui marche** d'ici jeudi matin. Pas d'abstraction anticipée, pas de fonctionnalité hors de la liste ci-dessous sans le demander. Ce qui sert au pilote mais pas au test de jeudi attend.
 
-Les tests de jeudi mesurent : le **temps pour donner son ressenti** avant et après la séance, la **compréhension des pictogrammes sans lecture**, la part des testeurs qui **finissent chaque parcours sans aide**, et si le **coach nomme le joueur en difficulté en moins de 5 secondes**. Chaque écran doit servir ces mesures.
+Les tests de jeudi mesurent : le **temps pour donner son ressenti** du jour, la **compréhension des pictogrammes sans lecture**, la part des testeurs qui **finissent chaque parcours sans aide**, et si le **coach nomme le joueur en difficulté en moins de 5 secondes**. Chaque écran doit servir ces mesures.
 
 ### À faire absolument
 
 | Qui | Fonctionnalité | Cette semaine |
 |---|---|---|
 | Joueur | **Mes stats** | Stats pré-remplies, saisies par le coach. Vidéo jointe au match, sans analyse automatique |
-| Joueur | **Ressenti avant et après** la séance ou le match | Voir « Ressenti ». 5 émojis, un champ texte, une note vocale sans transcription. Privé par défaut |
+| Joueur | **Ressenti du jour** | Voir « Ressenti ». 5 émojis, un champ texte, une note vocale sans transcription. Privé par défaut |
 | Joueur | **Stats et retour collectifs** | Stats de l'équipe et message du coach au groupe |
 | Joueur | **Présences** | Présent ou absent aux matchs et entraînements |
 | Joueur | **Convocation** | Convoqué ou non au match, avec la justification du coach |
@@ -65,12 +65,13 @@ Vrais comptes, notifications, interface parent, analyse des gestes façon Kinove
 
 ## Ressenti
 
+**Le ressenti est journalier** (décision du 09/12/2026, qui s'écarte du document d'équipe) : un seul par jour et par joueur, avec ou sans séance. Il remplace le ressenti avant et après la séance.
+
 ### Ce qu'on demande au joueur
 
 | Moment | Contenu | Format |
 |---|---|---|
-| **Avant** la séance ou le match | Fatigue, douleur, stress, motivation, sommeil | Une échelle de 5 émojis par critère, moins de 30 s |
-| **Après** la séance ou le match | Les mêmes critères | Idem |
+| **Une fois par jour** | Fatigue, douleur, stress, motivation, sommeil | Une échelle de 5 émojis par critère, moins de 30 s |
 | À chaque ressenti, en option | Un commentaire | Un champ texte court ou une note vocale (sans transcription cette semaine) |
 | En option, pour les joueuses qui l'activent | Phase du cycle menstruel | Choix simple, **toujours privé par défaut** |
 
@@ -87,7 +88,7 @@ Le choix exact des émojis et l'enchaînement des écrans sont fixés par les ma
 | Commentaires | Les textes et les notes vocales |
 | Cycle menstruel | La phase déclarée |
 
-Un coach comme un joueur peut avoir **plusieurs équipes** (EF-05, EF-06). Le partage se choisit **équipe par équipe** : rejoindre une équipe ne partage rien avec son coach, et un coach ne voit que les ressentis des séances de son équipe.
+Un coach comme un joueur peut avoir **plusieurs équipes** (EF-05, EF-06). Le partage se choisit **équipe par équipe** : rejoindre une équipe ne partage rien avec son coach, et le ressenti du jour est visible du coach de chaque équipe à laquelle le joueur le partage.
 
 Le joueur modifie ces choix à tout moment, avec un effet immédiat. Les données fictives doivent contenir des joueurs qui partagent, pour que le test du coach (« nommer le joueur en difficulté ») ait un sens.
 
