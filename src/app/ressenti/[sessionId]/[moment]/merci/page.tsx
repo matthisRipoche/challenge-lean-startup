@@ -8,11 +8,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { CardLink } from "@/components/card-link";
 import { SafetyNetCard } from "@/components/safety-net-card";
 import { CardSection } from "@/components/ui/card-section";
-import { getCycleEnabled, getMyFeelings, getMySession } from "@/lib/feeling-data";
+import { getCycleEnabled, getMyFeelings } from "@/lib/feeling-data";
 import { suggestCards } from "@/lib/knowledge-cards";
 import { showSafetyNet } from "@/lib/safety-net";
 import { momentFromSlug } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
+import { findMySession } from "@/lib/team";
 
 export default function MerciPage({ params }: { params: Promise<{ sessionId: string; moment: string }> }) {
   return (
@@ -28,7 +29,7 @@ async function Merci({ params }: { params: Promise<{ sessionId: string; moment: 
   const user = await requireRole("PLAYER");
   const moment = momentFromSlug(slug);
   if (!moment) notFound();
-  if (!(await getMySession(user.id, sessionId))) notFound();
+  if (!(await findMySession(user.id, sessionId))) notFound();
 
   // EF-71, EF-80 : calculés côté serveur sur les ressentis du joueur connecté. Rien dans l'URL.
   const [feelings, cycleEnabled] = await Promise.all([getMyFeelings(user.id), getCycleEnabled(user.id)]);
@@ -57,8 +58,8 @@ async function Merci({ params }: { params: Promise<{ sessionId: string; moment: 
         <Link href={`/ressenti/${sessionId}/${slug}`} className={buttonVariants({ variant: "outline", size: "lg", className: "border-input" })}>
           Modifier mon ressenti
         </Link>
-        <Link href="/accueil" className={buttonVariants({ size: "lg" })}>
-          Retour à l&apos;accueil
+        <Link href={`/calendrier/${sessionId}`} className={buttonVariants({ size: "lg" })}>
+          Retour à la séance
         </Link>
       </div>
     </AppShell>

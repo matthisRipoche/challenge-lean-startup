@@ -4,13 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCycleEnabled, getMySession, getPseudonymId, saveFeeling } from "@/lib/feeling-data";
+import { getCycleEnabled, getPseudonymId, saveFeeling } from "@/lib/feeling-data";
 import { CRITERIA, feelingSchema, slugFromMoment } from "@/lib/feeling";
 import type { FormState } from "@/lib/form-state";
 import { requireRole } from "@/lib/session";
 import { createUploadUrl } from "@/lib/storage";
 import { isAllowedContentType, isAllowedSize, keyBelongsTo, type UploadTarget } from "@/lib/storage-rules";
-import { getMyTeam } from "@/lib/team";
+import { findMySession } from "@/lib/team";
 import { isValidVoiceSeconds } from "@/lib/voice";
 
 const idSchema = z.string().min(1).max(64);
@@ -21,21 +21,23 @@ function text(formData: FormData, key: string): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value : undefined;
 }
 
-// EF-53 : adresse d'envoi de la note vocale. L'équipe vient du profil, jamais du client ;
+// EF-53 : adresse d'envoi de la note vocale. L'équipe vient de la séance, après contrôle d'appartenance ;
 // le son part directement du navigateur vers le stockage.
 export async function requestVoiceUploadAction(input: {
+  sessionId: string;
   contentType: string;
   size: number;
 }): Promise<{ ok: true; target: UploadTarget } | { ok: false; error: string }> {
   const user = await requireRole("PLAYER");
   const contentType = typeof input?.contentType === "string" ? input.contentType : "";
   const size = typeof input?.size === "number" ? input.size : NaN;
-  const [team, pseudonymId] = await Promise.all([getMyTeam(user.id), getPseudonymId(user.id)]);
-  if (!team || !pseudonymId) return { ok: false, error: "Ton ressenti n'est pas disponible pour ce profil." };
+  const sessionId = idSchema.safeParse(input?.sessionId);
+  const [found, pseudonymId] = await Promise.all([sessionId.success ? findMySession(user.id, sessionId.data) : null, getPseudonymId(user.id)]);
+  if (!found || !pseudonymId) return { ok: false, error: "Ton ressenti n'est pas disponible pour ce profil." };
   if (!isAllowedContentType("voix", contentType) || !isAllowedSize("voix", size)) {
     return { ok: false, error: "Cette note vocale ne peut pas être envoyée." };
   }
-  return { ok: true, target: await createUploadUrl({ kind: "voix", teamId: team.id, contentType, size }) };
+  return { ok: true, target: await createUploadUrl({ kind: "voix", teamId: found.team.id, contentType, size }) };
 }
 
 // EF-50 / EF-51 : enregistre le ressenti du joueur du profil, avant ou après une séance.
@@ -59,8 +61,9 @@ export async function saveFeelingAction(_prev: FormState, formData: FormData): P
     };
   }
 
-  const session = await getMySession(user.id, sessionId.data);
-  if (!session) return { message: "Cette séance n'existe pas." };
+  const found = await findMySession(user.id, sessionId.data);
+  if (!found) return { message: "Cette séance n'existe pas." };
+  const { session, team } = found;
 
   // La phase du cycle n'existe que si le joueur a activé ce suivi : le serveur le vérifie, pas seulement l'écran.
   const cycleEnabled = await getCycleEnabled(user.id);
@@ -71,8 +74,7 @@ export async function saveFeelingAction(_prev: FormState, formData: FormData): P
   if (voiceKey === "") voice = null;
   else if (typeof voiceKey === "string") {
     const seconds = Number(formData.get("voiceSeconds"));
-    const team = await getMyTeam(user.id);
-    if (!team || !keyBelongsTo("voix", team.id, voiceKey) || !isValidVoiceSeconds(seconds)) {
+    if (!keyBelongsTo("voix", team.id, voiceKey) || !isValidVoiceSeconds(seconds)) {
       return { message: "Cette note vocale n'est pas valide. Recommence." };
     }
     voice = { key: voiceKey, seconds };

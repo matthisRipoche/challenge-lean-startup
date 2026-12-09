@@ -21,7 +21,11 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/session", () => ({ requireRole: async () => ({ id: h.userId, role: "PLAYER" }) }));
 vi.mock("@/lib/storage", () => ({ deleteFile: h.deleteFile, createUploadUrl: vi.fn() }));
-vi.mock("@/lib/team", () => ({ getMyTeam: async (userId: string) => ({ id: userId === "coach2" ? "t2" : "t1" }) }));
+vi.mock("@/lib/team", () => ({
+  getMyTeam: async (userId: string) => ({ id: userId === "coach2" ? "t2" : "t1" }),
+  findMySession: async (_userId: string, id: string) =>
+    id === "s1" ? { session: { id, type: "TRAINING", date: new Date(), opponent: null, home: null }, team: { id: "t1" } } : null,
+}));
 vi.mock("@/lib/db", () => ({
   db: {
     feeling: {

@@ -118,8 +118,8 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
 | EF-49 | Consentement au suivi du ressenti | P1 | Écran dédié, case non précochée, preuve (date, version). Retrait dans Réglages : ressentis et notes vocales effacés |
-| EF-50 | Le joueur donne son ressenti avant une séance | P1 | Fatigue, douleur, stress, motivation, sommeil, chacun sur 5 émojis (RG-10). Moins de 30 s. Proposé sur l'accueil le jour de la séance |
-| EF-51 | Le joueur donne son ressenti après une séance | P1 | Les mêmes critères. Proposé sur l'accueil après la séance |
+| EF-50 | Le joueur donne son ressenti avant une séance | P1 | Fatigue, douleur, stress, motivation, sommeil, chacun sur 5 émojis (RG-10). Moins de 30 s. Proposé sur l'accueil le jour de la séance et sur la fiche de la séance |
+| EF-51 | Le joueur donne son ressenti après une séance | P1 | Les mêmes critères. Proposé sur l'accueil après la séance et sur la fiche de la séance |
 | EF-52 | Ajouter un commentaire écrit | P1 | Facultatif, 280 caractères maximum |
 | EF-53 | Ajouter une note vocale | P1 | Facultative, 1 minute maximum, sans transcription. Le joueur peut la réécouter et la supprimer |
 | EF-54 | Indiquer la phase de son cycle menstruel | P1 | Proposé uniquement aux joueuses qui l'activent dans leurs réglages. Facultatif. Toujours privé par défaut |

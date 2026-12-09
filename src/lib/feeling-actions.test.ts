@@ -43,8 +43,8 @@ vi.mock("@/lib/db", () => ({
         h.state.members.filter((x) => x.userId === where.userId).map((m) => ({ ...m, team: { id: m.teamId } })),
     },
     teamSession: {
-      findFirst: async ({ where }: { where: { id: string; teamId: string } }) =>
-        h.state.sessions.find((s) => s.id === where.id && s.teamId === where.teamId) ?? null,
+      findFirst: async ({ where }: { where: { id: string; teamId: { in: string[] } } }) =>
+        h.state.sessions.find((s) => s.id === where.id && where.teamId.in.includes(s.teamId as string)) ?? null,
     },
     feeling: {
       findMany: async ({ where }: { where: { pseudonymId: string } }) => h.state.feelings.filter((f) => f.pseudonymId === where.pseudonymId),
@@ -138,6 +138,12 @@ describe("saveFeelingAction (EF-50, EF-51)", () => {
     expect(redirect).toBeNull();
     expect(result?.message).toBeTruthy();
     expect(state.feelings).toHaveLength(0);
+  });
+
+  it("séance de ma deuxième équipe, ouverte depuis le calendrier : enregistré", async () => {
+    state.members.push({ userId: "u1", teamId: "t2" });
+    const { redirect } = await run(body({ sessionId: "autre" }));
+    expect(redirect).toBe("/ressenti/autre/avant/merci");
   });
 
   it("séance inconnue : refus", async () => {

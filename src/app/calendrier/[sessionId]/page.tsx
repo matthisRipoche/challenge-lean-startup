@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, ClipboardList, PenLine, Video } from "lucide-react";
+import { ChevronRight, ClipboardList, PenLine, Smile, Video } from "lucide-react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -8,10 +8,12 @@ import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
 import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
+import { FeelingFace } from "@/components/feeling-face";
 import { canAnswerAttendance } from "@/lib/attendance";
 import { getAttendanceSummaries } from "@/lib/attendance-data";
 import { getMyCallup } from "@/lib/callups-data";
-import { sessionTitle } from "@/lib/feeling";
+import { globalMood, moodLabel, sessionTitle, slugFromMoment } from "@/lib/feeling";
+import { getMyFeelings, getPseudonymId } from "@/lib/feeling-data";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { findMySession, listMyTeams } from "@/lib/team";
@@ -95,6 +97,8 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
         <p className="text-sm text-muted-foreground">Cette séance a commencé : les réponses sont fermées.</p>
       )}
 
+      {user.role === "PLAYER" && <SessionFeeling userId={user.id} sessionId={session.id} moment={open ? "BEFORE" : "AFTER"} />}
+
       <section aria-labelledby="reponses" className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">
           <h2 id="reponses" className="text-[13px] leading-[18px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
@@ -115,5 +119,38 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
         </ul>
       </section>
     </AppShell>
+  );
+}
+
+// EF-50, EF-51 : le ressenti de cette séance, « avant » tant qu'elle n'a pas commencé, « après » ensuite.
+// Lu pour le joueur connecté seulement : rien n'en est montré au coach ni à l'équipe.
+async function SessionFeeling({ userId, sessionId, moment }: { userId: string; sessionId: string; moment: "BEFORE" | "AFTER" }) {
+  const consented = (await getPseudonymId(userId)) !== null;
+  const done = consented ? (await getMyFeelings(userId)).find((f) => f.sessionId === sessionId && f.moment === moment) : undefined;
+  const mood = done ? globalMood(done) : null;
+  const title = moment === "BEFORE" ? "Comment tu te sens ?" : "Comment c'était ?";
+
+  return (
+    <Link
+      href={consented ? `/ressenti/${sessionId}/${slugFromMoment(moment)}` : "/consentement-ressenti"}
+      className={`flex items-center gap-3.5 rounded-[20px] p-4 ${done ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"}`}
+    >
+      {mood ? (
+        <span role="img" aria-label={moodLabel(mood)} className="flex size-[52px] shrink-0 items-center justify-center">
+          <FeelingFace level={mood} className="size-11" />
+        </span>
+      ) : (
+        <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+          <Smile className="size-[30px]" />
+        </span>
+      )}
+      <span className="flex grow flex-col gap-0.5">
+        <span className="text-[17px] leading-[23px] font-semibold">{done ? "Ressenti noté" : title}</span>
+        <span className="text-[13px] leading-[18px] opacity-90">
+          {done ? "Modifier" : consented ? `${moment === "BEFORE" ? "Avant" : "Après"} la séance · 30 s` : "Active ton suivi du ressenti"}
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0" />
+    </Link>
   );
 }

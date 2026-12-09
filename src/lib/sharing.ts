@@ -14,12 +14,12 @@ export function isSharingCategory(value: unknown): value is SharingCategory {
   return typeof value === "string" && (SHARING_CATEGORIES as readonly string[]).includes(value);
 }
 
-// Choix pour l'équipe courante. Sans équipe ou sans ligne, tout est à false.
-export async function getSharing(userId: string): Promise<SharingState> {
-  const team = await getMyTeam(userId);
-  if (!team) return { ...NOTHING_SHARED };
+// Choix pour l'équipe donnée, sinon pour l'équipe courante. Sans équipe ou sans ligne, tout est à false.
+export async function getSharing(userId: string, teamId?: string): Promise<SharingState> {
+  const id = teamId ?? (await getMyTeam(userId))?.id;
+  if (!id) return { ...NOTHING_SHARED };
   const row = await db.sharingChoice.findUnique({
-    where: { userId_teamId: { userId, teamId: team.id } },
+    where: { userId_teamId: { userId, teamId: id } },
     select: { globalMood: true, detail: true, comments: true, cycle: true },
   });
   return row ? { globalMood: row.globalMood, detail: row.detail, comments: row.comments, cycle: row.cycle } : { ...NOTHING_SHARED };

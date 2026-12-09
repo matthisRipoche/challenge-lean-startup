@@ -52,7 +52,7 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
   async function submit(previous: FormState, formData: FormData): Promise<FormState> {
     if (draft) {
       try {
-        const upload = await requestVoiceUploadAction({ contentType: draft.blob.type, size: draft.blob.size });
+        const upload = await requestVoiceUploadAction({ sessionId, contentType: draft.blob.type, size: draft.blob.size });
         if (!upload.ok) return { message: upload.error };
         await uploadFile(upload.target, draft.blob);
         formData.set("voiceKey", upload.target.key);

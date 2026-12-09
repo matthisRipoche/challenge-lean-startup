@@ -71,16 +71,6 @@ export async function getMyTeamSessions(userId: string): Promise<PlayerSession[]
   });
 }
 
-// null si la séance n'est pas celle de l'équipe du joueur.
-export async function getMySession(userId: string, sessionId: string): Promise<PlayerSession | null> {
-  const team = await getMyTeam(userId);
-  if (!team) return null;
-  return db.teamSession.findFirst({
-    where: { id: sessionId, teamId: team.id },
-    select: { id: true, type: true, date: true, opponent: true, home: true },
-  });
-}
-
 // Un seul ressenti par séance et par moment : le second envoi met à jour (pas de doublon).
 // `voice` : undefined garde la note vocale, null la supprime.
 export async function saveFeeling(
