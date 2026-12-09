@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, ClipboardList, HeartPulse, Lock, Smile } from "lucide-react";
+import { ChevronRight, ClipboardList, HeartPulse, Lock, Megaphone, Smile } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
@@ -14,9 +14,10 @@ import { getMyCallup, getNextMatch } from "@/lib/callups-data";
 import { getAuthMode } from "@/lib/auth-mode";
 import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment } from "@/lib/feeling";
-import { dayLabel, isSameDay } from "@/lib/format";
+import { dayLabel, isSameDay, messageDateLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { getMyTeam, getRoster } from "@/lib/team";
+import { getLatestMessage } from "@/lib/team-message-data";
 
 export default function AccueilPage() {
   return (
@@ -61,6 +62,9 @@ async function Accueil() {
   const nextMatch = team ? await getNextMatch(team.id, new Date()) : null;
   const myCallup = !isCoach && nextMatch ? await getMyCallup(user.id, nextMatch.id) : null;
 
+  // EF-63 : le dernier message du coach, en haut de l'accueil.
+  const latestMessage = team ? await getLatestMessage(team.id) : null;
+
   // EF-13 : sans équipe, on propose de rejoindre (joueur) ou de créer (coach).
   const teamLink = team
     ? { href: isCoach ? "/equipe/gestion" : "/equipe", title: "Mon équipe", text: team.name }
@@ -77,6 +81,28 @@ async function Accueil() {
           {profileMode && <span className="first-letter:uppercase"> · {today}</span>}
         </p>
       </div>
+      {latestMessage && (
+        <Link href="/groupe" className="flex flex-col gap-1.5 rounded-[20px] bg-card p-4 text-card-foreground">
+          <span className="flex items-center gap-2 text-xs leading-4 font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            <Megaphone aria-hidden className="size-4" />
+            Message du coach
+          </span>
+          <span className="text-[15px] leading-[22px] whitespace-pre-line">{latestMessage.body}</span>
+          <span className="text-xs leading-4 text-muted-foreground">{messageDateLabel(latestMessage.createdAt)}</span>
+        </Link>
+      )}
+      {isCoach && team && !latestMessage && (
+        <Link href="/groupe" className="flex items-center gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
+          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+            <Megaphone className="size-[30px]" />
+          </span>
+          <span className="flex grow flex-col gap-0.5">
+            <span className="text-[17px] leading-[23px] font-semibold">Écrire au groupe</span>
+            <span className="text-[13px] leading-[18px] text-muted-foreground">Un mot court pour toute l&apos;équipe</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      )}
       {!isCoach &&
         (feelingCards.length > 0 ? (
           feelingCards.map((card) => (

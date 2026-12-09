@@ -32,3 +32,8 @@ export function weekRangeLabel(start: Date, endInclusive: Date): string {
     ? `${parisDayShort.format(start)} au ${parisDayMonth.format(endInclusive)}`
     : `${parisDayMonth.format(start)} au ${parisDayMonth.format(endInclusive)}`;
 }
+
+// « posté le 9 décembre » (jour à Paris).
+export function messageDateLabel(date: Date): string {
+  return `posté le ${parisDayMonth.format(date)}`;
+}
