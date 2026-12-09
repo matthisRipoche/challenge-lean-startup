@@ -27,7 +27,7 @@ async function Type({ params }: { params: Promise<{ id: string }> }) {
   const used = await isStatTypeUsed(statType.id);
 
   return (
-    <AppShell back={{ href: "/equipe/gestion", label: "Mon équipe" }}>
+    <AppShell back={{ href: "/equipe/gestion", label: "Effectif" }}>
       <div className="flex flex-col gap-1">
         <h1>{statType.name}</h1>
         <p className="text-sm text-muted-foreground">

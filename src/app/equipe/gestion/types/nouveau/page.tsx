@@ -18,7 +18,7 @@ export default function NouveauTypePage() {
 async function Nouveau() {
   await requireCoachTeam();
   return (
-    <AppShell back={{ href: "/equipe/gestion", label: "Mon équipe" }}>
+    <AppShell back={{ href: "/equipe/gestion", label: "Effectif" }}>
       <div className="flex flex-col gap-1">
         <h1>Nouveau type de stat</h1>
         <p className="rounded-2xl border-[1.5px] border-primary bg-card p-4 text-sm">{STAT_TYPE_REMINDER}</p>

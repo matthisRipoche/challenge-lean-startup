@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
+import { RosterGrid } from "@/components/roster-grid";
 import { db } from "@/lib/db";
 import { modeLabel, sportLabel } from "@/lib/stat-templates";
 import { getRoster, requireCoachTeam } from "@/lib/team";
@@ -21,21 +22,37 @@ export default function GestionPage() {
 }
 
 async function Gestion() {
-  const { user, team } = await requireCoachTeam();
+  const { team } = await requireCoachTeam();
   const [roster, statTypes] = await Promise.all([
     getRoster(team.id),
     db.statType.findMany({ where: { teamId: team.id }, orderBy: { position: "asc" } }),
   ]);
   const active = statTypes.filter((type) => !type.archived);
   const archived = statTypes.filter((type) => type.archived);
-  const players = roster.filter((member) => member.userId !== user.id);
 
   return (
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <div className="flex flex-col gap-1">
-        <h1>{team.name}</h1>
+        <h1>Effectif de l&apos;équipe</h1>
         <p className="text-sm text-muted-foreground">{sportLabel(team.sport)}</p>
       </div>
+
+      <section aria-label="Effectif" className="flex flex-col gap-2.5">
+        <RosterGrid
+          roster={roster}
+          action={(member) => (
+            <details className="w-full text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center justify-center font-semibold text-link">Retirer</summary>
+              <form action={removeMemberAction.bind(null, member.id)}>
+                <Button type="submit" variant="destructive" size="lg" className="w-full" aria-label={`Oui, retirer ${member.user.firstName}`}>
+                  Oui, retirer
+                </Button>
+              </form>
+            </details>
+          )}
+        />
+        {!roster.some((member) => member.user.role === "PLAYER") && <p className="text-sm text-muted-foreground">Aucun joueur pour l&apos;instant. Partage ton code.</p>}
+      </section>
 
       <CardSection aria-labelledby="code">
         <h2 id="code" className="text-base font-semibold">
@@ -53,31 +70,6 @@ async function Gestion() {
             </Button>
           </form>
         </details>
-      </CardSection>
-
-      <CardSection aria-labelledby="effectif">
-        <h2 id="effectif" className="text-base font-semibold">
-          Effectif
-        </h2>
-        {players.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Personne pour l&apos;instant. Partage ton code.</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-border">
-            {players.map((member) => (
-              <li key={member.id} className="flex items-center justify-between gap-3 text-sm">
-                <span className="min-h-11 py-3">{member.user.firstName}</span>
-                <details className="text-right">
-                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-link">Retirer</summary>
-                  <form action={removeMemberAction.bind(null, member.id)} className="pb-2">
-                    <Button type="submit" variant="destructive" size="lg">
-                      Oui, retirer {member.user.firstName}
-                    </Button>
-                  </form>
-                </details>
-              </li>
-            ))}
-          </ul>
-        )}
       </CardSection>
 
       <CardSection aria-labelledby="types">

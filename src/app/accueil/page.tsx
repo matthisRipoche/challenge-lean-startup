@@ -36,7 +36,7 @@ async function Accueil() {
   const profileMode = getAuthMode() === "profil";
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date());
 
-  // Prototype : carte « Mon équipe » avec l'effectif en prénoms (aucune donnée mentale, EF-03).
+  // Prototype : carte « Effectif de l'équipe » avec l'effectif en prénoms (aucune donnée mentale, EF-03).
   const roster = profileMode && team ? (await getRoster(team.id)).filter((m) => m.user.role === "PLAYER") : [];
 
   // EF-50 / EF-51 : la carte du ressenti, pour un joueur. Une carte par moment à faire.
@@ -71,7 +71,7 @@ async function Accueil() {
 
   // EF-13 : sans équipe, on propose de rejoindre (joueur) ou de créer (coach).
   const teamLink = team
-    ? { href: isCoach ? "/equipe/gestion" : "/equipe", title: "Mon équipe", text: team.name }
+    ? { href: isCoach ? "/equipe/gestion" : "/equipe", title: "Effectif de l'équipe", text: team.name }
     : isCoach
       ? { href: "/equipe", title: "Crée ton équipe", text: "Choisis ton sport et invite tes joueurs." }
       : { href: "/equipe", title: "Rejoins une équipe", text: "Entre le code de ton coach pour voir tes stats." };
@@ -201,7 +201,7 @@ async function Accueil() {
       {profileMode ? (
         <CardSection>
           <span className="flex flex-col gap-1">
-            <span className="font-semibold">Mon équipe</span>
+            <span className="font-semibold">Effectif de l&apos;équipe</span>
             <span className="text-sm text-muted-foreground">{team ? team.name : "Pas encore d'équipe."}</span>
             {roster.length > 0 && <span className="text-sm">{roster.map((m) => m.user.firstName).join(", ")}</span>}
           </span>
