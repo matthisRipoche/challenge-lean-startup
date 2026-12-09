@@ -130,6 +130,7 @@ import { getMyCallup } from "@/lib/callups-data";
 import { findMySession, getCoachSessionTeam } from "@/lib/team";
 
 const NOW = new Date("2026-12-09T12:00:00Z");
+const DECEMBER = { start: new Date("2026-11-30T23:00:00Z"), end: new Date("2026-12-31T23:00:00Z") };
 const TEAMS = { t1: "Lions", t2: "Aigles", t3: "Vautours" } as const;
 
 function member(userId: string, teamId: keyof typeof TEAMS, role: "PLAYER" | "COACH", firstName: string) {
@@ -198,7 +199,10 @@ async function render(Page: (props: any) => any, props: object): Promise<string>
   });
 }
 const open = (Page: (props: any) => any, sessionId: string) => render(Page, { params: Promise.resolve({ sessionId }) }); // eslint-disable-line @typescript-eslint/no-explicit-any
-const calendar = (searchParams: object = {}) => render(CalendrierPage, { searchParams: Promise.resolve(searchParams) });
+const calendarDay = (searchParams: object) => render(CalendrierPage, { searchParams: Promise.resolve(searchParams) });
+// Le calendrier détaille un jour à la fois : on lit le 10 (m1, équipe t1) puis le 11 (m2, équipe t2).
+const calendar = async (searchParams: object = {}) =>
+  (await calendarDay({ jour: "2026-12-10", ...searchParams })) + (await calendarDay({ jour: "2026-12-11", ...searchParams }));
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -294,11 +298,10 @@ describe("parseTeamFilter et calendarHref (EF-10)", () => {
     expect(parseTeamFilter(value, ["t1", "t2"])).toBe("t2");
   });
   it("formes d'URL", () => {
-    expect(calendarHref(0, null)).toBe("/calendrier");
-    expect(calendarHref(1, null)).toBe("/calendrier?semaine=1");
-    expect(calendarHref(-1, null)).toBe("/calendrier?semaine=-1");
-    expect(calendarHref(0, "t2")).toBe("/calendrier?equipe=t2");
-    expect(calendarHref(1, "t2")).toBe("/calendrier?semaine=1&equipe=t2");
+    expect(calendarHref(null, null)).toBe("/calendrier");
+    expect(calendarHref("2026-12-14", null)).toBe("/calendrier?jour=2026-12-14");
+    expect(calendarHref(null, "t2")).toBe("/calendrier?equipe=t2");
+    expect(calendarHref("2026-12-14", "t2")).toBe("/calendrier?jour=2026-12-14&equipe=t2");
   });
 });
 
@@ -309,7 +312,7 @@ describe("getCalendarSessions (EF-10, EF-12)", () => {
         { id: "t1", name: "Lions" },
         { id: "t2", name: "Aigles" },
       ],
-      NOW,
+      DECEMBER,
     );
     expect(list.map((s) => [s.id, s.teamName, s.summary.present, s.summary.absent, s.summary.noAnswer])).toEqual([
       ["vieux2", "Aigles", 0, 0, 2],
@@ -318,7 +321,7 @@ describe("getCalendarSessions (EF-10, EF-12)", () => {
     ]);
   });
   it("aucune équipe : aucune séance", async () => {
-    expect(await getCalendarSessions([], NOW)).toEqual([]);
+    expect(await getCalendarSessions([], DECEMBER)).toEqual([]);
   });
 });
 
@@ -330,12 +333,11 @@ describe("page /calendrier (EF-10)", () => {
     expectNothingForeign(dump);
   });
 
-  it("?equipe=t2 : les séances de t2 seulement, et les flèches gardent le filtre", async () => {
+  it("?equipe=t2 : les séances de t2 seulement, et la grille garde le filtre", async () => {
     const dump = await calendar({ equipe: "t2" });
     expect(dump).toContain("/calendrier/m2");
     expect(dump).not.toContain("/calendrier/m1");
-    expect(dump).toContain("/calendrier?semaine=1&equipe=t2");
-    expect(dump).toContain("/calendrier?semaine=-1&equipe=t2");
+    expect(dump).toContain('"teamId":"t2"');
   });
 
   it.each([{ equipe: "t3" }, { equipe: ["t3", "t1"] }, { equipe: ["t3", "t3"] }])("filtre forgé %o : « Toutes », rien de t3", async (params) => {

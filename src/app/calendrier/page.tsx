@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -9,10 +9,12 @@ import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/
 import { teamPillClass } from "@/components/team-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
-import { calendarHref, canAnswerAttendance, parseTeamFilter, weekBounds } from "@/lib/attendance";
+import { MonthCalendar } from "@/components/month-calendar";
+import { calendarHref, canAnswerAttendance, parseTeamFilter } from "@/lib/attendance";
 import { getCalendarSessions } from "@/lib/attendance-data";
+import { dayKey, monthView, parseDay } from "@/lib/calendar";
 import { sessionTitle } from "@/lib/feeling";
-import { dayLabel, weekRangeLabel } from "@/lib/format";
+import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { listMyTeams } from "@/lib/team";
 
@@ -24,17 +26,11 @@ export default function CalendrierPage({ searchParams }: PageProps<"/calendrier"
   );
 }
 
-// ?semaine=-1, 0, 1… : décalage en semaines. ?equipe=<id> : filtre. Jamais une donnée de ressenti dans l'URL.
-function parseOffset(value: string | string[] | undefined): number {
-  const n = Number(Array.isArray(value) ? value[0] : value);
-  return Number.isInteger(n) ? Math.max(-12, Math.min(12, n)) : 0;
-}
-
+// ?jour=AAAA-MM-JJ : jour choisi (et donc mois affiché). ?equipe=<id> : filtre. Jamais une donnée de ressenti dans l'URL.
 async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendrier">["searchParams"] }) {
   await connection();
   const user = await requireAccess();
-  const { semaine, equipe } = await searchParams;
-  const offset = parseOffset(semaine);
+  const { jour, equipe } = await searchParams;
   const teams = await listMyTeams(user.id);
   const filter = parseTeamFilter(
     equipe,
@@ -44,51 +40,34 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
   const now = new Date();
   const isPlayer = user.role === "PLAYER";
 
-  const { start, end } = weekBounds(now, offset);
-  const sessions = await getCalendarSessions(filter ? teams.filter((t) => t.id === filter) : teams, now, offset);
-  const range = weekRangeLabel(start, new Date(end.getTime() - 1));
+  const today = dayKey(now);
+  const selected = parseDay(jour, today);
+  const view = monthView(selected, today);
+  const sessions = await getCalendarSessions(filter ? teams.filter((t) => t.id === filter) : teams, view.range);
 
-  // Séances regroupées par jour.
-  const days: { label: string; sessions: typeof sessions }[] = [];
+  const types = new Map<string, Set<"MATCH" | "TRAINING">>();
   for (const session of sessions) {
-    const label = dayLabel(session.date);
-    const last = days[days.length - 1];
-    if (last?.label === label) last.sessions.push(session);
-    else days.push({ label, sessions: [session] });
+    const day = dayKey(session.date);
+    types.set(day, (types.get(day) ?? new Set()).add(session.type));
   }
-
-  const nav = (target: number, label: string, Icon: typeof ChevronLeft) => (
-    <Link
-      href={calendarHref(target, filter)}
-      aria-label={label}
-      className="flex size-11 items-center justify-center rounded-full bg-background"
-    >
-      <Icon aria-hidden className="size-[18px]" />
-    </Link>
-  );
+  const daySessions = sessions.filter((s) => dayKey(s.date) === selected);
+  const dayTitle = dayLabel(new Date(`${selected}T12:00:00Z`));
 
   return (
     <AppShell>
       <h1>Calendrier</h1>
 
-      <div className="flex items-center justify-between rounded-[20px] bg-card p-3">
-        {nav(offset - 1, "Semaine précédente", ChevronLeft)}
-        <span className="flex flex-col items-center text-center">
-          <span className="text-base leading-[22px] font-semibold">{offset === 0 ? "Cette semaine" : `Semaine du ${range.split(" au ")[0]}`}</span>
-          <span className="text-xs leading-4 text-muted-foreground">{range}</span>
-        </span>
-        {nav(offset + 1, "Semaine suivante", ChevronRight)}
-      </div>
-
       {severalTeams && (
         <nav aria-label="Filtrer par équipe" className="flex flex-wrap gap-2">
           {[{ id: null, name: "Toutes" }, ...teams].map(({ id, name }) => (
-            <Link key={id ?? "toutes"} href={calendarHref(offset, id)} aria-current={id === filter ? "true" : undefined} className={teamPillClass(id === filter)}>
+            <Link key={id ?? "toutes"} href={calendarHref(jour ? selected : null, id)} aria-current={id === filter ? "true" : undefined} className={teamPillClass(id === filter)}>
               {name}
             </Link>
           ))}
         </nav>
       )}
+
+      {teams.length > 0 && <MonthCalendar view={view} types={types} selected={selected} today={today} teamId={filter} />}
 
       {!isPlayer && teams.length > 0 && (
         <Link href="/calendrier/nouveau" className={buttonVariants({ size: "lg" })}>
@@ -102,16 +81,15 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
           <span className="text-sm text-muted-foreground">Pas encore d&apos;équipe : le calendrier arrive avec elle.</span>
         </CardSection>
       )}
-      {teams.length > 0 && days.length === 0 && (
-        <CardSection>
-          <span className="text-sm text-muted-foreground">Rien de prévu cette semaine-là. Profites-en pour récupérer.</span>
-        </CardSection>
-      )}
-
-      {days.map((day) => (
-        <section key={day.label} className="flex flex-col gap-2">
-          <h2 className="text-[15px] leading-[21px] font-semibold first-letter:uppercase">{day.label}</h2>
-          {day.sessions.map((session) => {
+      {teams.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-[15px] leading-[21px] font-semibold first-letter:uppercase">{selected === today ? `Aujourd’hui · ${dayTitle}` : dayTitle}</h2>
+          {daySessions.length === 0 && (
+            <CardSection>
+              <span className="text-sm text-muted-foreground">Rien de prévu ce jour-là. Profites-en pour récupérer.</span>
+            </CardSection>
+          )}
+          {daySessions.map((session) => {
             const { summary } = session;
             const mine = isPlayer ? summary.rows.find((r) => r.playerId === user.id)?.status : undefined;
             const open = canAnswerAttendance(session.date, now);
@@ -133,7 +111,7 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
             );
           })}
         </section>
-      ))}
+      )}
     </AppShell>
   );
 }

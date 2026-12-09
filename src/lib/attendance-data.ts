@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import {
   canAnswerAttendance,
   summarizeAttendance,
-  weekBounds,
   type AttendanceAnswer,
   type AttendanceRowStatus,
 } from "@/lib/attendance";
@@ -23,9 +22,10 @@ export type AttendanceSummary = {
 
 const SESSION_SELECT = { id: true, type: true, date: true, opponent: true, home: true } as const;
 
-// Séances du lundi au dimanche (Paris) de `now`, décalées de `weekOffset` semaines.
-export async function getWeekSessions(teamId: string, now: Date, weekOffset = 0): Promise<PlayerSession[]> {
-  const { start, end } = weekBounds(now, weekOffset);
+export type Period = { start: Date; end: Date };
+
+// Séances de l'équipe de `start` (inclus) à `end` (exclu).
+export async function getSessionsBetween(teamId: string, { start, end }: Period): Promise<PlayerSession[]> {
   return db.teamSession.findMany({
     where: { teamId, date: { gte: start, lt: end } },
     orderBy: { date: "asc" },
@@ -76,15 +76,14 @@ export async function getAttendanceSummaries(teamId: string, sessionIds: string[
 
 export type CalendarSession = PlayerSession & { teamName: string; summary: AttendanceSummary };
 
-// Les séances de la semaine de plusieurs équipes, par date. `teams` : des équipes dont l'utilisateur est membre.
+// Les séances d'une période, de plusieurs équipes, par date. `teams` : des équipes dont l'utilisateur est membre.
 export async function getCalendarSessions(
   teams: readonly { id: string; name: string }[],
-  now: Date,
-  weekOffset = 0,
+  period: Period,
 ): Promise<CalendarSession[]> {
   const perTeam = await Promise.all(
     teams.map(async (team) => {
-      const sessions = await getWeekSessions(team.id, now, weekOffset);
+      const sessions = await getSessionsBetween(team.id, period);
       const summaries = await getAttendanceSummaries(
         team.id,
         sessions.map((s) => s.id),

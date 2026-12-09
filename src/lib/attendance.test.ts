@@ -66,10 +66,8 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { answerAttendanceAction } from "@/app/calendrier/actions";
-import { canAnswerAttendance, summarizeAttendance, weekBounds } from "@/lib/attendance";
-import { getAttendanceSummaries, getWeekSessions } from "@/lib/attendance-data";
-
-const iso = (d: Date) => d.toISOString();
+import { canAnswerAttendance, summarizeAttendance } from "@/lib/attendance";
+import { getAttendanceSummaries, getSessionsBetween } from "@/lib/attendance-data";
 
 describe("canAnswerAttendance (RG-21)", () => {
   const start = new Date("2026-12-10T18:00:00Z");
@@ -100,46 +98,6 @@ describe("summarizeAttendance (EF-12)", () => {
   });
   it("aucun joueur : tout à zéro", () => {
     expect(summarizeAttendance([], [])).toEqual({ present: 0, absent: 0, noAnswer: 0, rows: [] });
-  });
-});
-
-describe("weekBounds (lundi 00h, Europe/Paris)", () => {
-  it("semaine d'hiver : lundi 7 déc. 00h Paris = 6 déc. 23h UTC", () => {
-    const { start, end } = weekBounds(new Date("2026-12-09T12:00:00Z"));
-    expect(iso(start)).toBe("2026-12-06T23:00:00.000Z");
-    expect(iso(end)).toBe("2026-12-13T23:00:00.000Z");
-  });
-  it("semaine d'été : lundi 29 juin 00h Paris = 28 juin 22h UTC", () => {
-    const { start, end } = weekBounds(new Date("2026-07-01T10:00:00Z"));
-    expect(iso(start)).toBe("2026-06-28T22:00:00.000Z");
-    expect(iso(end)).toBe("2026-07-05T22:00:00.000Z");
-  });
-  it("semaine du passage à l'heure d'été (29 mars 2026) : 167 heures", () => {
-    const { start, end } = weekBounds(new Date("2026-03-25T12:00:00Z"));
-    expect(iso(start)).toBe("2026-03-22T23:00:00.000Z");
-    expect(iso(end)).toBe("2026-03-29T22:00:00.000Z");
-    expect((end.getTime() - start.getTime()) / 3600000).toBe(167);
-  });
-  it("semaine du passage à l'heure d'hiver (25 oct. 2026) : 169 heures", () => {
-    const { start, end } = weekBounds(new Date("2026-10-22T12:00:00Z"));
-    expect(iso(start)).toBe("2026-10-18T22:00:00.000Z");
-    expect(iso(end)).toBe("2026-10-25T23:00:00.000Z");
-    expect((end.getTime() - start.getTime()) / 3600000).toBe(169);
-  });
-  it("dimanche 23h30 Paris est encore dans la semaine ; lundi 00h30 est dans la suivante", () => {
-    expect(iso(weekBounds(new Date("2026-12-13T22:30:00Z")).start)).toBe("2026-12-06T23:00:00.000Z");
-    expect(iso(weekBounds(new Date("2026-12-13T23:30:00Z")).start)).toBe("2026-12-13T23:00:00.000Z");
-  });
-  it("lundi pile 00h00 Paris ouvre la semaine", () => {
-    expect(iso(weekBounds(new Date("2026-12-06T23:00:00Z")).start)).toBe("2026-12-06T23:00:00.000Z");
-    expect(iso(weekBounds(new Date("2026-12-06T22:59:59Z")).start)).toBe("2026-11-29T23:00:00.000Z");
-  });
-  it("le décalage en semaines traverse un changement d'heure", () => {
-    const prev = weekBounds(new Date("2026-03-30T12:00:00Z"), -1);
-    expect(iso(prev.start)).toBe("2026-03-22T23:00:00.000Z");
-    expect(iso(prev.end)).toBe("2026-03-29T22:00:00.000Z");
-    const next = weekBounds(new Date("2026-03-25T12:00:00Z"), 1);
-    expect(iso(next.start)).toBe("2026-03-29T22:00:00.000Z");
   });
 });
 
@@ -244,14 +202,10 @@ describe("answerAttendanceAction (EF-11, RG-21)", () => {
   });
 });
 
-describe("getWeekSessions / getAttendanceSummaries", () => {
-  it("jeudi : séances de l'équipe du lundi au dimanche, par date, sans autre équipe ni autre semaine", async () => {
-    const list = await getWeekSessions("t1", new Date("2026-12-10T12:00:00Z"));
+describe("getSessionsBetween / getAttendanceSummaries", () => {
+  it("les séances de l'équipe de la période, par date, sans autre équipe ; la fin est exclue", async () => {
+    const list = await getSessionsBetween("t1", { start: new Date("2026-12-08T00:00:00Z"), end: new Date("2026-12-14T18:00:00Z") });
     expect(list.map((s) => s.id)).toEqual(["mardi", "passe", "futur", "sam"]);
-  });
-  it("décalage d'une semaine", async () => {
-    const list = await getWeekSessions("t1", new Date("2026-12-10T12:00:00Z"), 1);
-    expect(list.map((s) => s.id)).toEqual(["semaine-suivante"]);
   });
   it("décompte : joueurs de l'équipe seulement, sans réponse = NO_ANSWER", async () => {
     state.attendances = [
