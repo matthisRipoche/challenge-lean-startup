@@ -52,6 +52,7 @@ async function Feeling({ params }: { params: Promise<{ sessionId: string; moment
         initial={existing ? { fatigue: existing.fatigue, pain: existing.pain, stress: existing.stress, motivation: existing.motivation, sleep: existing.sleep } : {}}
         initialComment={existing?.comment ?? ""}
         initialCycle={existing?.cyclePhase ?? null}
+        initialVoice={existing?.voice ?? null}
         cycleEnabled={cycleEnabled}
         sharedSummary={sharingSummary(sharing)}
       />

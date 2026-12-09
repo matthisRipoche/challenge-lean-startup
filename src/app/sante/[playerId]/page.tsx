@@ -10,6 +10,7 @@ import { CardSection } from "@/components/ui/card-section";
 import { CRITERIA, CYCLE_PHASE_LABELS, faceLabel, faceWord, sessionWhen } from "@/lib/feeling";
 import { requireCoachTeam } from "@/lib/team";
 import { getPlayerSheet } from "@/lib/team-health";
+import { voiceDuration } from "@/lib/voice";
 
 type Params = { params: Promise<{ playerId: string }> };
 
@@ -30,7 +31,7 @@ async function PlayerSheetScreen({ params }: Params) {
   const now = new Date();
   // Une carte sans contenu partagé (ex. cycle partagé sans phase saisie) ne montre rien : on la masque.
   const visibleFeelings = sheet.feelings.filter(
-    ({ view }) => view.state === "partage" && (view.globalMood !== undefined || view.detail || view.comment || view.cyclePhase),
+    ({ view, voice }) => view.state === "partage" && (view.globalMood !== undefined || view.detail || view.comment || voice || view.cyclePhase),
   );
 
   return (
@@ -51,7 +52,7 @@ async function PlayerSheetScreen({ params }: Params) {
           </p>
         ) : (
           <ul className="flex flex-col gap-2.5">
-            {visibleFeelings.map(({ moment, at, view }) => (
+            {visibleFeelings.map(({ moment, at, view, voice }) => (
               <li key={`${moment}-${at.getTime()}`} className="flex flex-col gap-2 rounded-2xl bg-muted/60 p-3">
                 <span className="text-xs font-semibold text-muted-foreground uppercase">
                   {moment === "BEFORE" ? "Avant la séance" : "Après la séance"} · <span className="normal-case first-letter:uppercase">{sessionWhen(at, now)}</span>
@@ -79,6 +80,15 @@ async function PlayerSheetScreen({ params }: Params) {
                       </ul>
                     )}
                     {view.comment && <p className="text-sm leading-[21px]">« {view.comment} »</p>}
+                    {voice && (
+                      <audio
+                        controls
+                        preload="none"
+                        src={`/ressenti/vocal/${voice.id}`}
+                        aria-label={`Note vocale de ${sheet.firstName}, ${voiceDuration(voice.seconds)}`}
+                        className="h-11 w-full"
+                      />
+                    )}
                     {view.cyclePhase && <p className="text-sm text-muted-foreground">Cycle : {CYCLE_PHASE_LABELS[view.cyclePhase].toLowerCase()}</p>}
                   </>
                 )}

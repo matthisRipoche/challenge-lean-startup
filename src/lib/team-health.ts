@@ -24,7 +24,7 @@ export type PlayerSheet = {
   playerId: string;
   firstName: string;
   shared: boolean; // le joueur partage-t-il au moins une catégorie ? Sinon : « Non partagé »
-  feelings: { moment: FeelingMomentValue; at: Date; view: CoachFeelingView }[]; // du plus récent au plus ancien
+  feelings: { moment: FeelingMomentValue; at: Date; view: CoachFeelingView; voice: { id: string; seconds: number } | null }[]; // du plus récent au plus ancien
 };
 
 const SHEET_FEELINGS = 4;
@@ -109,6 +109,12 @@ export async function getPlayerSheet(teamId: string, playerId: string): Promise<
 
   // Rien de partagé : aucune ligne (ni date ni moment), on ne dit pas s'il existe un ressenti.
   const shared = isAnythingShared(sharing);
-  const feelings = rows.map((row) => ({ moment: row.moment, at: row.createdAt, view: coachViewOfFeeling(row, sharing) }));
+  // La note vocale ne sort que si le filtre l'a laissée passer, et sans sa clé de fichier.
+  const feelings = rows.map((row) => {
+    const view = coachViewOfFeeling(row, sharing);
+    const voice = view.state === "partage" && view.voiceKey ? { id: row.id, seconds: row.voiceSeconds ?? 0 } : null;
+    if (view.state === "partage") delete view.voiceKey;
+    return { moment: row.moment, at: row.createdAt, view, voice };
+  });
   return { playerId, firstName: member.user.firstName, shared, feelings };
 }

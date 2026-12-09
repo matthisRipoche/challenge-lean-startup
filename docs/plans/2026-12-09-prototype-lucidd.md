@@ -481,6 +481,8 @@ Détail : [stockage et systèmes](2026-12-09-stockage-et-systemes.md), branche `
 
 **Branche : `feat/notes-vocales`**. Exigences : EF-53, RG-11 (catégorie « Commentaires »). Dépend des tranches 2 et 10.
 
+**Fait, avec un écart** : la note reste sur le téléphone jusqu'à « Valider », puis `saveFeelingAction` l'enregistre avec le ressenti (pas d'`attachVoiceNoteAction` ni de `deleteVoiceNoteAction`). Lecture par `/ressenti/vocal/[feelingId]`. Les deux notes de démo sont un son neutre (`public/demo/voix-1.mp3` et `voix-2.mp3`).
+
 **Livrable testable seul** : le joueur enregistre une note vocale de 1 minute maximum dans son ressenti, la réécoute, la supprime ; le coach ne l'entend que si « Commentaires » est partagé.
 
 **Fichiers** : créer `src/components/voice-recorder.tsx` (client : `MediaRecorder`, chrono, arrêt automatique à 60 s, réécoute, suppression), `src/app/ressenti/vocal/actions.ts` ; modifier le formulaire de ressenti, la fiche joueur du coach (tranche 3), `src/lib/demo-data.ts` (2 notes vocales de démo `demo/voix-1.webm` dans `public/demo/`, 20 Ko, sur des joueurs qui partagent les commentaires).

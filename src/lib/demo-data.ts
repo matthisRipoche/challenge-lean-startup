@@ -58,8 +58,8 @@ export type DemoFeeling = {
   motivation: Value;
   sleep: Value;
   comment: string | null;
-  voiceKey: null;
-  voiceSeconds: null;
+  voiceKey: string | null;
+  voiceSeconds: number | null;
   cyclePhase: "MENSTRUATION" | "AFTER_MENSTRUATION" | "OVULATION" | "BEFORE_MENSTRUATION" | null;
   createdAt: Date;
 };
@@ -422,6 +422,12 @@ export function buildDemoData(now: Date): DemoData {
       if (hasAfter) addFeeling(name, session, "AFTER", after);
     }
   }
+  // EF-53 : deux notes vocales de démo, sur des joueurs qui partagent leurs commentaires.
+  for (const [name, file] of [["Lucas", "demo/voix-1.mp3"], ["Emma", "demo/voix-2.mp3"]]) {
+    const latest = feelings.findLast((f) => f.pseudonymId === pseudonymId(name));
+    if (latest) Object.assign(latest, { voiceKey: file, voiceSeconds: 4 });
+  }
+
   // ---------- Partage (rien par défaut : Inès n'a pas de ligne) ----------
   const share = (name: string, globalMood: boolean, detail: boolean, comments: boolean, cycle: boolean): DemoSharing => ({
     id: `demo-sharing-${slug(name)}`,

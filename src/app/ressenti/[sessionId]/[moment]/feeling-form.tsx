@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, PenLine, Droplet } from "lucide-react";
+import { Lock, Mic, PenLine, Droplet } from "lucide-react";
 import { useActionState, useState } from "react";
 
 import { CRITERION_ICONS } from "@/components/criterion-icon";
 import { FeelingFace } from "@/components/feeling-face";
 import { FormAlert } from "@/components/form-alert";
 import { Button } from "@/components/ui/button";
+import { VoiceRecorder, type VoiceDraft } from "@/components/voice-recorder";
 import {
   COMMENT_MAX,
   CRITERIA,
@@ -22,8 +23,10 @@ import {
   type FeelingValues,
   type Level,
 } from "@/lib/feeling";
+import type { FormState } from "@/lib/form-state";
+import { uploadFile } from "@/lib/upload-client";
 
-import { saveFeelingAction } from "../../actions";
+import { requestVoiceUploadAction, saveFeelingAction } from "../../actions";
 
 type Props = {
   sessionId: string;
@@ -31,6 +34,7 @@ type Props = {
   initial: Partial<FeelingValues>;
   initialComment: string;
   initialCycle: CyclePhaseValue | null;
+  initialVoice: { id: string; seconds: number } | null;
   cycleEnabled: boolean;
   sharedSummary: string | null; // null : rien n'est partagé
 };
@@ -38,8 +42,31 @@ type Props = {
 const toggleClass =
   "flex h-[46px] items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-input bg-card text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring aria-expanded:border-primary";
 
-export function FeelingForm({ sessionId, moment, initial, initialComment, initialCycle, cycleEnabled, sharedSummary }: Props) {
-  const [state, action, pending] = useActionState(saveFeelingAction, undefined);
+export function FeelingForm({ sessionId, moment, initial, initialComment, initialCycle, initialVoice, cycleEnabled, sharedSummary }: Props) {
+  const [draft, setDraft] = useState<VoiceDraft | null>(null);
+  const [removed, setRemoved] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [showVoice, setShowVoice] = useState(initialVoice !== null);
+
+  // La note vocale part vers le stockage au moment de valider, jamais avant.
+  async function submit(previous: FormState, formData: FormData): Promise<FormState> {
+    if (draft) {
+      try {
+        const upload = await requestVoiceUploadAction({ contentType: draft.blob.type, size: draft.blob.size });
+        if (!upload.ok) return { message: upload.error };
+        await uploadFile(upload.target, draft.blob);
+        formData.set("voiceKey", upload.target.key);
+        formData.set("voiceSeconds", String(draft.seconds));
+      } catch {
+        return { message: "La note vocale n'est pas partie. Réessaie, ou supprime-la pour valider sans." };
+      }
+    } else if (removed) {
+      formData.set("voiceKey", "");
+    }
+    return saveFeelingAction(previous, formData);
+  }
+
+  const [state, action, pending] = useActionState(submit, undefined);
   const [values, setValues] = useState<Partial<FeelingValues>>(initial);
   const [showComment, setShowComment] = useState(initialComment !== "");
   const [showCycle, setShowCycle] = useState(initialCycle !== null);
@@ -91,17 +118,33 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
         })}
       </div>
 
-      <div className={`grid gap-2.5 ${cycleEnabled ? "grid-cols-2" : "grid-cols-1"}`}>
+      <div className="grid grid-cols-2 gap-2.5">
         <button type="button" aria-expanded={showComment} onClick={() => setShowComment((s) => !s)} className={toggleClass}>
           <PenLine aria-hidden className="size-[18px]" />
           Écrire un mot
         </button>
+        <button type="button" aria-expanded={showVoice} disabled={recording} onClick={() => setShowVoice((s) => !s)} className={toggleClass}>
+          <Mic aria-hidden className="size-[18px]" />
+          Note vocale
+        </button>
         {cycleEnabled && (
-          <button type="button" aria-expanded={showCycle} onClick={() => setShowCycle((s) => !s)} className={toggleClass}>
+          <button type="button" aria-expanded={showCycle} onClick={() => setShowCycle((s) => !s)} className={`col-span-2 ${toggleClass}`}>
             <Droplet aria-hidden className="size-[18px]" />
             Mon cycle
           </button>
         )}
+      </div>
+
+      {/* Masqué plutôt que démonté : replier le bloc ne perd pas l'enregistrement. */}
+      <div hidden={!showVoice}>
+        <VoiceRecorder
+          saved={initialVoice}
+          removed={removed}
+          draft={draft}
+          onDraft={setDraft}
+          onRemove={() => setRemoved(true)}
+          onRecording={setRecording}
+        />
       </div>
 
       {showComment && (
@@ -153,7 +196,7 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
       {state?.message && <FormAlert>{state.message}</FormAlert>}
 
       <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
-        <Button type="submit" size="lg" disabled={!complete || pending} className="w-full">
+        <Button type="submit" size="lg" disabled={!complete || pending || recording} className="w-full">
           {pending ? "Envoi…" : complete ? "Valider" : `Valider · ${count}/5`}
         </Button>
       </div>

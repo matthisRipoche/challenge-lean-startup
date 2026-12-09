@@ -3,6 +3,7 @@ import "server-only";
 import type { CyclePhase } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { FeelingInput, FeelingMomentValue, FeelingValues, Level } from "@/lib/feeling";
+import { deleteFile } from "@/lib/storage";
 import { getMyTeam } from "@/lib/team";
 
 // Couche données du ressenti (schéma `mental`). Tout passe par le pseudonymId du joueur
@@ -14,6 +15,8 @@ export type MyFeeling = FeelingValues & {
   comment: string | null;
   cyclePhase: CyclePhase | null;
   createdAt: Date;
+  // Jamais la clé du fichier : seulement de quoi l'écouter par /ressenti/vocal/<id>.
+  voice: { id: string; seconds: number } | null;
 };
 
 export type PlayerSession = {
@@ -46,6 +49,7 @@ export async function getMyFeelings(userId: string): Promise<MyFeeling[]> {
     comment: row.comment,
     cyclePhase: row.cyclePhase,
     createdAt: row.createdAt,
+    voice: row.voiceKey ? { id: row.id, seconds: row.voiceSeconds ?? 0 } : null,
   }));
 }
 
@@ -78,7 +82,14 @@ export async function getMySession(userId: string, sessionId: string): Promise<P
 }
 
 // Un seul ressenti par séance et par moment : le second envoi met à jour (pas de doublon).
-export async function saveFeeling(userId: string, sessionId: string, moment: FeelingMomentValue, input: FeelingInput): Promise<boolean> {
+// `voice` : undefined garde la note vocale, null la supprime.
+export async function saveFeeling(
+  userId: string,
+  sessionId: string,
+  moment: FeelingMomentValue,
+  input: FeelingInput,
+  voice?: { key: string; seconds: number } | null,
+): Promise<boolean> {
   const pseudonymId = await getPseudonymId(userId);
   if (!pseudonymId) return false;
   const data = {
@@ -89,11 +100,12 @@ export async function saveFeeling(userId: string, sessionId: string, moment: Fee
     sleep: input.sleep,
     comment: input.comment || null,
     cyclePhase: input.cyclePhase ?? null,
+    ...(voice !== undefined && { voiceKey: voice?.key ?? null, voiceSeconds: voice?.seconds ?? null }),
   };
-  await db.feeling.upsert({
-    where: { pseudonymId_sessionId_moment: { pseudonymId, sessionId, moment } },
-    create: { pseudonymId, sessionId, moment, ...data },
-    update: data,
-  });
+  const where = { pseudonymId_sessionId_moment: { pseudonymId, sessionId, moment } };
+  const previous = voice !== undefined ? await db.feeling.findUnique({ where, select: { voiceKey: true } }) : null;
+  await db.feeling.upsert({ where, create: { pseudonymId, sessionId, moment, ...data }, update: data });
+  // Le fichier remplacé ou supprimé ne reste pas dans le stockage.
+  if (previous?.voiceKey && previous.voiceKey !== voice?.key) await deleteFile(previous.voiceKey);
   return true;
 }
