@@ -12,9 +12,10 @@ export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
   user: {
-    // Le prénom est le seul nom demandé (minimisation)
+    // `name` de Better Auth correspond au prénom ; le nom est un champ en plus
     fields: { name: "firstName" },
     additionalFields: {
+      lastName: { type: "string", required: false, input: true },
       role: { type: "string", required: true, input: true },
       birthDate: { type: "date", required: true, input: true },
       cguAcceptedAt: { type: "date", required: true, input: true },

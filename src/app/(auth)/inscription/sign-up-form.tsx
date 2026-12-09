@@ -28,6 +28,11 @@ export function SignUpForm({ cguTexte }: { cguTexte: string[] }) {
           <Input id="firstName" name="firstName" autoComplete="given-name" defaultValue={values.firstName} aria-invalid={!!errors.firstName} required />
           <FieldError>{errors.firstName?.[0]}</FieldError>
         </Field>
+        <Field data-invalid={!!errors.lastName}>
+          <FieldLabel htmlFor="lastName">Nom</FieldLabel>
+          <Input id="lastName" name="lastName" autoComplete="family-name" defaultValue={values.lastName} aria-invalid={!!errors.lastName} required />
+          <FieldError>{errors.lastName?.[0]}</FieldError>
+        </Field>
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">E-mail</FieldLabel>
           <Input id="email" name="email" type="email" autoComplete="email" defaultValue={values.email} aria-invalid={!!errors.email} required />

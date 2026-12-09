@@ -12,6 +12,7 @@ import { CGU_VERSION } from "@/lib/legal";
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = {
     firstName: formData.get("firstName"),
+    lastName: formData.get("lastName"),
     email: formData.get("email"),
     password: formData.get("password"),
     birthDate: formData.get("birthDate"),
@@ -20,6 +21,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   };
   const values = {
     firstName: String(raw.firstName ?? ""),
+    lastName: String(raw.lastName ?? ""),
     email: String(raw.email ?? ""),
     birthDate: String(raw.birthDate ?? ""),
     role: String(raw.role ?? ""),
@@ -29,12 +31,13 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) {
     return { errors: z.flattenError(parsed.error).fieldErrors, values };
   }
-  const { firstName, email, password, birthDate, role } = parsed.data;
+  const { firstName, lastName, email, password, birthDate, role } = parsed.data;
 
   try {
     await auth.api.signUpEmail({
       body: {
         name: firstName,
+        lastName,
         email,
         password,
         role,

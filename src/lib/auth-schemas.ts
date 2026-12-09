@@ -20,6 +20,11 @@ export const signUpSchema = z.object({
     .trim()
     .min(1, "Entre ton prénom.")
     .max(50, "Ton prénom est trop long (50 caractères maximum)."),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Entre ton nom.")
+    .max(50, "Ton nom est trop long (50 caractères maximum)."),
   email,
   password: z
     .string()

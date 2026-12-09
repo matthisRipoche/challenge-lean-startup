@@ -4,6 +4,7 @@ import { accordParentalSchema, signInSchema, signUpSchema } from "./auth-schemas
 
 const valid = {
   firstName: "Léa",
+  lastName: "Martin",
   email: " Jean@Mail.FR ",
   password: "motdepasse",
   birthDate: "2000-05-01",
@@ -28,6 +29,8 @@ describe("signUpSchema", () => {
     ["date avant 1900", { birthDate: "1899-12-31" }],
     ["prénom vide", { firstName: "  " }],
     ["prénom de 51 caractères", { firstName: "a".repeat(51) }],
+    ["nom vide", { lastName: "  " }],
+    ["nom de 51 caractères", { lastName: "a".repeat(51) }],
     ["mot de passe de 129 caractères", { password: "a".repeat(129) }],
     ["e-mail invalide", { email: "pas-un-email" }],
     ["date mal formée", { birthDate: "09/12/2000" }],
@@ -58,9 +61,9 @@ describe("signUpSchema, rôles et dates limites", () => {
     const recent = new Date(Date.now() - 10 * 365 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     expect(signUpSchema.safeParse({ ...valid, role: "COACH", birthDate: recent }).success).toBe(true);
   });
-  it("ne contient aucun champ hors EF-01 / EF-02", () => {
+  it("ne contient que les champs demandés (EF-01, EF-02, plus le nom)", () => {
     expect(Object.keys(signUpSchema.shape).sort()).toEqual(
-      ["birthDate", "cgu", "email", "firstName", "password", "role"],
+      ["birthDate", "cgu", "email", "firstName", "lastName", "password", "role"],
     );
   });
 });
