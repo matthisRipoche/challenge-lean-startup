@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Lock, Smile } from "lucide-react";
+import { ChevronRight, HeartPulse, Lock, Smile } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
@@ -87,6 +87,18 @@ async function Accueil() {
             </Link>
           </CardSection>
         ))}
+      {isCoach && team && (
+        <Link href="/sante" className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
+          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+            <HeartPulse className="size-[30px]" />
+          </span>
+          <span className="flex grow flex-col gap-0.5">
+            <span className="text-[17px] leading-[23px] font-semibold">Santé de l&apos;équipe</span>
+            <span className="text-[13px] leading-[18px] opacity-90">Ce que tes joueurs choisissent de partager</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0" />
+        </Link>
+      )}
       {!isCoach && (
         <CardSection>
           <Link href="/reglages" className="flex min-h-11 items-center justify-between gap-3">
