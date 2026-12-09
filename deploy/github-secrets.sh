@@ -58,6 +58,13 @@ else
   openssl rand -hex 32 | tr -d '\n' | gh secret set POSTGRES_PASSWORD --env "$ENVIRONNEMENT"
 fi
 
+# Jamais remplacé non plus : changer le secret déconnecte tout le monde
+if grep -qx BETTER_AUTH_SECRET <<<"$SECRETS"; then
+  echo "BETTER_AUTH_SECRET déjà présent : conservé."
+else
+  openssl rand -hex 32 | tr -d '\n' | gh secret set BETTER_AUTH_SECRET --env "$ENVIRONNEMENT"
+fi
+
 echo
 echo "Reste à autoriser la clé de déploiement sur le VPS :"
 echo "  ssh-copy-id -i $KEY.pub $ALIAS"

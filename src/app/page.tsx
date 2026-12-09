@@ -1,20 +1,50 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { AuthShell } from "@/components/auth-shell";
+import { buttonVariants } from "@/components/ui/button";
 import { pluralize } from "@/lib/format";
 import { checkDatabase } from "@/lib/health";
+import { getSessionUser } from "@/lib/session";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-16">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">Appli stats et suivi mental</h1>
-        <p className="text-muted-foreground">Page de vérification de l&apos;installation.</p>
+    <AuthShell>
+      <div className="flex flex-col gap-2">
+        <h1>Appli stats et suivi mental</h1>
+        <p className="text-sm text-muted-foreground">Page de vérification de l&apos;installation.</p>
       </div>
+      <Suspense>
+        <AuthLinks />
+      </Suspense>
       <Suspense fallback={<StatusCard label="Vérification de la base…" />}>
         <DatabaseStatus />
       </Suspense>
-    </main>
+    </AuthShell>
+  );
+}
+
+async function AuthLinks() {
+  const user = await getSessionUser();
+
+  if (user) {
+    return (
+      <Link href="/accueil" className={buttonVariants({ size: "lg" })}>
+        Ouvrir mon accueil
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Link href="/inscription" className={buttonVariants({ size: "lg" })}>
+        Créer mon compte
+      </Link>
+      <Link href="/connexion" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+        Me connecter
+      </Link>
+    </div>
   );
 }
 
@@ -46,14 +76,14 @@ function StatusCard({
 }) {
   const toneClass = {
     neutral: "border-border",
-    ok: "border-green-600",
-    error: "border-destructive text-destructive",
+    ok: "border-secondary",
+    error: "border-destructive",
   }[tone];
 
   return (
-    <div role="status" className={`rounded-lg border-2 p-4 ${toneClass}`}>
+    <div role="status" className={`rounded-2xl border-[1.5px] bg-card p-4 ${toneClass}`}>
       <p className="font-medium">{label}</p>
-      {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
+      {detail && <p className="text-[13px] text-muted-foreground">{detail}</p>}
     </div>
   );
 }

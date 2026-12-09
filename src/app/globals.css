@@ -7,8 +7,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-placeholder: var(--placeholder);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -49,38 +54,66 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Charte LUCIDD, thème clair (écrans connectés). */
+  --background: #f5f4f8;
+  --foreground: #1d1d1b;
+  --card: #ffffff;
+  --card-foreground: #1d1d1b;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1b;
+  --primary: #7f3cee;
+  --primary-foreground: #ffffff;
+  --secondary: #c6ff34;
+  --secondary-foreground: #1d1d1b;
+  --muted: #e4e2ea;
+  --muted-foreground: #5e5e66;
+  --accent: #e4e2ea;
+  --accent-foreground: #1d1d1b;
+  --destructive: #c4164f;
+  --border: #e4e2ea;
+  --input: #8e8e96;
+  --ring: #7f3cee;
+  --placeholder: #5e5e66;
+  --link: #7f3cee;
+  --link-hover: #1d1d1b;
+  --disabled: #e4e2ea;
+  --disabled-foreground: #5e5e66;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 14px;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1d1d1b;
+  --sidebar-primary: #7f3cee;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4e2ea;
+  --sidebar-accent-foreground: #1d1d1b;
+  --sidebar-border: #e4e2ea;
+  --sidebar-ring: #7f3cee;
+}
+
+/* Écrans d'authentification : thème sombre de la charte, appliqué par la classe .auth. */
+.auth {
+  color-scheme: dark;
+  --background: #1d1d1b;
+  --foreground: #ffffff;
+  --card: #2b2b29;
+  --card-foreground: #ffffff;
+  --muted: #2b2b29;
+  --muted-foreground: #d6d6dc;
+  --accent: #2b2b29;
+  --accent-foreground: #ffffff;
+  --destructive: #ff4885;
+  --border: #4a4a48;
+  --input: #4a4a48;
+  --ring: #c6ff34;
+  --placeholder: #8e8e96;
+  --link: #c6ff34;
+  --link-hover: #ffffff;
+  --disabled: #3a3a38;
+  --disabled-foreground: #b4b4bc;
 }
 
 .dark {
@@ -126,5 +159,8 @@
   }
   html {
     @apply font-sans;
+  }
+  h1 {
+    @apply text-[26px]/[34px] font-bold italic;
   }
 }

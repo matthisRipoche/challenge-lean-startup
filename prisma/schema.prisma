@@ -56,12 +56,69 @@ model User {
   cguVersion    String
   createdAt     DateTime @default(now())
 
+  // Exigés par Better Auth (écrits à chaque création et mise à jour du compte)
+  emailVerified Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+  image         String? // jamais renseigné : Better Auth vérifie sa présence
+
+  sessions        Session[]
+  accounts        Account[]
   parentalConsent ParentalConsent?
   mentalConsent   MentalConsent?
   sharing         SharingChoice?
   memberships     TeamMember[]
   actions         StatAction[]
 
+  @@schema("public")
+}
+
+// Tables Better Auth. Le mot de passe haché est dans Account.password.
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@schema("public")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // haché par Better Auth
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@schema("public")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
   @@schema("public")
 }
 

@@ -32,6 +32,9 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://mdsu:mdsu@localhost:5432/mdsu
+      # Valeurs factices : le build et les tests n'ont besoin que de leur présence
+      BETTER_AUTH_SECRET: ci-secret-factice-au-moins-32-caracteres
+      BETTER_AUTH_URL: http://localhost:3000
 
     steps:
       - uses: actions/checkout@v4

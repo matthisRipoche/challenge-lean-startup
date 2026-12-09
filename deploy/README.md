@@ -10,6 +10,7 @@ Dans GitHub : **Settings → Environments → production**. Seule la branche `ma
 |---|---|---|
 | `DOMAIN` | variable | `lucidd.matthisripoche.com` |
 | `POSTGRES_PASSWORD` | secret | Généré par le script |
+| `BETTER_AUTH_SECRET` | secret | Secret de Better Auth (sessions), généré par le script. Le changer déconnecte tout le monde |
 | `SSH_HOST`, `SSH_USER`, `SSH_PORT` | secret | Adresse, utilisateur et port SSH du VPS |
 | `SSH_PRIVATE_KEY` | secret | Clé dédiée au déploiement (`~/.ssh/mdsu_deploy`) |
 | `SSH_KNOWN_HOSTS` | secret | Empreinte du VPS |
