@@ -26,7 +26,11 @@ vi.mock("@/lib/db", () => ({
   db: {
     feeling: {
       findUnique: async ({ where }: { where: { id?: string } }) =>
-        where.id ? (where.id === "f1" ? { pseudonymId: "p1", voiceKey: KEY } : null) : { voiceKey: h.previous },
+        where.id
+          ? where.id === "f1" || where.id === "f2"
+            ? { pseudonymId: "p1", sessionId: where.id === "f1" ? "s1" : "autre", voiceKey: KEY }
+            : null
+          : { voiceKey: h.previous },
       upsert: h.upsert,
     },
     feelingSettings: { findUnique: async () => null },
@@ -37,7 +41,10 @@ vi.mock("@/lib/db", () => ({
       },
     },
     teamMember: { findFirst: async ({ where }: { where: { teamId: string } }) => (where.teamId === "t1" ? { userId: "u1" } : null) },
-    teamSession: { findFirst: async () => ({ id: "s1", type: "TRAINING", date: new Date(), opponent: null, home: null }) },
+    teamSession: {
+      findFirst: async ({ where }: { where: { id: string } }) =>
+        where.id === "s1" ? { id: "s1", type: "TRAINING", date: new Date(), opponent: null, home: null } : null,
+    },
     sharingChoice: { findUnique: async () => ({ comments: h.comments }) },
   },
 }));
@@ -65,6 +72,11 @@ describe("getVoiceKeyFor", () => {
     expect(await getVoiceKeyFor(coach("coach1"), "f1")).toBeNull();
     h.comments = true;
     expect(await getVoiceKeyFor(coach("coach1"), "f1")).toBe(KEY);
+  });
+
+  it("le coach n'écoute pas la note d'une séance d'une autre équipe", async () => {
+    h.comments = true;
+    expect(await getVoiceKeyFor(coach("coach1"), "f2")).toBeNull();
   });
 
   it("refuse le coach d'une autre équipe et un ressenti inconnu", async () => {

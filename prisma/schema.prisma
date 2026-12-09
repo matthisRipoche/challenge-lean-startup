@@ -72,7 +72,7 @@ model User {
   accounts        Account[]
   parentalConsent ParentalConsent?
   mentalConsent   MentalConsent?
-  sharing         SharingChoice?
+  sharing         SharingChoice[]
   memberships     TeamMember[]
   actions         StatAction[]
   attendances     Attendance[]
@@ -163,7 +163,8 @@ model MentalConsent {
 // Partage avec le coach, catégorie par catégorie. Par défaut, rien n'est partagé.
 model SharingChoice {
   id         String   @id @default(cuid())
-  userId     String   @unique
+  userId     String
+  teamId     String // le partage vaut pour le coach d'une équipe, jamais pour les autres
   globalMood Boolean  @default(false) // humeur globale du dernier ressenti
   detail     Boolean  @default(false) // les 5 critères du ressenti
   comments   Boolean  @default(false) // textes écrits et notes vocales
@@ -171,7 +172,9 @@ model SharingChoice {
   modifiedAt DateTime @default(now()) @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, teamId])
   @@schema("public")
 }
 
@@ -192,6 +195,7 @@ model Team {
   sessions  TeamSession[]
   messages  TeamMessage[]
   systems   PlaySystem[]
+  sharing   SharingChoice[]
 
   @@schema("public")
 }

@@ -56,11 +56,12 @@ vi.mock("@/lib/db", () => ({
         return t;
       }),
     },
+    sharingChoice: { deleteMany: vi.fn() },
     teamMember: {
-      findFirst: vi.fn(async ({ where }: { where: Row }) => {
-        const m = state.members.find((x) => x.userId === where.userId);
-        return m ? { ...m, team: state.teams.find((t) => t.id === m.teamId) } : null;
-      }),
+      findMany: vi.fn(async ({ where }: { where: Row }) =>
+        state.members.filter((x) => x.userId === where.userId).map((m) => ({ ...m, team: state.teams.find((t) => t.id === m.teamId) }))),
+      findFirst: vi.fn(async ({ where }: { where: { id: string; teamId: string; userId: { not: string } } }) =>
+        state.members.find((m) => m.id === where.id && m.teamId === where.teamId && m.userId !== where.userId.not) ?? null),
       create: tx.teamMember.create,
       deleteMany: vi.fn(async ({ where }: { where: { id: string; teamId: string; userId: { not: string } } }) => {
         const before = state.members.length;
@@ -134,10 +135,10 @@ describe("createTeamWithTypes", () => {
       SPORT_TEMPLATES[0].types[0].name = original;
     }
   });
-  it("refuse un coach qui a déjà une équipe", async () => {
+  it("un coach peut créer une deuxième équipe", async () => {
     await createTeamWithTypes("c", { name: "A", sport: "autre", typeCodes: [] });
-    await expect(createTeamWithTypes("c", { name: "B", sport: "autre", typeCodes: [] })).rejects.toThrow("deja-dans-une-equipe");
-    expect(state.teams).toHaveLength(1);
+    await createTeamWithTypes("c", { name: "B", sport: "autre", typeCodes: [] });
+    expect(state.members.filter((m) => m.userId === "c")).toHaveLength(2);
   });
   it("réessaie sur collision du code (P2002) puis réussit", async () => {
     state.failTeamCreate = 3;
@@ -160,7 +161,7 @@ describe("joinTeamByCode", () => {
     expect(await joinTeamByCode("p1", "AAAAAA")).toEqual({ ok: false, reason: "code-invalide" });
   });
   it("cas nominal : crée un TeamMember", async () => {
-    expect(await joinTeamByCode("p1", "ABC234")).toEqual({ ok: true });
+    expect(await joinTeamByCode("p1", "ABC234")).toEqual({ ok: true, teamId: state.teams[0].id });
     expect(state.members.some((m) => m.userId === "p1" && m.teamId === state.teams[0].id)).toBe(true);
   });
   it("déjà membre de cette équipe : deja-membre", async () => {
@@ -168,10 +169,10 @@ describe("joinTeamByCode", () => {
     expect(await joinTeamByCode("p1", "ABC234")).toEqual({ ok: false, reason: "deja-membre" });
     expect(state.members.filter((m) => m.userId === "p1")).toHaveLength(1);
   });
-  it("membre d'une autre équipe : deja-dans-une-equipe", async () => {
+  it("membre d'une équipe, peut en rejoindre une autre", async () => {
     await joinTeamByCode("p1", "ABC234");
-    expect(await joinTeamByCode("p1", "XYZ789")).toEqual({ ok: false, reason: "deja-dans-une-equipe" });
-    expect(state.members.filter((m) => m.userId === "p1")).toHaveLength(1);
+    expect(await joinTeamByCode("p1", "XYZ789")).toEqual({ ok: true, teamId: state.teams[1].id });
+    expect(state.members.filter((m) => m.userId === "p1")).toHaveLength(2);
   });
 });
 

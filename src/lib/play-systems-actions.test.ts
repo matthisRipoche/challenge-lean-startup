@@ -27,7 +27,7 @@ vi.mock("@/lib/session", () => ({
 vi.mock("@/lib/db", () => ({
   db: {
     teamMember: {
-      findFirst: async () => (h.state.teamId ? { team: { id: h.state.teamId } } : null),
+      findMany: async () => (h.state.teamId ? [{ team: { id: h.state.teamId } }] : []),
     },
     playSystem: {
       findMany: async ({ where, orderBy, select }: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any

@@ -7,6 +7,7 @@ import { getPseudonymId } from "@/lib/feeling-data";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
 import { SHARING_CATEGORIES } from "@/lib/sharing";
+import { getMyTeam } from "@/lib/team";
 
 const inputSchema = z.object({
   category: z.enum(SHARING_CATEGORIES),
@@ -27,9 +28,11 @@ export async function setSharingAction(formData: FormData): Promise<void> {
     if (!settings?.cycleEnabled) return;
   }
 
+  const team = await getMyTeam(user.id);
+  if (!team) return;
   await db.sharingChoice.upsert({
-    where: { userId: user.id },
-    create: { userId: user.id, [category]: value },
+    where: { userId_teamId: { userId: user.id, teamId: team.id } },
+    create: { userId: user.id, teamId: team.id, [category]: value },
     update: { [category]: value },
   });
   revalidatePath("/reglages");
@@ -51,11 +54,8 @@ export async function setCycleEnabledAction(formData: FormData): Promise<void> {
     update: { cycleEnabled: enabled },
   });
   if (!enabled) {
-    await db.sharingChoice.upsert({
-      where: { userId: user.id },
-      create: { userId: user.id, cycle: false },
-      update: { cycle: false },
-    });
+    // Le suivi est coupé : plus aucune équipe n'y a accès.
+    await db.sharingChoice.updateMany({ where: { userId: user.id }, data: { cycle: false } });
   }
   revalidatePath("/reglages");
   revalidatePath("/sante");

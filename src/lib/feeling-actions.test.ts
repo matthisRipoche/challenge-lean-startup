@@ -39,10 +39,8 @@ vi.mock("@/lib/db", () => ({
       findUnique: async ({ where }: { where: { pseudonymId: string } }) => h.state.settings.find((x) => x.pseudonymId === where.pseudonymId) ?? null,
     },
     teamMember: {
-      findFirst: async ({ where }: { where: { userId: string } }) => {
-        const m = h.state.members.find((x) => x.userId === where.userId);
-        return m ? { ...m, team: { id: m.teamId } } : null;
-      },
+      findMany: async ({ where }: { where: { userId: string } }) =>
+        h.state.members.filter((x) => x.userId === where.userId).map((m) => ({ ...m, team: { id: m.teamId } })),
     },
     teamSession: {
       findFirst: async ({ where }: { where: { id: string; teamId: string } }) =>

@@ -21,10 +21,14 @@ vi.mock("@/lib/db", () => ({
     mentalConsent: {
       findUnique: async ({ where }: { where: { userId: string } }) => h.state.consents.find((c) => c.userId === where.userId) ?? null,
     },
+    teamMember: { findMany: async () => [{ team: { id: "t1" } }] },
     sharingChoice: {
-      findUnique: async ({ where }: { where: { userId: string } }) => h.state.sharing.find((s) => s.userId === where.userId) ?? null,
-      upsert: async ({ where, create, update }: { where: { userId: string }; create: Record<string, unknown>; update: Record<string, unknown> }) => {
-        const row = h.state.sharing.find((s) => s.userId === where.userId);
+      findUnique: async ({ where }: { where: { userId_teamId: { userId: string } } }) => h.state.sharing.find((s) => s.userId === where.userId_teamId.userId) ?? null,
+      updateMany: async ({ where, data }: { where: { userId: string }; data: Record<string, unknown> }) => {
+        h.state.sharing.filter((s) => s.userId === where.userId).forEach((s) => Object.assign(s, data));
+      },
+      upsert: async ({ where, create, update }: { where: { userId_teamId: { userId: string } }; create: Record<string, unknown>; update: Record<string, unknown> }) => {
+        const row = h.state.sharing.find((s) => s.userId === where.userId_teamId.userId);
         if (row) Object.assign(row, update);
         else h.state.sharing.push({ globalMood: false, detail: false, comments: false, cycle: false, ...create });
       },

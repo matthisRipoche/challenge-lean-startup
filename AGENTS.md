@@ -87,6 +87,8 @@ Le choix exact des émojis et l'enchaînement des écrans sont fixés par les ma
 | Commentaires | Les textes et les notes vocales |
 | Cycle menstruel | La phase déclarée |
 
+Un coach comme un joueur peut avoir **plusieurs équipes** (EF-05, EF-06). Le partage se choisit **équipe par équipe** : rejoindre une équipe ne partage rien avec son coach, et un coach ne voit que les ressentis des séances de son équipe.
+
 Le joueur modifie ces choix à tout moment, avec un effet immédiat. Les données fictives doivent contenir des joueurs qui partagent, pour que le test du coach (« nommer le joueur en difficulté ») ait un sens.
 
 ### Conseils (base de connaissances)

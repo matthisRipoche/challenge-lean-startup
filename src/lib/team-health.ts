@@ -29,9 +29,15 @@ export type PlayerSheet = {
 
 const SHEET_FEELINGS = 4;
 
-async function getSharingByUser(userIds: string[]): Promise<Map<string, SharingState>> {
+// Le coach ne voit que les ressentis des séances de SON équipe.
+async function getSessionIds(teamId: string): Promise<string[]> {
+  const sessions = await db.teamSession.findMany({ where: { teamId }, select: { id: true } });
+  return sessions.map((s) => s.id);
+}
+
+async function getSharingByUser(teamId: string, userIds: string[]): Promise<Map<string, SharingState>> {
   const rows = await db.sharingChoice.findMany({
-    where: { userId: { in: userIds } },
+    where: { teamId, userId: { in: userIds } },
     select: { userId: true, globalMood: true, detail: true, comments: true, cycle: true },
   });
   return new Map(rows.map(({ userId, ...state }) => [userId, state]));
@@ -57,14 +63,14 @@ export async function getTeamHealth(teamId: string): Promise<TeamHealth | null> 
     select: { userId: true, user: { select: { firstName: true } } },
   });
   const userIds = members.map((m) => m.userId);
-  const [sharingByUser, pseudonymByUser] = await Promise.all([getSharingByUser(userIds), getPseudonymByUser(userIds)]);
+  const [sharingByUser, pseudonymByUser] = await Promise.all([getSharingByUser(teamId, userIds), getPseudonymByUser(userIds)]);
 
   // Seuls les joueurs qui partagent quelque chose ont leur dernier ressenti lu.
   const sharers = members.filter((m) => isAnythingShared(sharingByUser.get(m.userId) ?? NOTHING_SHARED));
   const pseudonymIds = sharers.map((m) => pseudonymByUser.get(m.userId)).filter((id): id is string => !!id);
   const latest = pseudonymIds.length
     ? await db.feeling.findMany({
-        where: { pseudonymId: { in: pseudonymIds } },
+        where: { pseudonymId: { in: pseudonymIds }, sessionId: { in: await getSessionIds(teamId) } },
         orderBy: { createdAt: "desc" },
         distinct: ["pseudonymId"],
       })
@@ -101,10 +107,10 @@ export async function getPlayerSheet(teamId: string, playerId: string): Promise<
   });
   if (!member) return null;
 
-  const sharing = (await getSharingByUser([playerId])).get(playerId) ?? NOTHING_SHARED;
+  const sharing = (await getSharingByUser(teamId, [playerId])).get(playerId) ?? NOTHING_SHARED;
   const pseudonymId = isAnythingShared(sharing) ? (await getPseudonymByUser([playerId])).get(playerId) : undefined;
   const rows = pseudonymId
-    ? await db.feeling.findMany({ where: { pseudonymId }, orderBy: { createdAt: "desc" }, take: SHEET_FEELINGS })
+    ? await db.feeling.findMany({ where: { pseudonymId, sessionId: { in: await getSessionIds(teamId) } }, orderBy: { createdAt: "desc" }, take: SHEET_FEELINGS })
     : [];
 
   // Rien de partagé : aucune ligne (ni date ni moment), on ne dit pas s'il existe un ressenti.

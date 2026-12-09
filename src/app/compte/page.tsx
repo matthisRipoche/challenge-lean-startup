@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { signOutAction } from "@/app/(auth)/connexion/actions";
+import { AppShell } from "@/components/app-shell";
+import { TeamPicker } from "@/components/team-picker";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { getAuthMode } from "@/lib/auth-mode";
+import { requireAccess } from "@/lib/session";
+import { getChosenTeam, listMyTeams } from "@/lib/team";
+
+export default function ComptePage() {
+  return (
+    <Suspense>
+      <Compte />
+    </Suspense>
+  );
+}
+
+// Le profil de la personne connectée : ses équipes, et celle qu'elle affiche.
+async function Compte() {
+  await connection();
+  const user = await requireAccess();
+  const teams = await listMyTeams(user.id);
+  const current = await getChosenTeam(teams);
+  const isCoach = user.role === "COACH";
+
+  return (
+    <AppShell back={{ href: "/accueil", label: "Accueil" }}>
+      <div className="flex flex-col gap-1">
+        <h1>{user.name}</h1>
+        <p className="text-sm text-muted-foreground">{isCoach ? "Coach" : "Joueur ou joueuse"}</p>
+      </div>
+
+      <section aria-labelledby="equipes" className="flex flex-col gap-2.5">
+        <h2 id="equipes" className="text-base font-semibold">
+          Mes équipes
+        </h2>
+        {teams.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Pas encore d&apos;équipe.</p>
+        ) : (
+          <TeamPicker teams={teams} currentId={current?.id} />
+        )}
+        <Link href="/equipe/ajouter" className={buttonVariants({ variant: "outline", size: "lg", className: "border-input" })}>
+          <Plus aria-hidden />
+          {isCoach ? "Créer une équipe" : "Rejoindre une équipe"}
+        </Link>
+      </section>
+
+      <div className="mt-auto flex flex-col">
+        {getAuthMode() === "profil" ? (
+          <Link href="/profil" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+            Changer de profil
+          </Link>
+        ) : (
+          <form action={signOutAction} className="flex flex-col">
+            <Button type="submit" variant="ghost" size="lg">
+              Me déconnecter
+            </Button>
+          </form>
+        )}
+      </div>
+    </AppShell>
+  );
+}

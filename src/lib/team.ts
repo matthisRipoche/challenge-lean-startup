@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import type { StatType, Team } from "@/generated/prisma/client";
@@ -12,10 +13,39 @@ export function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
 }
 
-// Une équipe par utilisateur (MVP) : le coach en est le créateur, un joueur en rejoint une.
+// Mémorise l'équipe affichée. Un cookie et non le localStorage : c'est le serveur qui filtre les données.
+export const TEAM_COOKIE = "lucidd-equipe";
+
+// Les équipes de l'utilisateur, dans l'ordre où il les a rejointes (un coach en est le créateur).
+export async function listMyTeams(userId: string): Promise<Team[]> {
+  const members = await db.teamMember.findMany({ where: { userId }, include: { team: true }, orderBy: { joinedAt: "asc" } });
+  return members.map((member) => member.team);
+}
+
+// L'équipe choisie, si elle fait toujours partie des miennes. Le cookie n'ouvre jamais une autre équipe.
+export async function getChosenTeam(teams: Team[]): Promise<Team | null> {
+  if (teams.length <= 1) return teams[0] ?? null;
+  const id = (await cookies()).get(TEAM_COOKIE)?.value;
+  return teams.find((team) => team.id === id) ?? null;
+}
+
+// L'équipe courante. null sans équipe ; plusieurs équipes sans choix : écran de sélection.
 export async function getMyTeam(userId: string): Promise<Team | null> {
-  const member = await db.teamMember.findFirst({ where: { userId }, include: { team: true } });
-  return member?.team ?? null;
+  const teams = await listMyTeams(userId);
+  const chosen = await getChosenTeam(teams);
+  if (!chosen && teams.length > 0) redirect("/choisir-equipe");
+  return chosen;
+}
+
+// À appeler depuis une action serveur seulement (écriture d'un cookie).
+export async function setCurrentTeam(teamId: string): Promise<void> {
+  (await cookies()).set(TEAM_COOKIE, teamId, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 365,
+  });
 }
 
 // Coach membre d'une équipe, sinon redirection. Les actions et pages de gestion partent de là.
@@ -48,7 +78,6 @@ export async function createTeamWithTypes(
   userId: string,
   input: { name: string; sport: string; typeCodes: string[] },
 ): Promise<{ id: string }> {
-  if (await getMyTeam(userId)) throw new Error("deja-dans-une-equipe");
   // Copie des types du modèle : des lignes ordinaires, sans lien avec le modèle ensuite.
   const types = (getSportTemplate(input.sport)?.types ?? []).filter((type) => input.typeCodes.includes(type.code));
 
@@ -84,18 +113,16 @@ export async function createTeamWithTypes(
 export async function joinTeamByCode(
   userId: string,
   code: string,
-): Promise<{ ok: true } | { ok: false; reason: "code-invalide" | "deja-membre" | "deja-dans-une-equipe" }> {
+): Promise<{ ok: true; teamId: string } | { ok: false; reason: "code-invalide" | "deja-membre" }> {
   const team = await db.team.findUnique({ where: { invitationCode: code }, select: { id: true } });
   if (!team) return { ok: false, reason: "code-invalide" };
-  const current = await getMyTeam(userId);
-  if (current) return { ok: false, reason: current.id === team.id ? "deja-membre" : "deja-dans-une-equipe" };
   try {
     await db.teamMember.create({ data: { teamId: team.id, userId } });
   } catch (error) {
     if (isUniqueViolation(error)) return { ok: false, reason: "deja-membre" };
     throw error;
   }
-  return { ok: true };
+  return { ok: true, teamId: team.id };
 }
 
 // EF-12 : l'ancien code ne marche plus.
@@ -112,5 +139,10 @@ export async function regenerateInvitationCode(teamId: string): Promise<void> {
 
 // EF-12 : retire seulement l'appartenance, jamais le coach lui-même ni un membre d'une autre équipe.
 export async function removeMember(teamId: string, coachUserId: string, memberId: string): Promise<void> {
-  await db.teamMember.deleteMany({ where: { id: memberId, teamId, userId: { not: coachUserId } } });
+  const where = { id: memberId, teamId, userId: { not: coachUserId } };
+  const member = await db.teamMember.findFirst({ where, select: { userId: true } });
+  if (!member) return;
+  // Ses choix de partage partent avec lui : s'il revient, rien n'est partagé.
+  await db.sharingChoice.deleteMany({ where: { userId: member.userId, teamId } });
+  await db.teamMember.deleteMany({ where });
 }

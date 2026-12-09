@@ -75,6 +75,8 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-01 | Choisir son profil : le coach ou l'un des 12 joueurs | P1 | Pas de mot de passe. Le profil choisi est gardé jusqu'au changement. On change de profil en 2 taps maximum (utile pendant les tests) |
 | EF-02 | Données fictives chargées en base | P1 | Un seed Prisma crée l'équipe de 12 joueurs et 1 coach, avec 4 semaines de séances, stats, ressentis, présences et convocations (RG-20). Relançable pour remettre la démo à zéro |
 | EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le coach voit la prochaine séance, les présences et la santé de l'équipe |
+| EF-05 | Choisir son équipe quand on en a plusieurs | P1 | Coach comme joueur. Sans choix mémorisé, écran de sélection. Avec une seule équipe, pas d'écran |
+| EF-06 | Changer d'équipe depuis son profil | P1 | La pastille ouvre « Mon profil » : mes équipes, créer ou rejoindre une équipe |
 
 ### 4.2 Calendrier et présences
 
@@ -167,7 +169,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | RG-02 | **Stat en mode réussite** = réussies ÷ (réussies + ratées), toujours affichée avec le nombre de tentatives |
 | RG-03 | **Types de stats** : définis par sport dans un fichier de configuration (annexe A). Ils décrivent des actions de jeu, jamais un état mental ou de santé |
 | RG-10 | **Échelle du ressenti** : 5 émojis, codés de 1 (très bas) à 5 (très bien). Pour la fatigue, la douleur et le stress, l'échelle est orientée pour que 5 reste toujours « ça va bien » (ex. 5 = pas de douleur) |
-| RG-11 | **Catégories de partage** : humeur globale, détail du ressenti, commentaires (texte et vocal), cycle menstruel. **Rien n'est partagé par défaut** (décision du 09/12/2026) |
+| RG-11 | **Catégories de partage** : humeur globale, détail du ressenti, commentaires (texte et vocal), cycle menstruel. **Rien n'est partagé par défaut** (décision du 09/12/2026). Les choix se font **équipe par équipe** : un coach ne voit que les ressentis des séances de son équipe |
 | RG-12 | **Données absentes** : une donnée non partagée ou non saisie s'affiche « non partagé » ou « pas de réponse » côté coach, jamais 0 |
 | RG-13 | **Ressenti bas** : moyenne des critères ≤ 2 sur le dernier ressenti. Sert à mettre un joueur en avant dans la santé de l'équipe, seulement pour les catégories qu'il partage |
 | RG-14 | **Humeur globale** : moyenne des 5 critères du ressenti, arrondie, affichée en un émoji |

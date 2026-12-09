@@ -8,6 +8,7 @@ const { requireCoachTeam, db } = vi.hoisted(() => ({
   db: {
     teamMember: { findMany: vi.fn(), findFirst: vi.fn() },
     sharingChoice: { findMany: vi.fn() },
+    teamSession: { findMany: vi.fn() },
     mentalConsent: { findMany: vi.fn() },
     feeling: { findMany: vi.fn() },
   },
@@ -33,6 +34,7 @@ function setup(feelings: ReturnType<typeof feelingFor>[]) {
   db.teamMember.findMany.mockResolvedValue(PLAYERS.map((id) => ({ userId: id, user: { firstName: id.toUpperCase() } })));
   db.teamMember.findFirst.mockImplementation(async ({ where }: { where: { teamId: string; userId: string } }) =>
     where.teamId === "team1" && PLAYERS.includes(where.userId) ? { user: { firstName: where.userId.toUpperCase() } } : null);
+  db.teamSession.findMany.mockResolvedValue([{ id: "s1" }]);
   db.sharingChoice.findMany.mockImplementation(async ({ where }: { where: { userId: { in: string[] } } }) =>
     where.userId.in.filter((u) => sharingRows[u]).map((u) => ({ userId: u, ...sharingRows[u] })));
   db.mentalConsent.findMany.mockImplementation(async ({ where }: { where: { userId: { in: string[] } } }) =>

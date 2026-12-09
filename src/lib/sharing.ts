@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "@/lib/db";
+import { getMyTeam } from "@/lib/team";
 
 // Partage avec le coach, catégorie par catégorie (EF-54, EF-55, RG-11). Rien n'est partagé par défaut.
 export const SHARING_CATEGORIES = ["globalMood", "detail", "comments", "cycle"] as const;
@@ -13,10 +14,12 @@ export function isSharingCategory(value: unknown): value is SharingCategory {
   return typeof value === "string" && (SHARING_CATEGORIES as readonly string[]).includes(value);
 }
 
-// Sans ligne, tout est à false.
+// Choix pour l'équipe courante. Sans équipe ou sans ligne, tout est à false.
 export async function getSharing(userId: string): Promise<SharingState> {
+  const team = await getMyTeam(userId);
+  if (!team) return { ...NOTHING_SHARED };
   const row = await db.sharingChoice.findUnique({
-    where: { userId },
+    where: { userId_teamId: { userId, teamId: team.id } },
     select: { globalMood: true, detail: true, comments: true, cycle: true },
   });
   return row ? { globalMood: row.globalMood, detail: row.detail, comments: row.comments, cycle: row.cycle } : { ...NOTHING_SHARED };

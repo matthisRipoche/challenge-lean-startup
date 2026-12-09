@@ -31,7 +31,10 @@ vi.mock("@/lib/db", () => {
   return {
     db: {
       $transaction: async (ops: Promise<unknown>[]) => Promise.all(ops),
+      sharingChoice: { deleteMany: async () => ({ count: 0 }) },
       teamMember: {
+        findMany: async ({ where }: { where: Record<string, unknown> }) =>
+          h.state.members.filter((x) => match(x, where)).map((m) => ({ ...m, team: h.state.teams.find((t) => t.id === m.teamId) })),
         findFirst: async ({ where }: { where: Record<string, unknown> }) => {
           const m = h.state.members.find((x) => match(x, where));
           return m ? { ...m, team: h.state.teams.find((t) => t.id === m.teamId) } : null;

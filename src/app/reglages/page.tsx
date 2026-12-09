@@ -6,10 +6,11 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { SwitchForm } from "@/components/switch-form";
 import { CardSection } from "@/components/ui/card-section";
-import { getCycleEnabled, getMyFeelings } from "@/lib/feeling-data";
+import { getCycleEnabled, getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { MOOD_WORDS, globalMood } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
 import { SHARING_CATEGORIES, SHARING_LABELS, getSharing } from "@/lib/sharing";
+import { getMyTeam } from "@/lib/team";
 
 import { setCycleEnabledAction, setSharingAction } from "./actions";
 
@@ -24,8 +25,15 @@ export default function ReglagesPage() {
 async function Reglages() {
   await connection();
   const user = await requireRole("PLAYER");
-  const [sharing, cycleEnabled, feelings] = await Promise.all([getSharing(user.id), getCycleEnabled(user.id), getMyFeelings(user.id)]);
-  const last = feelings[0] ?? null; // le plus récent (tri décroissant)
+  const team = await getMyTeam(user.id);
+  const [sharing, cycleEnabled, feelings, sessions] = await Promise.all([
+    getSharing(user.id),
+    getCycleEnabled(user.id),
+    getMyFeelings(user.id),
+    getMyTeamSessions(user.id),
+  ]);
+  // Le plus récent (tri décroissant) parmi les séances de cette équipe : son coach ne voit pas les autres.
+  const last = feelings.find((f) => sessions.some((s) => s.id === f.sessionId)) ?? null;
 
   // Aperçu : ce que le coach voit, ou « Non partagé ». Ce sont les données du joueur lui-même.
   const preview: Record<(typeof SHARING_CATEGORIES)[number], string> = {
@@ -39,6 +47,7 @@ async function Reglages() {
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <div className="flex flex-col gap-1.5">
         <h1>Ce que voit ton coach</h1>
+        <p className="text-sm font-semibold">{team ? team.name : "Rejoins une équipe pour choisir ce que tu partages."}</p>
         <p className="text-sm leading-[21px] text-muted-foreground">
           Par défaut, rien n&apos;est partagé. Tu changes d&apos;avis quand tu veux, ça compte tout de suite.
         </p>
@@ -56,7 +65,7 @@ async function Reglages() {
                   {unavailable ? "Active d'abord le suivi du cycle, plus bas." : description}
                 </span>
               </span>
-              <SwitchForm action={setSharingAction} fields={{ category }} checked={sharing[category]} label={`Partager : ${name}`} disabled={unavailable} />
+              <SwitchForm action={setSharingAction} fields={{ category }} checked={sharing[category]} label={`Partager : ${name}`} disabled={unavailable || !team} />
             </li>
           );
         })}

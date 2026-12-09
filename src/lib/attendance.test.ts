@@ -36,12 +36,8 @@ vi.mock("@/lib/session", () => ({
 vi.mock("@/lib/db", () => ({
   db: {
     teamMember: {
-      findFirst: async ({ where }: W) => {
-        const m = h.state.members.find((x) => x.userId === where.userId);
-        return m ? { ...m, team: { id: m.teamId } } : null;
-      },
       findMany: async ({ where }: W) =>
-        h.state.members
+        where.userId ? h.state.members.filter((m) => m.userId === where.userId).map((m) => ({ ...m, team: { id: m.teamId } })) : h.state.members
           .filter((m) => m.teamId === where.teamId && m.role === "PLAYER")
           .map((m) => ({ userId: m.userId, user: { firstName: m.firstName } })),
     },

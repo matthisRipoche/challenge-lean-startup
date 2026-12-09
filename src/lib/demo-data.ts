@@ -66,6 +66,7 @@ export type DemoFeeling = {
 export type DemoSharing = {
   id: string;
   userId: string;
+  teamId: string;
   globalMood: boolean;
   detail: boolean;
   comments: boolean;
@@ -433,6 +434,7 @@ export function buildDemoData(now: Date): DemoData {
   const share = (name: string, globalMood: boolean, detail: boolean, comments: boolean, cycle: boolean): DemoSharing => ({
     id: `demo-sharing-${slug(name)}`,
     userId: userId(name),
+    teamId: team.id,
     globalMood,
     detail,
     comments,
