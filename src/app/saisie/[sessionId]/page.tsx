@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
-import { MatchHeader } from "@/components/match-header";
+import { sessionTitle } from "@/lib/feeling";
+import { dayLabel } from "@/lib/format";
 import { getEntryScreen } from "@/lib/stat-entry-data";
 import { getCoachSessionTeam } from "@/lib/team";
 
@@ -30,7 +31,14 @@ async function Saisie({ params }: { params: PageProps<"/saisie/[sessionId]">["pa
 
   return (
     <AppShell back={{ href: `/calendrier/${session.id}`, label: "Match" }}>
-      <MatchHeader session={session} label="Saisie" />
+      <div className="flex flex-col gap-0.5">
+        <h1>
+          Saisir les <span className="accent">stats</span>
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {sessionTitle(session)} · {dayLabel(session.date)}
+        </p>
+      </div>
       <Link href={`/video/${session.id}`} className="flex min-h-11 items-center justify-center text-sm font-semibold text-link hover:text-link-hover">
         Vidéo du match
       </Link>

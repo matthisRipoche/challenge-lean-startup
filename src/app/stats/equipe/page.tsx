@@ -7,7 +7,15 @@ import { EmptyStats, RankingList, StatTiles } from "@/components/stats-ui";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
+import { getEntryProgress, type EntryProgress } from "@/lib/stat-entry-data";
 import { getTeamStats } from "@/lib/stats-data";
+import { getMyTeam } from "@/lib/team";
+
+function progressLine(progress: EntryProgress | undefined, done: boolean): string {
+  if (!progress) return "";
+  const entry = done ? "Stats complètes" : `${progress.entered} joueurs saisis sur ${progress.total}`;
+  return progress.video ? `${entry} · vidéo jointe` : entry;
+}
 
 export default function TeamStatsPage() {
   return (
@@ -22,12 +30,15 @@ async function TeamStats() {
   await connection();
   const user = await requireAccess();
   const data = await getTeamStats(user.id, user.role === "COACH");
+  const team = data?.isCoach ? await getMyTeam(user.id) : null;
+  const progress = team && data ? await getEntryProgress(team.id, data.matches.map((m) => m.session.id)) : null;
 
   return (
     <AppShell back={user.role === "COACH" ? undefined : { href: "/stats", label: "Mes stats" }}>
       <h1>
         Les <span className="accent">stats</span>
       </h1>
+      {data?.isCoach && data.matches.length > 0 && <p className="text-sm text-muted-foreground">Choisis le match à compléter ou à revoir.</p>}
       {!data || data.matches.length === 0 ? (
         <EmptyStats />
       ) : (
@@ -43,7 +54,11 @@ async function TeamStats() {
                 )}
               </span>
               <span className="text-base font-bold">{sessionTitle(m.session)}</span>
-              <StatTiles types={data.types} values={m.values} />
+              {progress ? (
+                <span className="text-[13px] text-muted-foreground">{progressLine(progress.get(m.session.id), m.done)}</span>
+              ) : (
+                <StatTiles types={data.types} values={m.values} />
+              )}
             </Link>
           ))}
           {data.rankings && (

@@ -6,10 +6,12 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { MatchHeader } from "@/components/match-header";
-import { RankingList, shortStat, StatCard, StatTiles } from "@/components/stats-ui";
+import { RankingList, shortStat, StatTiles } from "@/components/stats-ui";
 import { CardSection } from "@/components/ui/card-section";
 import { requireAccess } from "@/lib/session";
+import { getEntryProgress } from "@/lib/stat-entry-data";
 import { getMatchStats } from "@/lib/stats-data";
+import { getMyTeam } from "@/lib/team";
 
 const eyebrow = "text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase";
 
@@ -29,6 +31,8 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
   const data = await getMatchStats(user.id, isCoach, sessionId);
   if (!data) notFound();
   const session = data.kind === "player" ? data.mine.session : data.session;
+  const team = isCoach ? await getMyTeam(user.id) : null;
+  const progress = team ? (await getEntryProgress(team.id, [session.id])).get(session.id) : undefined;
 
   return (
     <AppShell back={isCoach ? { href: "/stats/equipe", label: "Stats de l'équipe" } : { href: "/stats", label: "Mes stats" }}>
@@ -76,14 +80,37 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
         </>
       ) : (
         <>
-          <Link href={`/saisie/${session.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border-[1.5px] border-primary/30 bg-card px-4">
-            <span className="font-semibold">Saisir ou compléter les stats</span>
+          <Link href={`/saisie/${session.id}`} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-[1.5px] border-primary/30 bg-card p-4">
+            <span className="flex flex-col">
+              <span className="font-bold">{progress && progress.entered > 0 ? "Compléter les stats" : "Saisir les stats"}</span>
+              {progress && (
+                <span className="text-[13px] text-muted-foreground">
+                  {progress.entered} joueurs saisis sur {progress.total}
+                  {progress.video && " · vidéo jointe"}
+                </span>
+              )}
+            </span>
             <ChevronRight aria-hidden className="size-5 shrink-0" />
           </Link>
+          <Link href={`/video/${session.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-card px-4 font-semibold">
+            Vidéo du match
+            <ChevronRight aria-hidden className="size-5 shrink-0" />
+          </Link>
+          <Link href={`/saisie/${session.id}/avis`} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-[#f1ffd0] p-4">
+            <span className="flex flex-col">
+              <span className="font-bold">Mon ressenti d&apos;après-match</span>
+              <span className="text-[13px] text-muted-foreground">Privé, rien que pour toi</span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 shrink-0" />
+          </Link>
+          <h2 className={eyebrow}>Classement du match</h2>
           {data.types.map((type) => (
-            <StatCard key={type.id} title={type.name}>
-              <RankingList rows={data.rankings[type.id] ?? []} />
-            </StatCard>
+            <details key={type.id} className="rounded-2xl bg-card px-4">
+              <summary className="flex min-h-14 cursor-pointer items-center font-semibold">{type.name}</summary>
+              <div className="pb-3">
+                <RankingList rows={data.rankings[type.id] ?? []} />
+              </div>
+            </details>
           ))}
         </>
       )}

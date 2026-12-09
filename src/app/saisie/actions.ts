@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { addStatAction, deleteStatAction, markEntryDone, saveCoachReview, undoLastStatAction } from "@/lib/stat-entry-data";
+import { addStatAction, deleteStatAction, markEntryDone, saveCoachReview } from "@/lib/stat-entry-data";
 import type { EntryResult, ReviewFormState } from "@/lib/stat-entry";
 import { requireRole } from "@/lib/session";
 import { getCoachSessionTeam } from "@/lib/team";
@@ -33,17 +33,6 @@ export async function addStatActionAction(input: unknown): Promise<EntryResult> 
   const { team } = await getCoachSessionTeam(parsed.data.sessionId);
   if (!team) return unknownMatch;
   const result = await addStatAction(team.id, parsed.data);
-  if (result.ok) refresh();
-  return result;
-}
-
-export async function undoLastStatActionAction(sessionId: unknown): Promise<EntryResult> {
-  await requireRole("COACH");
-  const parsed = id.safeParse(sessionId);
-  if (!parsed.success) return invalid;
-  const { team } = await getCoachSessionTeam(parsed.data);
-  if (!team) return unknownMatch;
-  const result = await undoLastStatAction(team.id, parsed.data);
   if (result.ok) refresh();
   return result;
 }

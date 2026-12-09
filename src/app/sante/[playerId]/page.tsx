@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/avatar";
+import { EyeOff } from "lucide-react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -12,6 +13,7 @@ import { CRITERIA, CYCLE_PHASE_LABELS, faceLabel, faceWord, lastDays } from "@/l
 import { dayLabel } from "@/lib/format";
 import { MoodBars } from "@/components/week";
 import { isLowForCoach } from "@/lib/feeling-sharing";
+import { SHARING_LABELS } from "@/lib/sharing";
 import { requireCoachTeam } from "@/lib/team";
 import { getPlayerSheet } from "@/lib/team-health";
 import { voiceDuration } from "@/lib/voice";
@@ -41,6 +43,15 @@ async function PlayerSheetScreen({ params }: Params) {
   const latest = sheet.feelings[0]?.view;
   const low = latest ? isLowForCoach(latest) : false;
   const moods = new Map(visibleFeelings.flatMap(({ day, view }) => (view.state === "partage" && view.globalMood !== undefined ? [[day, view.globalMood] as const] : [])));
+  // Les chiffres du dernier ressenti partagé : seulement ce que la vue filtrée contient.
+  const tiles =
+    latest?.state === "partage"
+      ? [
+          { label: "Humeur", value: latest.globalMood },
+          { label: "Fatigue", value: latest.detail?.fatigue },
+          { label: "Sommeil", value: latest.detail?.sleep },
+        ].flatMap(({ label, value }) => (value === undefined ? [] : [{ label, value }]))
+      : [];
   const week = moods.size > 0 ? lastDays(new Date(), 7).map((d) => ({ ...d, mood: moods.get(d.day) })) : null;
 
   return (
@@ -57,6 +68,23 @@ async function PlayerSheetScreen({ params }: Params) {
         </div>
       </div>
 
+      {tiles.length > 0 && (
+        <section aria-labelledby="partage" className="flex flex-col gap-2">
+          <h2 id="partage" className="text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+            Ce que {sheet.firstName} partage avec toi
+          </h2>
+          <dl className="grid grid-cols-3 gap-2.5 text-center">
+            {tiles.map(({ label, value }) => (
+              <div key={label} className={`flex flex-col-reverse items-center gap-1 rounded-2xl p-3 ${value <= 2 ? "bg-[#ffe3ec]" : "bg-card"}`}>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="text-[22px] leading-7 font-extrabold">{value} / 5</dd>
+              </div>
+            ))}
+          </dl>
+          {sheet.feelings[0] && <p className="text-xs text-muted-foreground">Dernier ressenti : {dayLabel(sheet.feelings[0].at)}</p>}
+        </section>
+      )}
+
       {week && (
         <CardSection aria-label="Humeur sur 7 jours">
           <div className="flex items-center justify-between gap-3">
@@ -65,6 +93,15 @@ async function PlayerSheetScreen({ params }: Params) {
           </div>
           <MoodBars days={week} />
         </CardSection>
+      )}
+
+      {sheet.shared && sheet.private.length > 0 && (
+        <p className="flex items-start gap-2.5 rounded-2xl bg-muted/60 p-3.5 text-sm leading-[21px] text-muted-foreground">
+          <EyeOff aria-hidden className="mt-0.5 size-5 shrink-0" />
+          <span>
+            Le reste ({sheet.private.map((c) => SHARING_LABELS[c].name.replace("Mes ", "").toLowerCase()).join(", ")}) : <b>privé</b>. C&apos;est {sheet.firstName} qui décide.
+          </span>
+        </p>
       )}
 
       <CardSection>
@@ -80,7 +117,9 @@ async function PlayerSheetScreen({ params }: Params) {
             Rien à voir pour l&apos;instant.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2.5">
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-link">Tout le détail, jour par jour</summary>
+          <ul className="flex flex-col gap-2.5 pt-2">
             {visibleFeelings.map(({ day, at, view, voice }) => (
               <li key={day} className="flex flex-col gap-2 rounded-2xl bg-muted/60 p-3">
                 <span className="text-xs font-semibold text-muted-foreground first-letter:uppercase">{dayLabel(at)}</span>
@@ -122,6 +161,7 @@ async function PlayerSheetScreen({ params }: Params) {
               </li>
             ))}
           </ul>
+          </details>
         )}
       </CardSection>
       <p className="text-center text-xs leading-[17px] text-muted-foreground">

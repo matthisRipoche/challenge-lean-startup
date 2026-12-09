@@ -23,6 +23,7 @@ export type PlayerSheet = {
   playerId: string;
   firstName: string;
   shared: boolean; // le joueur partage-t-il au moins une catégorie ? Sinon : « Non partagé »
+  private: ("globalMood" | "detail" | "comments")[]; // ce qu'il garde pour lui (le cycle n'est pas listé)
   feelings: { day: string; at: Date; view: CoachFeelingView; voice: { id: string; seconds: number } | null }[]; // du plus récent au plus ancien
 };
 
@@ -115,5 +116,6 @@ export async function getPlayerSheet(teamId: string, playerId: string): Promise<
     if (view.state === "partage") delete view.voiceKey;
     return { day: row.day, at: row.createdAt, view, voice };
   });
-  return { playerId, firstName: member.user.firstName, shared, feelings };
+  const kept = (["globalMood", "detail", "comments"] as const).filter((category) => !sharing[category]);
+  return { playerId, firstName: member.user.firstName, shared, private: kept, feelings };
 }

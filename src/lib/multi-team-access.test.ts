@@ -118,7 +118,6 @@ import {
   deleteStatActionAction,
   markEntryDoneAction,
   saveCoachReviewAction,
-  undoLastStatActionAction,
 } from "@/app/saisie/actions";
 import VideoPage from "@/app/video/[sessionId]/page";
 import { GET } from "@/app/video/[sessionId]/fichier/route";
@@ -461,12 +460,10 @@ const review = (sessionId: string) => form({ sessionId, rating: "4", comment: ""
 describe("actions coach : l'équipe vient du match (cookie sur t1)", () => {
   beforeEach(asCoach);
 
-  it("match de t2 : convocations, saisie, annulation, correction, fin de saisie et avis réussissent", async () => {
+  it("match de t2 : convocations, saisie, correction, fin de saisie et avis réussissent", async () => {
     expect((await publishCallupsAction(undefined, callups("m2")))?.status).toBe("ok");
     expect(h.tables.callup.map((c) => c.playerId)).toEqual(["bea", "me"]);
     expect(await addStatActionAction(tap())).toEqual({ ok: true });
-    expect(await undoLastStatActionAction("m2")).toEqual({ ok: true });
-    await addStatActionAction(tap());
     const added = h.tables.statAction.find((a) => a.sessionId === "m2")!;
     expect(await deleteStatActionAction("m2", added.id)).toEqual({ ok: true });
     expect(await markEntryDoneAction("m2")).toEqual({ ok: true });
@@ -482,7 +479,6 @@ describe("actions coach : l'équipe vient du match (cookie sur t1)", () => {
     const goneForm = { status: "error", message: "Ce match n'existe pas." };
     expect(await publishCallupsAction(undefined, callups("m3"))).toEqual(goneForm);
     expect(await addStatActionAction(tap({ sessionId: "m3", playerId: "zed" }))).toEqual(gone);
-    expect(await undoLastStatActionAction("m3")).toEqual(gone);
     expect(await deleteStatActionAction("m3", "action-t3")).toEqual(gone);
     expect(await markEntryDoneAction("m3")).toEqual(gone);
     expect(await saveCoachReviewAction(undefined, review("m3"))).toEqual(goneForm);
@@ -508,8 +504,6 @@ describe("actions coach : l'équipe vient du match (cookie sur t1)", () => {
       () => publishCallupsAction(undefined, form({})),
       () => addStatActionAction(tap({ sessionId: "m1" })),
       () => addStatActionAction(null),
-      () => undoLastStatActionAction("m1"),
-      () => undoLastStatActionAction(42),
       () => deleteStatActionAction("m1", "action-t1"),
       () => deleteStatActionAction(null, null),
       () => markEntryDoneAction("m1"),

@@ -10,6 +10,8 @@ import { TeamPicker } from "@/components/team-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { getAuthMode } from "@/lib/auth-mode";
+import { db } from "@/lib/db";
+import { pluralize } from "@/lib/format";
 import { getPhotoKey } from "@/lib/photo-data";
 import { requireAccess } from "@/lib/session";
 import { getSharing, SHARING_CATEGORIES, SHARING_LABELS } from "@/lib/sharing";
@@ -53,6 +55,7 @@ async function Compte() {
       <PhotoForm hasPhoto={(await getPhotoKey(user.id)) !== null} />
 
       {!isCoach && current && <WhoSeesWhat userId={user.id} teamId={current.id} />}
+      {isCoach && current && <CoachTeamCard teamId={current.id} />}
 
       <section aria-labelledby="equipes" className="flex flex-col gap-2.5">
         <h2 id="equipes" className="text-base font-semibold">
@@ -105,6 +108,32 @@ async function Compte() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+// Le code à donner aux joueurs, et le rappel de ce que le coach peut voir. `teamId` : une équipe dont le coach est membre.
+async function CoachTeamCard({ teamId }: { teamId: string }) {
+  const team = await db.team.findUnique({
+    where: { id: teamId },
+    select: { name: true, invitationCode: true, _count: { select: { members: { where: { user: { role: "PLAYER" } } } } } },
+  });
+  if (!team) return null;
+  return (
+    <>
+      <CardSection aria-label="Mon équipe">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-bold">
+            {team.name} · {pluralize(team._count.members, "joueur")}
+          </span>
+          <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Code {team.invitationCode}</span>
+        </div>
+        <p className="text-[13px] text-muted-foreground">Donne ce code à tes joueurs pour qu&apos;ils rejoignent l&apos;équipe.</p>
+      </CardSection>
+      <CardSection className="border-l-4 border-primary">
+        <p className="font-bold">Ce que tu vois de tes joueurs</p>
+        <p className="text-[13px] text-muted-foreground">Uniquement ce que chacun choisit de partager. Sans son accord, rien.</p>
+      </CardSection>
+    </>
   );
 }
 

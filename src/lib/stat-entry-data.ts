@@ -63,16 +63,6 @@ export async function addStatAction(
   return { ok: true };
 }
 
-// Annule le dernier tap du match (le plus récent).
-export async function undoLastStatAction(teamId: string, sessionId: string): Promise<EntryResult> {
-  const match = await getTeamMatch(teamId, sessionId);
-  if (!match) return { ok: false, error: "Ce match n'existe pas." };
-  const last = await db.statAction.findFirst({ where: { sessionId }, orderBy: { createdAt: "desc" }, select: { id: true } });
-  if (!last) return { ok: false, error: "Rien à annuler." };
-  await db.statAction.delete({ where: { id: last.id } });
-  return { ok: true };
-}
-
 // Correction d'une stat saisie (EF-31) : seulement une action d'un match de l'équipe.
 export async function deleteStatAction(teamId: string, actionId: string): Promise<EntryResult> {
   const action = await db.statAction.findFirst({ where: { id: actionId, session: { teamId } }, select: { id: true } });
@@ -103,4 +93,32 @@ export async function saveCoachReview(teamId: string, sessionId: string, rating:
     update: { rating: review.rating, comment: review.comment },
   });
   return { ok: true };
+}
+
+// Où en est la saisie de chaque match : joueurs notés sur les joueurs retenus, et vidéo jointe.
+export type EntryProgress = { entered: number; total: number; video: boolean };
+
+export async function getEntryProgress(teamId: string, sessionIds: string[]): Promise<Map<string, EntryProgress>> {
+  if (sessionIds.length === 0) return new Map();
+  const [members, sessions] = await Promise.all([
+    db.teamMember.findMany({ where: { teamId, user: { role: "PLAYER" } }, select: { userId: true } }),
+    db.teamSession.findMany({
+      where: { id: { in: sessionIds }, teamId },
+      select: {
+        id: true,
+        callupsPublishedAt: true,
+        video: { select: { deletedAt: true } },
+        callups: { where: { selected: false }, select: { playerId: true } },
+        actions: { distinct: ["playerId"], select: { playerId: true } },
+      },
+    }),
+  ]);
+  return new Map(
+    sessions.map((s) => {
+      const out = new Set(s.callupsPublishedAt ? s.callups.map((c) => c.playerId) : []);
+      const players = new Set(members.map((m) => m.userId).filter((id) => !out.has(id)));
+      const entered = s.actions.filter((a) => players.has(a.playerId)).length;
+      return [s.id, { entered, total: players.size, video: !!s.video && !s.video.deletedAt }];
+    }),
+  );
 }

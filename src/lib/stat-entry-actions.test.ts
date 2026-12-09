@@ -79,7 +79,7 @@ vi.mock("@/lib/db", () => {
   };
 });
 
-import { addStatActionAction, deleteStatActionAction, markEntryDoneAction, saveCoachReviewAction, undoLastStatActionAction } from "@/app/saisie/actions";
+import { addStatActionAction, deleteStatActionAction, markEntryDoneAction, saveCoachReviewAction } from "@/app/saisie/actions";
 
 const tap = (over: Record<string, unknown> = {}) => ({ sessionId: "m1", playerId: "A", statTypeId: "att", result: "SUCCESS", ...over });
 const form = (rating: string, comment = "") => {
@@ -142,21 +142,7 @@ describe("addStatActionAction", () => {
   });
 });
 
-describe("undoLastStatActionAction et deleteStatActionAction", () => {
-  it("annule le dernier tap et laisse les autres", async () => {
-    await addStatActionAction(tap());
-    await addStatActionAction(tap({ result: "FAILURE" }));
-    expect(await undoLastStatActionAction("m1")).toEqual({ ok: true });
-    expect(state.actions.map((a) => a.result)).toEqual(["SUCCESS"]);
-  });
-  it("rien à annuler", async () => {
-    expect((await undoLastStatActionAction("m1")).ok).toBe(false);
-  });
-  it("annuler sur un match d'une autre équipe : refusé", async () => {
-    state.actions.push({ id: "x", createdAt: 1, sessionId: "other", playerId: "A", statTypeId: "att", result: "SUCCESS" });
-    expect((await undoLastStatActionAction("other")).ok).toBe(false);
-    expect(state.actions).toHaveLength(1);
-  });
+describe("deleteStatActionAction", () => {
   it("corrige : supprime une action de son équipe seulement", async () => {
     await addStatActionAction(tap());
     state.actions.push({ id: "foreign-a", createdAt: 9, sessionId: "other", playerId: "A", statTypeId: "att", result: "SUCCESS" });

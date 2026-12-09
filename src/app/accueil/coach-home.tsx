@@ -63,7 +63,7 @@ export async function CoachHome({ teamId, firstName, effectifHref }: { teamId: s
       title: "Message au groupe",
       text: message ? message.body : "Un mot court pour toute l'équipe",
     },
-    ...(nextSession && summary
+    ...(nextSession && summary && nextSession.id !== nextMatch?.id
       ? [
           {
             href: `/calendrier/${nextSession.id}`,
