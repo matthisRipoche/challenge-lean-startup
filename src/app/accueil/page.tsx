@@ -108,31 +108,18 @@ async function Accueil() {
           <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         </Link>
       )}
-      {!isCoach &&
-        (feelingCards.length > 0 ? (
-          feelingCards.map((card) => (
-            <Link key={card.href} href={card.href} className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
-              <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-                <Smile className="size-[30px]" />
-              </span>
-              <span className="flex grow flex-col gap-0.5">
-                <span className="text-[17px] leading-[23px] font-semibold">{card.title}</span>
-                <span className="text-[13px] leading-[18px] opacity-90 first-letter:uppercase">{card.text}</span>
-              </span>
-              <ChevronRight aria-hidden className="size-5 shrink-0" />
-            </Link>
-          ))
-        ) : (
-          <CardSection>
-            <Link href="/ressenti/historique" className="flex min-h-11 items-center justify-between gap-3">
-              <span className="flex flex-col">
-                <span className="font-semibold">Ton ressenti</span>
-                <span className="text-sm text-muted-foreground">Tout est noté. Ton historique t&apos;attend.</span>
-              </span>
-              <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </CardSection>
-        ))}
+      {feelingCards.map((card) => (
+        <Link key={card.href} href={card.href} className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
+          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+            <Smile className="size-[30px]" />
+          </span>
+          <span className="flex grow flex-col gap-0.5">
+            <span className="text-[17px] leading-[23px] font-semibold">{card.title}</span>
+            <span className="text-[13px] leading-[18px] opacity-90 first-letter:uppercase">{card.text}</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0" />
+        </Link>
+      ))}
       {nextSession && nextSummary && (
         <CardSection aria-label="Prochaine séance">
           <div className="flex items-center justify-between gap-3">
