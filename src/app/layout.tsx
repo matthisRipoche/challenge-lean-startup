@@ -24,6 +24,7 @@ export const viewport: Viewport = {
   themeColor: "#1D1D1B",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover", // la barre du bas tient compte de la zone sûre (encoche, barre de geste)
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -4,11 +4,15 @@ import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
+import { AttendanceButtons } from "@/components/attendance-buttons";
+import { countsLabel, sessionMeta } from "@/components/attendance-ui";
 import { Button } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
+import { getAttendanceSummaries, getNextSession } from "@/lib/attendance-data";
 import { getAuthMode } from "@/lib/auth-mode";
 import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
 import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment } from "@/lib/feeling";
+import { dayLabel, isSameDay } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { getMyTeam, getRoster } from "@/lib/team";
 
@@ -45,6 +49,11 @@ async function Accueil() {
       });
     }
   }
+
+  // EF-03 : la prochaine séance et les présences (donnée d'équipe, sans lien avec le ressenti).
+  const nextSession = team ? await getNextSession(team.id, new Date()) : null;
+  const nextSummary = nextSession && team ? (await getAttendanceSummaries(team.id, [nextSession.id])).get(nextSession.id) : undefined;
+  const myAnswer = !isCoach && nextSummary ? nextSummary.rows.find((r) => r.playerId === user.id)?.status : undefined;
 
   // EF-13 : sans équipe, on propose de rejoindre (joueur) ou de créer (coach).
   const teamLink = team
@@ -87,6 +96,41 @@ async function Accueil() {
             </Link>
           </CardSection>
         ))}
+      {nextSession && nextSummary && (
+        <CardSection aria-label="Prochaine séance">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs leading-4 font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+              {isSameDay(nextSession.date, new Date()) ? "Ce soir" : "Prochaine séance"}
+            </span>
+          </div>
+          <Link href={`/calendrier/${nextSession.id}`} className="flex min-h-11 items-center justify-between gap-3">
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[17px] leading-[23px] font-semibold">{sessionTitle(nextSession)}</span>
+              <span className="text-[13px] leading-[18px] text-muted-foreground">
+                <span className="first-letter:uppercase">{isSameDay(nextSession.date, new Date()) ? "Aujourd'hui" : dayLabel(nextSession.date)}</span> · {sessionMeta(nextSession)}
+              </span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+          </Link>
+          {!isCoach && <p className="text-xs leading-4 text-muted-foreground">{countsLabel(nextSummary)}</p>}
+          {isCoach ? (
+            <dl className="grid grid-cols-3 gap-2 text-center">
+              {[
+                { n: nextSummary.present, l: nextSummary.present > 1 ? "présents" : "présent" },
+                { n: nextSummary.absent, l: nextSummary.absent > 1 ? "absents" : "absent" },
+                { n: nextSummary.noAnswer, l: "sans réponse" },
+              ].map(({ n, l }) => (
+                <div key={l} className="flex flex-col rounded-[14px] bg-background py-2">
+                  <dd className="text-2xl leading-8 font-bold">{n}</dd>
+                  <dt className="text-xs leading-4 text-muted-foreground">{l}</dt>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <AttendanceButtons sessionId={nextSession.id} current={myAnswer && myAnswer !== "NO_ANSWER" ? myAnswer : null} />
+          )}
+        </CardSection>
+      )}
       {isCoach && team && (
         <Link href="/sante" className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
           <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">

@@ -1,0 +1,81 @@
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { AppShell } from "@/components/app-shell";
+import { AttendanceButtons } from "@/components/attendance-buttons";
+import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
+import { canAnswerAttendance } from "@/lib/attendance";
+import { getAttendanceSummaries } from "@/lib/attendance-data";
+import { getMySession } from "@/lib/feeling-data";
+import { sessionTitle } from "@/lib/feeling";
+import { dayLabel } from "@/lib/format";
+import { requireAccess } from "@/lib/session";
+import { getMyTeam } from "@/lib/team";
+
+export default function SeancePage({ params }: PageProps<"/calendrier/[sessionId]">) {
+  return (
+    <Suspense>
+      <Seance params={params} />
+    </Suspense>
+  );
+}
+
+async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">["params"] }) {
+  await connection();
+  const { sessionId } = await params;
+  const user = await requireAccess();
+  // Séance de mon équipe seulement : sinon 404, jamais les données d'une autre équipe.
+  const [session, team] = await Promise.all([getMySession(user.id, sessionId), getMyTeam(user.id)]);
+  if (!session || !team) notFound();
+  const summary = (await getAttendanceSummaries(team.id, [session.id])).get(session.id);
+  if (!summary) notFound();
+
+  const now = new Date();
+  const open = canAnswerAttendance(session.date, now);
+  const mine = user.role === "PLAYER" ? summary.rows.find((r) => r.playerId === user.id)?.status : undefined;
+
+  return (
+    <AppShell back={{ href: "/calendrier", label: "Calendrier" }}>
+      <div className="flex items-center gap-3">
+        <SessionIcon type={session.type} />
+        <div className="flex flex-col gap-0.5">
+          <h1>{sessionTitle(session)}</h1>
+          <p className="text-sm leading-5 text-muted-foreground first-letter:uppercase">
+            {dayLabel(session.date)} · {sessionMeta(session)}
+          </p>
+        </div>
+      </div>
+
+      {user.role === "PLAYER" && open && (
+        <section aria-label="Ta réponse" className="flex flex-col gap-2.5 rounded-[20px] bg-card p-4">
+          <span className="text-[15px] leading-[21px] font-semibold">Tu viens ?</span>
+          <AttendanceButtons sessionId={session.id} current={mine && mine !== "NO_ANSWER" ? mine : null} />
+        </section>
+      )}
+      {user.role === "PLAYER" && !open && (
+        <p className="text-sm text-muted-foreground">Cette séance a commencé : les réponses sont fermées.</p>
+      )}
+
+      <section aria-labelledby="reponses" className="flex flex-col gap-2">
+        <div className="flex flex-col gap-0.5">
+          <h2 id="reponses" className="text-[13px] leading-[18px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            Réponses de l&apos;équipe
+          </h2>
+          <p className="text-xs leading-4 text-muted-foreground">{countsLabel(summary)}</p>
+        </div>
+        <ul className="flex flex-col rounded-[18px] bg-card px-3.5 py-1">
+          {summary.rows.map((row) => (
+            <li key={row.playerId} className="flex min-h-[52px] items-center gap-3 border-b border-border last:border-b-0">
+              <span aria-hidden className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-background text-xs font-bold">
+                {row.firstName.charAt(0)}
+              </span>
+              <span className="grow text-[15px] leading-[21px] font-medium">{row.firstName}</span>
+              <StatusChip status={row.status} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </AppShell>
+  );
+}

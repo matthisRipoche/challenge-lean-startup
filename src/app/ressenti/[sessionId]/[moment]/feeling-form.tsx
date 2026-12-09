@@ -152,7 +152,7 @@ export function FeelingForm({ sessionId, moment, initial, initialComment, initia
 
       {state?.message && <FormAlert>{state.message}</FormAlert>}
 
-      <div className="sticky bottom-0 mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
+      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
         <Button type="submit" size="lg" disabled={!complete || pending} className="w-full">
           {pending ? "Envoi…" : complete ? "Valider" : `Valider · ${count}/5`}
         </Button>

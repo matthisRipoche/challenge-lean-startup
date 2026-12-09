@@ -3,13 +3,15 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { Suspense } from "react";
 
+import { BottomNav } from "@/components/bottom-nav";
 import { ProfileBadge } from "@/components/profile-badge";
 
-// Cadre des écrans connectés : fond clair, logo, largeur mobile. `back` ajoute un lien de retour.
+// Cadre des écrans connectés : fond clair, logo, largeur mobile, barre de navigation du bas selon le rôle.
+// `back` ajoute un lien de retour.
 export function AppShell({ back, children }: { back?: { href: string; label: string }; children: React.ReactNode }) {
   return (
     <main className="flex flex-1 flex-col bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-5 pb-6">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-5 pb-28">
         <header className="flex flex-col gap-3">
           <div className="flex h-11 items-center justify-between">
             <Image src="/brand/logo-couleur.svg" alt="LUCIDD" width={96} height={21} unoptimized className="h-auto w-24" />
@@ -26,6 +28,9 @@ export function AppShell({ back, children }: { back?: { href: string; label: str
         </header>
         {children}
       </div>
+      <Suspense>
+        <BottomNav />
+      </Suspense>
     </main>
   );
 }
