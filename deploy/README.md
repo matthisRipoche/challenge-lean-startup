@@ -34,13 +34,11 @@ La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. 
 
 Le déploiement part tout seul à chaque push sur `main`, une fois la CI réussie. Pour relancer à la main : GitHub → **Actions → Déployer → Run workflow** sur `main` (ou `gh workflow run deploy.yml`).
 
-Le workflow construit les images, les publie sur GitHub Container Registry, copie la configuration sur le VPS, applique les migrations, rejoue le seed des données de démo, démarre l'appli et vérifie `https://<domaine>/api/health`.
+Le workflow construit les images, les publie sur GitHub Container Registry, copie la configuration sur le VPS, applique les migrations, démarre l'appli et vérifie `https://<domaine>/api/health`.
 
-### Le seed est rejoué à chaque déploiement
+### Pas de seed en production
 
-L'image `migrate` lance `prisma migrate deploy` puis `tsx prisma/seed.ts`. Le seed remplace les comptes `@demo.lucidd.test` et l'équipe « Volley Club Démo » (séances, stats, ressentis) par des données fictives recalculées à la date du jour. Les autres comptes ne sont jamais touchés. Conséquence : tout ce qu'un testeur saisit dans la démo est écrasé au déploiement suivant. **Règle d'équipe : plus aucun push sur `main` pendant une séance de test.**
-
-En local : `npm run db:seed` (rejouable).
+L'image `migrate` lance uniquement `prisma migrate deploy`. L'équipe fictive n'est jamais chargée en production. En local : `npm run db:seed` (rejouable). Si des comptes `@demo.lucidd.test` ou l'équipe « Volley Club Démo » existent déjà en production (anciens déploiements), ils restent en base : il faut les supprimer à la main.
 
 ## En cas de problème
 

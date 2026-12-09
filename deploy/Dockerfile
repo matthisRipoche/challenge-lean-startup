@@ -3,7 +3,7 @@
 # Les exclusions du contexte sont dans Dockerfile.dockerignore, à côté de ce fichier.
 # Cibles :
 #   - runner (par défaut) : l'appli, lancée avec `node server.js`
-#   - migrate : applique les migrations Prisma, rejoue le seed des données de démo, puis s'arrête
+#   - migrate : applique les migrations Prisma, puis s'arrête
 #     (lancée avant l'appli au déploiement)
 
 FROM node:24-alpine AS base
@@ -20,13 +20,12 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-# Migrations et seed : garde la CLI Prisma et tsx (devDependencies du stage deps), absents de la sortie standalone.
-# Le seed ne remplace que les comptes @demo.lucidd.test et l'équipe de démo (voir prisma/seed.ts).
+# Migrations : garde la CLI Prisma (devDependencies du stage deps), absente de la sortie standalone.
+# Pas de seed en production : l'équipe fictive reste réservée au développement local (npm run db:seed).
 FROM deps AS migrate
-COPY src/lib/demo-data.ts src/lib/legal.ts src/lib/stat-templates.ts ./src/lib/
 ENV NODE_ENV=production
 USER node
-CMD ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/seed.ts"]
+CMD ["npx", "prisma", "migrate", "deploy"]
 
 FROM base AS runner
 ENV NODE_ENV=production \
