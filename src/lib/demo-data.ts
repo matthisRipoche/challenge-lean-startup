@@ -32,7 +32,6 @@ export type DemoStatType = {
   teamId: string;
   name: string;
   code: string;
-  mode: "COUNTER" | "SUCCESS";
   position: number;
   archived: boolean;
 };
@@ -80,7 +79,7 @@ export type DemoStatAction = {
   sessionId: string;
   playerId: string;
   statTypeId: string;
-  result: "SUCCESS" | "FAILURE" | null;
+  result: "SUCCESS" | "FAILURE";
   videoTime: null;
   createdAt: Date;
 };
@@ -241,7 +240,6 @@ export function buildDemoData(now: Date): DemoData {
     teamId: team.id,
     name: type.name,
     code: type.code,
-    mode: type.mode,
     position,
     archived: false,
   }));
@@ -344,9 +342,9 @@ export function buildDemoData(now: Date): DemoData {
       // Le taux de réussite progresse un peu d'un match à l'autre (EF-33).
       const p = Math.min(0.92, (skill.get(name) ?? 0.5) + weekIndex * 0.05);
       for (const type of statTypes) {
-        const count = type.mode === "SUCCESS" ? 6 + Math.floor(rand() * 7) : Math.floor(rand() * (type.code === "FAU" ? 3 : 4));
+        const count = type.code === "BLO" || type.code === "FAU" ? Math.floor(rand() * 4) : 6 + Math.floor(rand() * 7);
         for (let i = 0; i < count; i++) {
-          const result = type.mode === "SUCCESS" ? (rand() < p ? "SUCCESS" : "FAILURE") : null;
+          const result = rand() < p ? "SUCCESS" : "FAILURE";
           statActions.push({
             id: `demo-action-${statActions.length + 1}`,
             sessionId: match.id,

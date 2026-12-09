@@ -25,7 +25,7 @@ describe("joinTeamSchema", () => {
 });
 
 describe("statTypeCreateSchema", () => {
-  const base = { name: "Attaque", code: "ATT", mode: "SUCCESS" };
+  const base = { name: "Attaque", code: "ATT" };
   it("met le code en majuscules", () => {
     const r = statTypeCreateSchema.safeParse({ ...base, code: "att" });
     expect(r.success && r.data.code).toBe("ATT");
@@ -38,18 +38,14 @@ describe("statTypeCreateSchema", () => {
     expect(statTypeCreateSchema.safeParse({ ...base, name: "x".repeat(41) }).success).toBe(false);
     expect(statTypeCreateSchema.safeParse({ ...base, name: "x".repeat(40) }).success).toBe(true);
   });
-  it("refuse un mode inconnu", () => {
-    expect(statTypeCreateSchema.safeParse({ ...base, mode: "AUTRE" }).success).toBe(false);
-  });
 });
 
 describe("statTypeUpdateSchema", () => {
-  it("retire le champ mode", () => {
-    const r = statTypeUpdateSchema.safeParse({ name: "Attaque", code: "att", mode: "COUNTER" });
+  it("ne garde que le nom et le code", () => {
+    const r = statTypeUpdateSchema.safeParse({ name: "Attaque", code: "att" });
     expect(r.success).toBe(true);
     if (r.success) {
       expect(r.data).toEqual({ name: "Attaque", code: "ATT" });
-      expect("mode" in r.data).toBe(false);
     }
   });
 });

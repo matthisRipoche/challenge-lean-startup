@@ -51,8 +51,8 @@ const base = { teamId: "t1", type: "MATCH", opponent: "X", home: true };
 
 beforeEach(() => {
   state.types = [
-    { id: "att", teamId: "t1", name: "Attaque", code: "ATT", mode: "SUCCESS", position: 1, archived: false },
-    { id: "blo", teamId: "t1", name: "Bloc", code: "BLO", mode: "COUNTER", position: 2, archived: false },
+    { id: "att", teamId: "t1", name: "Attaque", code: "ATT", position: 1, archived: false },
+    { id: "blo", teamId: "t1", name: "Bloc", code: "BLO", position: 2, archived: false },
   ];
   state.sessions = [
     { ...base, id: "m1", date: new Date("2026-12-01"), entryDoneAt: new Date("2026-12-02"), callupsPublishedAt: new Date() },
@@ -62,9 +62,9 @@ beforeEach(() => {
     { sessionId: "m1", playerId: "A", statTypeId: "att", result: "SUCCESS" },
     { sessionId: "m1", playerId: "B", statTypeId: "att", result: "FAILURE" },
     { sessionId: "m1", playerId: "B", statTypeId: "att", result: "FAILURE" },
-    { sessionId: "m1", playerId: "B", statTypeId: "blo", result: null },
-    { sessionId: "m1", playerId: "B", statTypeId: "blo", result: null },
-    { sessionId: "m2", playerId: "A", statTypeId: "blo", result: null },
+    { sessionId: "m1", playerId: "B", statTypeId: "blo", result: "SUCCESS" },
+    { sessionId: "m1", playerId: "B", statTypeId: "blo", result: "SUCCESS" },
+    { sessionId: "m2", playerId: "A", statTypeId: "blo", result: "FAILURE" },
   ];
   state.callups = [];
   state.members = [
@@ -78,7 +78,7 @@ describe("getMyStats", () => {
     const data = await getMyStats("A");
     expect(data!.matches).toHaveLength(1);
     expect(data!.matches[0].values.att).toEqual({ rate: 1, attempts: 1, successes: 1 });
-    expect(data!.matches[0].values.blo).toEqual({ total: 0 });
+    expect(data!.matches[0].values.blo).toEqual({ rate: null, attempts: 0, successes: 0 });
   });
 
   it("un match dont la saisie n'est pas terminée n'apparaît pas côté joueur", async () => {

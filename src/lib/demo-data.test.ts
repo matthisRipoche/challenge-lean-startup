@@ -83,11 +83,10 @@ describe("buildDemoData : stats, présences, convocations", () => {
     expect(data.statActions.length).toBeGreaterThan(0);
   });
 
-  it("actions COUNTER sans résultat, SUCCESS avec résultat, sans temps de vidéo", () => {
-    const modes = new Map(data.statTypes.map((t) => [t.id, t.mode]));
+  it("chaque action est réussie ou ratée, sans temps de vidéo", () => {
     for (const a of data.statActions) {
       expect(a.videoTime).toBeNull();
-      expect(a.result === null).toBe(modes.get(a.statTypeId) === "COUNTER");
+      expect(["SUCCESS", "FAILURE"]).toContain(a.result);
     }
   });
 

@@ -102,19 +102,17 @@ Le joueur modifie ces choix à tout moment, avec un effet immédiat. Les donnée
 ## Stats
 
 - Le coach saisit les stats **par boutons**, pendant ou après le match (feuille de match), sans revoir toute la vidéo. La vidéo du match est jointe au match, sans analyse automatique.
-- Chaque type de stat a un **nom**, un **code court** et un **mode de mesure** :
-  - `compteur` : on compte les occurrences (ex. bloc, faute) ;
-  - `reussite` : chaque action est réussie ou ratée, ce qui donne un pourcentage de réussite (ex. attaque, réception, service).
+- Chaque type de stat a un **nom** et un **code court**. Chaque action est **réussie ou ratée**, ce qui donne un pourcentage de réussite (décision du 09/12/2026 : plus de mode compteur).
 - **Les types de stats décrivent des actions de jeu, jamais un état mental ou de santé.** Le ressenti a son propre parcours et ses propres règles de partage.
 - Rien dans le code ne dépend d'un sport : les sports ne diffèrent que par leur **modèle de types de stats**, défini dans un fichier de configuration. L'équipe fictive utilise le modèle volley. La personnalisation des types par le coach attend le pilote.
 
-| Sport | Types (mode) |
+| Sport | Types |
 |---|---|
-| Volley | Attaque (réussite), Réception (réussite), Service (réussite), Bloc (compteur), Faute (compteur) |
-| Football | Tir cadré (réussite), Passe (réussite), Duel (réussite), But (compteur), Passe décisive (compteur), Récupération (compteur) |
-| Basket | Tir à 2 pts (réussite), Tir à 3 pts (réussite), Lancer franc (réussite), Rebond (compteur), Passe décisive (compteur), Balle perdue (compteur) |
-| Handball | Tir (réussite), Passe décisive (compteur), Arrêt (compteur), Perte de balle (compteur), Exclusion 2 min (compteur) |
-| Rugby | Plaquage (réussite), Touche (réussite), Essai (compteur), Franchissement (compteur), Pénalité concédée (compteur) |
+| Volley | Attaque, Réception, Service, Bloc, Faute |
+| Football | Tir cadré, Passe, Duel, But, Passe décisive, Récupération |
+| Basket | Tir à 2 pts, Tir à 3 pts, Lancer franc, Rebond, Passe décisive, Balle perdue |
+| Handball | Tir, Passe décisive, Arrêt, Perte de balle, Exclusion 2 min |
+| Rugby | Plaquage, Touche, Essai, Franchissement, Pénalité concédée |
 
 ## Vidéo et fichiers
 

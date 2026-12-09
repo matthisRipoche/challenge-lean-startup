@@ -99,7 +99,7 @@ async function Matches({ userId }: { userId: string }) {
               <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             </span>
             {m.played ? (
-              <StatTiles types={data.types.filter((t) => t.mode === "SUCCESS")} values={m.values} />
+              <StatTiles types={data.types} values={m.values} />
             ) : (
               <span className="text-sm text-muted-foreground">Pas de stats sur ce match</span>
             )}

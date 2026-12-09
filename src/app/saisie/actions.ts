@@ -13,7 +13,7 @@ const tapSchema = z.object({
   sessionId: id,
   playerId: id,
   statTypeId: id,
-  result: z.enum(["SUCCESS", "FAILURE"]).nullable(),
+  result: z.enum(["SUCCESS", "FAILURE"]),
 });
 
 // Toutes ces actions sont réservées au coach : l'équipe vient du match, jamais de l'entrée.

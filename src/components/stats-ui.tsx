@@ -60,10 +60,9 @@ export function EmptyStats() {
   );
 }
 
-// Le chiffre d'une tuile : le pourcentage ou le total, sans le détail des tentatives.
+// Le chiffre d'une tuile : le pourcentage, sans le détail des tentatives.
 export function shortStat(value: StatValue | undefined): string {
   if (!value) return "–";
-  if ("total" in value) return String(value.total);
   return value.rate === null ? "–" : `${Math.round(value.rate * 100)} %`;
 }
 
@@ -73,7 +72,7 @@ export function StatTiles({ types, values, dark = false }: { types: StatTypeInfo
       {types.map((type) => (
         <div
           key={type.id}
-          className={`flex flex-col-reverse rounded-xl px-1 py-2 ${dark ? "bg-white/10" : type.mode === "SUCCESS" ? "bg-[#f1ffd0]" : "bg-background"}`}
+          className={`flex flex-col-reverse rounded-xl px-1 py-2 ${dark ? "bg-white/10" : "bg-[#f1ffd0]"}`}
         >
           <dt className={`text-[11px] ${dark ? "text-input" : "text-muted-foreground"}`}>{type.name}</dt>
           <dd className={`text-lg font-bold ${dark ? "text-secondary" : "text-foreground"}`}>{shortStat(values[type.id])}</dd>

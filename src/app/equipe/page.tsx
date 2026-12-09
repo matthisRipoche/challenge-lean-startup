@@ -40,7 +40,7 @@ async function Equipe() {
       listPlaySystems(team.id),
     ]);
     const last = stats?.matches.at(-1);
-    const rates = last ? stats!.types.filter((type) => type.mode === "SUCCESS") : [];
+    const rates = last ? stats!.types : [];
     return (
       <AppShell>
         <div className="flex flex-col gap-1">

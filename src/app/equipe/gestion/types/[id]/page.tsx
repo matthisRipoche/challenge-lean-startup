@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
-import { modeLabel } from "@/lib/stat-templates";
 import { getStatTypeForCoach, isStatTypeUsed, requireCoachTeam } from "@/lib/team";
 
 import { archiveStatTypeAction, deleteStatTypeAction, updateStatTypeAction } from "../../actions";
@@ -31,7 +30,6 @@ async function Type({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-col gap-1">
         <h1>{statType.name}</h1>
         <p className="text-sm text-muted-foreground">
-          {modeLabel(statType.mode)} · Le mode ne change pas
           {statType.archived ? " · Archivé" : ""}
         </p>
       </div>

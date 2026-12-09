@@ -87,9 +87,8 @@ describe("partage : rien par défaut, cycle privé", () => {
 describe("stats : progression visible (EF-33)", () => {
   it("le taux de réussite de l'équipe est plus élevé au dernier match qu'au premier", () => {
     const matches = data.sessions.filter((s) => s.type === "MATCH" && s.date < NOW).sort((a, b) => a.date.getTime() - b.date.getTime());
-    const successTypes = new Set(data.statTypes.filter((t) => t.mode === "SUCCESS").map((t) => t.id));
     const rate = (sessionId: string) => {
-      const a = data.statActions.filter((x) => x.sessionId === sessionId && successTypes.has(x.statTypeId));
+      const a = data.statActions.filter((x) => x.sessionId === sessionId);
       return a.filter((x) => x.result === "SUCCESS").length / a.length;
     };
     expect(rate(matches.at(-1)!.id)).toBeGreaterThan(rate(matches[0].id));

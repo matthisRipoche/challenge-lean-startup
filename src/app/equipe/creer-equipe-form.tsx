@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CheckboxInput } from "@/components/ui/checkbox-input";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { OTHER_SPORT_ID, SPORT_TEMPLATES, STAT_TYPE_REMINDER, getSportTemplate, modeLabel } from "@/lib/stat-templates";
+import { OTHER_SPORT_ID, SPORT_TEMPLATES, STAT_TYPE_REMINDER, getSportTemplate } from "@/lib/stat-templates";
 
 import { createTeamAction } from "./actions";
 
@@ -56,7 +56,7 @@ export function CreerEquipeForm() {
                 <CheckboxInput key={type.code} name="typeCodes" value={type.code} defaultChecked>
                   <span className="font-semibold">{type.name}</span>{" "}
                   <span className="text-muted-foreground">
-                    {type.code} · {modeLabel(type.mode)}
+                    {type.code}
                   </span>
                 </CheckboxInput>
               ))}

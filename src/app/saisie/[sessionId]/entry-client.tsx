@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, MessageSquare, Plus, Trash2, Undo2, X } from "lucide-react";
+import { Check, MessageSquare, Trash2, Undo2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/form-alert";
@@ -69,7 +69,7 @@ export function EntryClient({ sessionId, done, types, players, actions }: Props)
       {error && <FormAlert>{error}</FormAlert>}
 
       {types.map((type) => {
-        const value = computeStat(type.mode, mine.filter((a) => a.statTypeId === type.id));
+        const value = computeStat(mine.filter((a) => a.statTypeId === type.id));
         return (
           <CardSection key={type.id} aria-label={type.name}>
             <div className="flex items-baseline justify-between gap-3">
@@ -78,38 +78,26 @@ export function EntryClient({ sessionId, done, types, players, actions }: Props)
                 {formatStat(value)}
               </span>
             </div>
-            {type.mode === "COUNTER" ? (
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => run(() => addStatActionAction({ sessionId, playerId, statTypeId: type.id, result: null }))}
-                className={`${tapClass} bg-primary text-primary-foreground`}
+                onClick={() => run(() => addStatActionAction({ sessionId, playerId, statTypeId: type.id, result: "SUCCESS" }))}
+                className={`${tapClass} bg-face-4`}
               >
-                <Plus aria-hidden className="size-5" />
-                Ajouter
+                <Check aria-hidden className="size-5" />
+                Réussi
               </button>
-            ) : (
-              <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => run(() => addStatActionAction({ sessionId, playerId, statTypeId: type.id, result: "SUCCESS" }))}
-                  className={`${tapClass} bg-face-4`}
-                >
-                  <Check aria-hidden className="size-5" />
-                  Réussi
-                </button>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => run(() => addStatActionAction({ sessionId, playerId, statTypeId: type.id, result: "FAILURE" }))}
-                  className={`${tapClass} bg-face-2`}
-                >
-                  <X aria-hidden className="size-5" />
-                  Raté
-                </button>
-              </div>
-            )}
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => run(() => addStatActionAction({ sessionId, playerId, statTypeId: type.id, result: "FAILURE" }))}
+                className={`${tapClass} bg-face-2`}
+              >
+                <X aria-hidden className="size-5" />
+                Raté
+              </button>
+            </div>
           </CardSection>
         );
       })}
@@ -130,13 +118,13 @@ export function EntryClient({ sessionId, done, types, players, actions }: Props)
                 <li key={a.id} className="flex min-h-11 items-center justify-between gap-3 text-sm">
                   <span>
                     {typeName(a.statTypeId)}
-                    {a.result && <span className="text-muted-foreground"> · {a.result === "SUCCESS" ? "réussi" : "raté"}</span>}
+                    <span className="text-muted-foreground"> · {a.result === "SUCCESS" ? "réussi" : "raté"}</span>
                   </span>
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => run(() => deleteStatActionAction(sessionId, a.id))}
-                    aria-label={`Supprimer : ${typeName(a.statTypeId)}${a.result ? (a.result === "SUCCESS" ? ", réussi" : ", raté") : ""}`}
+                    aria-label={`Supprimer : ${typeName(a.statTypeId)}${a.result === "SUCCESS" ? ", réussi" : ", raté"}`}
                     className="flex size-11 items-center justify-center rounded-lg text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring"
                   >
                     <Trash2 aria-hidden className="size-5" />

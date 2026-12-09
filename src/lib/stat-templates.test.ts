@@ -3,26 +3,23 @@ import { describe, expect, it } from "vitest";
 import { OTHER_SPORT_ID, SPORT_TEMPLATES, STAT_TYPE_REMINDER, getSportTemplate, sportLabel } from "./stat-templates";
 
 // Valeurs attendues : tableau « Modèles du MVP » d'AGENTS.md (RG-11).
-const EXPECTED: Record<string, [string, "SUCCESS" | "COUNTER"][]> = {
-  volley: [["Attaque", "SUCCESS"], ["Réception", "SUCCESS"], ["Service", "SUCCESS"], ["Bloc", "COUNTER"], ["Faute", "COUNTER"]],
-  football: [["Tir cadré", "SUCCESS"], ["Passe", "SUCCESS"], ["Duel", "SUCCESS"], ["But", "COUNTER"], ["Passe décisive", "COUNTER"], ["Récupération", "COUNTER"]],
-  basket: [["Tir à 2 pts", "SUCCESS"], ["Tir à 3 pts", "SUCCESS"], ["Lancer franc", "SUCCESS"], ["Rebond", "COUNTER"], ["Passe décisive", "COUNTER"], ["Balle perdue", "COUNTER"]],
-  handball: [["Tir", "SUCCESS"], ["Passe décisive", "COUNTER"], ["Arrêt", "COUNTER"], ["Perte de balle", "COUNTER"], ["Exclusion 2 min", "COUNTER"]],
-  rugby: [["Plaquage", "SUCCESS"], ["Touche", "SUCCESS"], ["Essai", "COUNTER"], ["Franchissement", "COUNTER"], ["Pénalité concédée", "COUNTER"]],
+const EXPECTED: Record<string, string[]> = {
+  volley: ["Attaque", "Réception", "Service", "Bloc", "Faute"],
+  football: ["Tir cadré", "Passe", "Duel", "But", "Passe décisive", "Récupération"],
+  basket: ["Tir à 2 pts", "Tir à 3 pts", "Lancer franc", "Rebond", "Passe décisive", "Balle perdue"],
+  handball: ["Tir", "Passe décisive", "Arrêt", "Perte de balle", "Exclusion 2 min"],
+  rugby: ["Plaquage", "Touche", "Essai", "Franchissement", "Pénalité concédée"],
 };
 
 describe("SPORT_TEMPLATES", () => {
   it("contient les 5 sports du MVP dans l'ordre", () => {
     expect(SPORT_TEMPLATES.map((s) => s.id)).toEqual(["volley", "football", "basket", "handball", "rugby"]);
   });
-  it("volley : 5 types, Attaque en réussite, Bloc en compteur", () => {
-    const volley = getSportTemplate("volley")!;
-    expect(volley.types).toHaveLength(5);
-    expect(volley.types.find((t) => t.name === "Attaque")?.mode).toBe("SUCCESS");
-    expect(volley.types.find((t) => t.name === "Bloc")?.mode).toBe("COUNTER");
+  it("volley : 5 types", () => {
+    expect(getSportTemplate("volley")!.types).toHaveLength(5);
   });
   it.each(Object.keys(EXPECTED))("%s reprend exactement le tableau d'AGENTS.md", (id) => {
-    const types = getSportTemplate(id)!.types.map((t) => [t.name, t.mode]);
+    const types = getSportTemplate(id)!.types.map((t) => t.name);
     expect(types).toEqual(EXPECTED[id]);
   });
   it.each(SPORT_TEMPLATES.map((s) => [s.id, s] as const))("%s : codes et noms uniques, codes de 2 à 4 majuscules", (_id, sport) => {

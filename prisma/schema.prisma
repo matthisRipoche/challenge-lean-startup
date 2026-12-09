@@ -26,13 +26,6 @@ enum SessionType {
   @@schema("public")
 }
 
-enum StatMode {
-  COUNTER // compteur : on compte les occurrences
-  SUCCESS // réussite : réussi ou raté, donne un pourcentage
-
-  @@schema("public")
-}
-
 enum ActionResult {
   SUCCESS
   FAILURE
@@ -219,7 +212,6 @@ model StatType {
   teamId   String
   name     String
   code     String
-  mode     StatMode // non modifiable une fois le type utilisé
   position Int
   archived Boolean  @default(false)
 
@@ -269,7 +261,7 @@ model StatAction {
   sessionId  String
   playerId   String
   statTypeId String
-  result     ActionResult? // seulement pour le mode réussite
+  result     ActionResult
   videoTime  Int? // secondes, absent en saisie sans vidéo
   createdAt  DateTime      @default(now())
 

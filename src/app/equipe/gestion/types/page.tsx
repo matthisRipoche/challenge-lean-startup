@@ -7,7 +7,6 @@ import { AppShell } from "@/components/app-shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { db } from "@/lib/db";
-import { modeLabel } from "@/lib/stat-templates";
 import { requireCoachTeam } from "@/lib/team";
 
 import { archiveStatTypeAction, moveStatTypeAction } from "../actions";
@@ -43,7 +42,7 @@ async function Types() {
                   <span>
                     <span className="block font-semibold">{type.name}</span>
                     <span className="text-muted-foreground">
-                      {type.code} · {modeLabel(type.mode)}
+                      {type.code}
                     </span>
                   </span>
                   <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
@@ -78,7 +77,7 @@ async function Types() {
                   <span>
                     <span className="block font-semibold">{type.name}</span>
                     <span className="text-muted-foreground">
-                      {type.code} · {modeLabel(type.mode)}
+                      {type.code}
                     </span>
                   </span>
                   <form action={archiveStatTypeAction.bind(null, type.id, false)}>

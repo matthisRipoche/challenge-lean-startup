@@ -1,14 +1,12 @@
 // Saisie des stats par le coach (EF-30, EF-31, EF-57). Règles pures : pas d'accès base ici.
 // Les types de stats décrivent des actions de jeu, jamais un état mental ou de santé.
 
-export type TapResult = "SUCCESS" | "FAILURE" | null;
+export type TapResult = "SUCCESS" | "FAILURE";
 export type TapValidation = { ok: true } | { ok: false; error: string };
 
-// Compteur : pas de résultat. Réussite : résultat obligatoire. Type archivé : refusé.
-export function validateStatTap(type: { mode: "COUNTER" | "SUCCESS"; archived: boolean }, result: TapResult): TapValidation {
+// Chaque action est réussie ou ratée. Type archivé : refusé.
+export function validateStatTap(type: { archived: boolean }): TapValidation {
   if (type.archived) return { ok: false, error: "Ce type de stat est archivé." };
-  if (type.mode === "COUNTER" && result !== null) return { ok: false, error: "Ce type se compte, il n'a pas de réussite ou de raté." };
-  if (type.mode === "SUCCESS" && result === null) return { ok: false, error: "Choisis réussi ou raté." };
   return { ok: true };
 }
 

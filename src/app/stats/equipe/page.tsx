@@ -43,7 +43,7 @@ async function TeamStats() {
                 )}
               </span>
               <span className="text-base font-bold">{sessionTitle(m.session)}</span>
-              <StatTiles types={data.types.filter((t) => t.mode === "SUCCESS")} values={m.values} />
+              <StatTiles types={data.types} values={m.values} />
             </Link>
           ))}
           {data.rankings && (

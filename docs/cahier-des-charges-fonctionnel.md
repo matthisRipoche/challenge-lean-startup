@@ -99,11 +99,11 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-30 | Le coach saisit les stats d'un match par boutons | P1 | Choisir le joueur, puis un tap sur « + » (compteur) ou sur « réussi » / « raté » (réussite). Le dernier tap peut être annulé. Utilisable sur téléphone, au bord du terrain ou depuis la feuille de match |
+| EF-30 | Le coach saisit les stats d'un match par boutons | P1 | Choisir le joueur, puis un tap sur « réussi » ou « raté ». Le dernier tap peut être annulé. Utilisable sur téléphone, au bord du terrain ou depuis la feuille de match |
 | EF-31 | Le coach corrige une stat saisie | P1 | Les totaux sont recalculés immédiatement |
-| EF-32 | Le joueur voit ses stats par match | P1 | Pour chaque type : total (compteur) ou % de réussite avec le nombre de tentatives (RG-01, RG-02) |
+| EF-32 | Le joueur voit ses stats par match | P1 | Pour chaque type : % de réussite avec le nombre de tentatives (RG-02) |
 | EF-33 | Le joueur voit son évolution sur les 4 semaines | P1 | Tableau ou courbe simple par type de stat |
-| EF-34 | Voir les stats de l'équipe | P1 | Totaux et % de réussite de l'équipe par match, et classement des joueurs par type |
+| EF-34 | Voir les stats de l'équipe | P1 | % de réussite de l'équipe par match, et classement des joueurs par type |
 
 ### 4.5 Vidéo
 
@@ -167,8 +167,8 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Règle |
 |---|---|
-| RG-01 | **Stat en mode compteur** = nombre d'actions du type, sur le match ou la période |
-| RG-02 | **Stat en mode réussite** = réussies ÷ (réussies + ratées), toujours affichée avec le nombre de tentatives |
+| RG-01 | ~~Stat en mode compteur~~ : supprimée, chaque action est réussie ou ratée (décision du 09/12/2026) |
+| RG-02 | **Stat** = réussies ÷ (réussies + ratées), toujours affichée avec le nombre de tentatives |
 | RG-03 | **Types de stats** : définis par sport dans un fichier de configuration (annexe A). Ils décrivent des actions de jeu, jamais un état mental ou de santé |
 | RG-10 | **Échelle du ressenti** : 5 émojis, codés de 1 (très bas) à 5 (très bien). Pour la fatigue, la douleur et le stress, l'échelle est orientée pour que 5 reste toujours « ça va bien » (ex. 5 = pas de douleur) |
 | RG-11 | **Catégories de partage** : humeur globale, détail du ressenti, commentaires (texte et vocal), cycle menstruel. **Rien n'est partagé par défaut** (décision du 09/12/2026). Les choix se font **équipe par équipe** : le ressenti du jour est visible du coach de chaque équipe à laquelle le joueur le partage |
@@ -236,7 +236,7 @@ Les critères du ressenti et les seuils de RG-13, RG-16 et RG-17 sont des propos
 | Ressenti | Ce que le joueur déclare avant ou après une séance : fatigue, douleur, stress, motivation, sommeil, et en option commentaire, note vocale, phase du cycle |
 | Séance | Un match ou un entraînement |
 | Système de jeu | Schéma tactique partagé par le coach, en image ou en PDF |
-| Type de stat | Catégorie d'action de jeu (ex. Attaque), en mode compteur ou réussite |
+| Type de stat | Catégorie d'action de jeu (ex. Attaque) |
 
 ## Annexe A. Modèles de stats
 
@@ -247,27 +247,27 @@ Propositions à valider par un coach de chaque sport. Le prototype utilise le mo
 | Volley | Attaque | ATT | réussite |
 | | Réception | REC | réussite |
 | | Service | SER | réussite |
-| | Bloc | BLO | compteur |
-| | Faute | FAU | compteur |
+| | Bloc | BLO | réussite |
+| | Faute | FAU | réussite |
 | Football | Tir cadré | TIR | réussite |
 | | Passe | PAS | réussite |
 | | Duel | DUE | réussite |
-| | But | BUT | compteur |
-| | Passe décisive | PD | compteur |
-| | Récupération | REC | compteur |
+| | But | BUT | réussite |
+| | Passe décisive | PD | réussite |
+| | Récupération | REC | réussite |
 | Basket | Tir à 2 pts | T2 | réussite |
 | | Tir à 3 pts | T3 | réussite |
 | | Lancer franc | LF | réussite |
-| | Rebond | REB | compteur |
-| | Passe décisive | PD | compteur |
-| | Balle perdue | BP | compteur |
+| | Rebond | REB | réussite |
+| | Passe décisive | PD | réussite |
+| | Balle perdue | BP | réussite |
 | Handball | Tir | TIR | réussite |
-| | Passe décisive | PD | compteur |
-| | Arrêt | ARR | compteur |
-| | Perte de balle | PB | compteur |
-| | Exclusion 2 min | EXC | compteur |
+| | Passe décisive | PD | réussite |
+| | Arrêt | ARR | réussite |
+| | Perte de balle | PB | réussite |
+| | Exclusion 2 min | EXC | réussite |
 | Rugby | Plaquage | PLA | réussite |
 | | Touche | TOU | réussite |
-| | Essai | ESS | compteur |
-| | Franchissement | FRA | compteur |
-| | Pénalité concédée | PEN | compteur |
+| | Essai | ESS | réussite |
+| | Franchissement | FRA | réussite |
+| | Pénalité concédée | PEN | réussite |

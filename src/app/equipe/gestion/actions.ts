@@ -19,7 +19,6 @@ export async function createStatTypeAction(_prev: FormState, formData: FormData)
   const values = {
     name: String(formData.get("name") ?? ""),
     code: String(formData.get("code") ?? ""),
-    mode: String(formData.get("mode") ?? ""),
   };
   const parsed = statTypeCreateSchema.safeParse(values);
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };

@@ -117,7 +117,6 @@ export async function createTeamWithTypes(
               teamId: team.id,
               name: type.name,
               code: type.code,
-              mode: type.mode,
               position,
               archived: false,
             })),

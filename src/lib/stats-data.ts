@@ -18,7 +18,7 @@ async function getTypes(teamId: string): Promise<StatTypeInfo[]> {
   return db.statType.findMany({
     where: { teamId, archived: false },
     orderBy: { position: "asc" },
-    select: { id: true, name: true, code: true, mode: true },
+    select: { id: true, name: true, code: true },
   });
 }
 
@@ -67,7 +67,7 @@ async function playerNames(teamId: string): Promise<Map<string, string>> {
   return new Map(members.map((m) => [m.userId, m.user.firstName]));
 }
 
-function rankingsFor(types: StatTypeInfo[], actions: { playerId: string; statTypeId: string; result: "SUCCESS" | "FAILURE" | null }[], names: Map<string, string>) {
+function rankingsFor(types: StatTypeInfo[], actions: { playerId: string; statTypeId: string; result: "SUCCESS" | "FAILURE" }[], names: Map<string, string>) {
   const out: Record<string, RankedPlayer[]> = {};
   for (const type of types) {
     const rows = [...names].map(([playerId, firstName]) => {

@@ -92,9 +92,9 @@ beforeEach(() => {
     { id: "m2", teamId: "B", userId: "coachB" },
   ];
   state.types = [
-    { id: "a1", teamId: "A", name: "Attaque", code: "ATT", mode: "SUCCESS", position: 0, archived: false },
-    { id: "a2", teamId: "A", name: "Bloc", code: "BLO", mode: "COUNTER", position: 1, archived: false },
-    { id: "b1", teamId: "B", name: "Tir", code: "TIR", mode: "SUCCESS", position: 0, archived: false },
+    { id: "a1", teamId: "A", name: "Attaque", code: "ATT", position: 0, archived: false },
+    { id: "a2", teamId: "A", name: "Bloc", code: "BLO", position: 1, archived: false },
+    { id: "b1", teamId: "B", name: "Tir", code: "TIR", position: 0, archived: false },
   ];
   state.actions = [];
 });
@@ -106,7 +106,7 @@ describe("accès refusé à un joueur", () => {
   });
   it("toutes les actions de gestion redirigent hors de la gestion sans rien modifier", async () => {
     const snapshot = JSON.stringify(state.types);
-    await expect(createStatTypeAction({}, fd({ name: "X", code: "XX", mode: "COUNTER" }))).rejects.toThrow("REDIRECT:/accueil");
+    await expect(createStatTypeAction({}, fd({ name: "X", code: "XX" }))).rejects.toThrow("REDIRECT:/accueil");
     await expect(updateStatTypeAction("a1", {}, fd({ name: "Z", code: "ZZ" }))).rejects.toThrow("REDIRECT:/accueil");
     await expect(moveStatTypeAction("a2", "up")).rejects.toThrow("REDIRECT:/accueil");
     await expect(archiveStatTypeAction("a1", true)).rejects.toThrow("REDIRECT:/accueil");
@@ -128,33 +128,33 @@ describe("coach d'une autre équipe (identifiant forgé)", () => {
   });
   it("un coach sans équipe est renvoyé vers /equipe", async () => {
     state.userId = "coachZ";
-    await expect(createStatTypeAction({}, fd({ name: "X", code: "XX", mode: "COUNTER" }))).rejects.toThrow("REDIRECT:/equipe");
+    await expect(createStatTypeAction({}, fd({ name: "X", code: "XX" }))).rejects.toThrow("REDIRECT:/equipe");
   });
 });
 
 describe("règles de gestion", () => {
   it("création : le type va en fin de liste des actifs", async () => {
-    await expect(createStatTypeAction({}, fd({ name: "Service", code: "srv", mode: "SUCCESS" }))).rejects.toThrow("REDIRECT:/equipe/gestion");
+    await expect(createStatTypeAction({}, fd({ name: "Service", code: "srv" }))).rejects.toThrow("REDIRECT:/equipe/gestion");
     const created = state.types.find((t) => t.name === "Service")!;
-    expect(created).toMatchObject({ teamId: "A", code: "SRV", position: 2, archived: false, mode: "SUCCESS" });
+    expect(created).toMatchObject({ teamId: "A", code: "SRV", position: 2, archived: false });
   });
   it("unicité du nom insensible à la casse, même parmi les archivés", async () => {
     state.types[1].archived = true;
-    const r = await createStatTypeAction({}, fd({ name: " bloc ", code: "BL2", mode: "COUNTER" }));
+    const r = await createStatTypeAction({}, fd({ name: " bloc ", code: "BL2" }));
     expect(r?.message).toBe("Ce nom ou ce code existe déjà, même parmi les types archivés.");
     expect(state.types).toHaveLength(3);
   });
   it("un code archivé reste réservé", async () => {
     state.types[1].archived = true;
-    const r = await createStatTypeAction({}, fd({ name: "Autre", code: "blo", mode: "COUNTER" }));
+    const r = await createStatTypeAction({}, fd({ name: "Autre", code: "blo" }));
     expect(r?.message).toMatch(/existe déjà/);
   });
   it("le même nom dans une autre équipe est permis", async () => {
-    await expect(createStatTypeAction({}, fd({ name: "Tir", code: "TIR", mode: "COUNTER" }))).rejects.toThrow("REDIRECT:/equipe/gestion");
+    await expect(createStatTypeAction({}, fd({ name: "Tir", code: "TIR" }))).rejects.toThrow("REDIRECT:/equipe/gestion");
   });
   it("mise à jour : un mode forgé est ignoré", async () => {
-    await expect(updateStatTypeAction("a1", {}, fd({ name: "Attaque+", code: "ATT", mode: "COUNTER" }))).rejects.toThrow("REDIRECT:/equipe/gestion");
-    expect(state.types[0]).toMatchObject({ name: "Attaque+", mode: "SUCCESS" });
+    await expect(updateStatTypeAction("a1", {}, fd({ name: "Attaque+", code: "ATT" }))).rejects.toThrow("REDIRECT:/equipe/gestion");
+    expect(state.types[0]).toMatchObject({ name: "Attaque+" });
   });
   it("renommer en son propre nom en changeant la casse est permis", async () => {
     await expect(updateStatTypeAction("a1", {}, fd({ name: "ATTAQUE", code: "ATT" }))).rejects.toThrow("REDIRECT:/equipe/gestion");

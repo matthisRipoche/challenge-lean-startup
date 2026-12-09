@@ -102,18 +102,17 @@ beforeEach(() => {
 });
 
 describe("createTeamWithTypes", () => {
-  it("volley + ATT, REC : 2 types aux positions 0 et 1, mode du modèle, non archivés", async () => {
+  it("volley + ATT, REC : 2 types aux positions 0 et 1, non archivés", async () => {
     const { id } = await createTeamWithTypes("coach1", { name: "Aigles", sport: "volley", typeCodes: ["ATT", "REC"] });
     const types = state.types.filter((t) => t.teamId === id);
-    expect(types.map((t) => [t.name, t.code, t.mode, t.position, t.archived])).toEqual([
-      ["Attaque", "ATT", "SUCCESS", 0, false],
-      ["Réception", "REC", "SUCCESS", 1, false],
+    expect(types.map((t) => [t.name, t.code, t.position, t.archived])).toEqual([
+      ["Attaque", "ATT", 0, false],
+      ["Réception", "REC", 1, false],
     ]);
   });
   it("positions 0..4 pour le volley complet, dans l'ordre du modèle", async () => {
     await createTeamWithTypes("c", { name: "A", sport: "volley", typeCodes: ["ATT", "REC", "SRV", "BLO", "FAU"] });
     expect(state.types.map((t) => t.position)).toEqual([0, 1, 2, 3, 4]);
-    expect(state.types.find((t) => t.code === "BLO")?.mode).toBe("COUNTER");
   });
   it("« autre » sans code : aucun type", async () => {
     await createTeamWithTypes("c", { name: "A", sport: "autre", typeCodes: [] });
@@ -126,7 +125,7 @@ describe("createTeamWithTypes", () => {
   });
   it("copie sans référence au modèle : modifier le modèle ne change pas les types créés", async () => {
     await createTeamWithTypes("c", { name: "A", sport: "volley", typeCodes: ["ATT"] });
-    for (const row of state.types) expect(Object.keys(row).sort()).toEqual(["archived", "code", "id", "mode", "name", "position", "teamId"]);
+    for (const row of state.types) expect(Object.keys(row).sort()).toEqual(["archived", "code", "id", "name", "position", "teamId"]);
     const original = SPORT_TEMPLATES[0].types[0].name;
     SPORT_TEMPLATES[0].types[0].name = "Renommé";
     try {

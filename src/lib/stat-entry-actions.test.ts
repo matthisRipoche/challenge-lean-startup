@@ -99,10 +99,10 @@ beforeEach(() => {
   ];
   state.members = [{ teamId: "t1", userId: "coach" }, { teamId: "t1", userId: "A" }, { teamId: "t1", userId: "B" }];
   state.types = [
-    { id: "att", teamId: "t1", mode: "SUCCESS", archived: false },
-    { id: "blo", teamId: "t1", mode: "COUNTER", archived: false },
-    { id: "old", teamId: "t1", mode: "COUNTER", archived: true },
-    { id: "foreign", teamId: "t2", mode: "COUNTER", archived: false },
+    { id: "att", teamId: "t1", archived: false },
+    { id: "blo", teamId: "t1", archived: false },
+    { id: "old", teamId: "t1", archived: true },
+    { id: "foreign", teamId: "t2", archived: false },
   ];
   state.callups = [{ sessionId: "m1", playerId: "B", selected: false }];
   state.actions = [];
@@ -124,7 +124,7 @@ describe("addStatActionAction", () => {
     expect(state.actions).toHaveLength(0);
   });
   it("type d'une autre équipe : refusé", async () => {
-    expect((await addStatActionAction(tap({ statTypeId: "foreign", result: null }))).ok).toBe(false);
+    expect((await addStatActionAction(tap({ statTypeId: "foreign" }))).ok).toBe(false);
   });
   it("match d'une autre équipe : refusé", async () => {
     expect((await addStatActionAction(tap({ sessionId: "other" }))).ok).toBe(false);
@@ -132,9 +132,8 @@ describe("addStatActionAction", () => {
   it("joueur hors équipe : refusé", async () => {
     expect((await addStatActionAction(tap({ playerId: "Z" }))).ok).toBe(false);
   });
-  it("type archivé, compteur avec résultat, réussite sans résultat : refusés", async () => {
-    expect((await addStatActionAction(tap({ statTypeId: "old", result: null }))).ok).toBe(false);
-    expect((await addStatActionAction(tap({ statTypeId: "blo", result: "SUCCESS" }))).ok).toBe(false);
+  it("type archivé, action sans résultat : refusés", async () => {
+    expect((await addStatActionAction(tap({ statTypeId: "old" }))).ok).toBe(false);
     expect((await addStatActionAction(tap({ result: null }))).ok).toBe(false);
     expect(state.actions).toHaveLength(0);
   });

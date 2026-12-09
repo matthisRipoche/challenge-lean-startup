@@ -28,7 +28,7 @@ export async function getEntryScreen(teamId: string, sessionId: string): Promise
   const match = await getTeamMatch(teamId, sessionId);
   if (!match) return null;
   const [types, members, notSelected, actions] = await Promise.all([
-    db.statType.findMany({ where: { teamId, archived: false }, orderBy: { position: "asc" }, select: { id: true, name: true, code: true, mode: true } }),
+    db.statType.findMany({ where: { teamId, archived: false }, orderBy: { position: "asc" }, select: { id: true, name: true, code: true } }),
     db.teamMember.findMany({ where: { teamId, user: { role: "PLAYER" } }, orderBy: { joinedAt: "asc" }, select: { userId: true, user: { select: { firstName: true } } } }),
     db.callup.findMany({ where: { sessionId, selected: false, session: { callupsPublishedAt: { not: null } } }, select: { playerId: true } }),
     db.statAction.findMany({ where: { sessionId }, orderBy: { createdAt: "asc" }, select: { id: true, playerId: true, statTypeId: true, result: true, createdAt: true } }),
@@ -51,13 +51,13 @@ export async function addStatAction(
   if (!match) return { ok: false, error: "Ce match n'existe pas." };
   const [member, type, callup] = await Promise.all([
     db.teamMember.findFirst({ where: { teamId, userId: input.playerId, user: { role: "PLAYER" } }, select: { id: true } }),
-    db.statType.findFirst({ where: { id: input.statTypeId, teamId }, select: { mode: true, archived: true } }),
+    db.statType.findFirst({ where: { id: input.statTypeId, teamId }, select: { archived: true } }),
     db.callup.findFirst({ where: { sessionId: input.sessionId, playerId: input.playerId, session: { callupsPublishedAt: { not: null } } }, select: { selected: true } }),
   ]);
   if (!member) return { ok: false, error: "Ce joueur n'est pas dans l'équipe." };
   if (callup?.selected === false) return { ok: false, error: "Ce joueur n'est pas retenu pour ce match." };
   if (!type) return { ok: false, error: "Ce type de stat n'existe pas." };
-  const tap = validateStatTap(type, input.result);
+  const tap = validateStatTap(type);
   if (!tap.ok) return tap;
   await db.statAction.create({ data: { sessionId: input.sessionId, playerId: input.playerId, statTypeId: input.statTypeId, result: input.result } });
   return { ok: true };

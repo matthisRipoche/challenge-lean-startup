@@ -11,10 +11,10 @@ const shortDay = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "shor
 // Deux repères du joueur : sa dernière réussite en match et son sommeil des 7 derniers jours. Lui seul les voit.
 export async function PlayerTiles({ userId }: { userId: string }) {
   const [stats, feelings] = await Promise.all([getMyStats(userId), getMyFeelings(userId)]);
-  const type = stats?.types.find((t) => t.mode === "SUCCESS");
+  const type = stats?.types[0];
   const points = (stats?.matches ?? []).flatMap((m) => {
     const value = type ? m.values[type.id] : undefined;
-    return value && "rate" in value && value.rate !== null ? [{ date: m.session.date, rate: value.rate }] : [];
+    return value && value.rate !== null ? [{ date: m.session.date, rate: value.rate }] : [];
   });
   const last = points.at(-1);
   const days = lastDays(new Date(), 7).map((d) => ({ ...d, values: feelings.find((f) => f.day === d.day) }));

@@ -44,10 +44,8 @@ export const joinTeamSchema = z.object({
 export const statTypeCreateSchema = z.object({
   name: statName,
   code: statCode,
-  mode: z.enum(["COUNTER", "SUCCESS"], "Choisis un mode."),
 });
 
-// Pas de mode : il ne change pas une fois le type créé (RG-08).
 export const statTypeUpdateSchema = z.object({
   name: statName,
   code: statCode,

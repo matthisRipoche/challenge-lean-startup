@@ -176,8 +176,8 @@ beforeEach(() => {
     ],
     callup: [],
     statType: [
-      { id: "att1", teamId: "t1", name: "Attaque", code: "ATT", mode: "SUCCESS", archived: false, position: 0 },
-      { id: "att2", teamId: "t2", name: "Attaque", code: "ATT", mode: "SUCCESS", archived: false, position: 0 },
+      { id: "att1", teamId: "t1", name: "Attaque", code: "ATT", archived: false, position: 0 },
+      { id: "att2", teamId: "t2", name: "Attaque", code: "ATT", archived: false, position: 0 },
     ],
     statAction: [{ id: "action-t1", sessionId: "m1", playerId: "ana", statTypeId: "att1", result: "SUCCESS", createdAt: 1 }],
     coachMatchReview: [],
@@ -476,7 +476,7 @@ describe("actions coach : l'équipe vient du match (cookie sur t1)", () => {
   });
 
   it("match de t3 : chaque action est refusée, rien n'est écrit", async () => {
-    h.tables.statAction.push({ id: "action-t3", sessionId: "m3", playerId: "zed", statTypeId: "x", result: null, createdAt: 2 });
+    h.tables.statAction.push({ id: "action-t3", sessionId: "m3", playerId: "zed", statTypeId: "x", result: "SUCCESS", createdAt: 2 });
     const before = snapshot();
     const gone = { ok: false, error: "Ce match n'existe pas." };
     const goneForm = { status: "error", message: "Ce match n'existe pas." };

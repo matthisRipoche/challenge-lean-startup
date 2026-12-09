@@ -51,9 +51,7 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
           </CardSection>
           <h2 className={eyebrow}>L&apos;équipe</h2>
           <CardSection aria-label="Moi et l'équipe">
-            {data.types
-              .filter((type) => type.mode === "SUCCESS")
-              .map((type) => {
+            {data.types.map((type) => {
                 const mine = data.mine.played ? data.mine.values[type.id] : undefined;
                 const team = data.team[type.id];
                 return (
@@ -66,8 +64,8 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
                     </div>
                     {/* Barre : l'équipe ; repère noir : toi. */}
                     <div aria-hidden className="relative h-2.5 rounded-full bg-muted">
-                      <span className="block h-full rounded-full bg-primary" style={{ width: `${"rate" in team ? (team.rate ?? 0) * 100 : 0}%` }} />
-                      {mine && "rate" in mine && mine.rate !== null && (
+                      <span className="block h-full rounded-full bg-primary" style={{ width: `${(team.rate ?? 0) * 100}%` }} />
+                      {mine && mine.rate !== null && (
                         <span className="absolute -top-0.5 h-3.5 w-1 -translate-x-1/2 rounded-full bg-foreground" style={{ left: `${mine.rate * 100}%` }} />
                       )}
                     </div>
