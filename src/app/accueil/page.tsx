@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChartNoAxesColumn, ChevronRight, ClipboardList, HeartPulse, Lock, Megaphone } from "lucide-react";
+import { ChevronRight, Lock, Megaphone } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
@@ -22,6 +22,8 @@ import { requireAccess } from "@/lib/session";
 import { getMyTeam, getRoster } from "@/lib/team";
 import { getLatestMessage } from "@/lib/team-message-data";
 
+import { CoachHome } from "./coach-home";
+
 export default function AccueilPage() {
   return (
     <Suspense>
@@ -35,6 +37,21 @@ async function Accueil() {
   const team = await getMyTeam(user.id);
   const isCoach = user.role === "COACH";
   const profileMode = getAuthMode() === "profil";
+
+  if (isCoach && team) {
+    return (
+      <AppShell>
+        <CoachHome teamId={team.id} firstName={user.name} effectifHref={profileMode ? "/equipe" : "/equipe/gestion"} />
+        {!profileMode && (
+          <form action={signOutAction} className="flex flex-col">
+            <Button type="submit" variant="ghost" size="lg">
+              Me déconnecter
+            </Button>
+          </form>
+        )}
+      </AppShell>
+    );
+  }
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date());
 
   // Prototype : carte « Effectif de l'équipe » avec l'effectif en prénoms (aucune donnée mentale, EF-03).
@@ -57,7 +74,7 @@ async function Accueil() {
 
   // EF-13 : sans équipe, on propose de rejoindre (joueur) ou de créer (coach).
   const teamLink = team
-    ? { href: isCoach ? "/equipe/gestion" : "/equipe", title: "Effectif de l'équipe", text: team.name }
+    ? { href: "/equipe", title: "Effectif de l'équipe", text: team.name }
     : isCoach
       ? { href: "/equipe", title: "Crée ton équipe", text: "Choisis ton sport et invite tes joueurs." }
       : { href: "/equipe", title: "Rejoins une équipe", text: "Entre le code de ton coach pour voir tes stats." };
@@ -82,18 +99,6 @@ async function Accueil() {
           <span className="text-xs leading-4 text-muted-foreground">{messageDateLabel(latestMessage.createdAt)}</span>
         </Link>
       )}
-      {isCoach && team && !latestMessage && (
-        <Link href="/groupe" className="flex items-center gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
-          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-            <Megaphone className="size-[30px]" />
-          </span>
-          <span className="flex grow flex-col gap-0.5">
-            <span className="text-[17px] leading-[23px] font-semibold">Écrire au groupe</span>
-            <span className="text-[13px] leading-[18px] text-muted-foreground">Un mot court pour toute l&apos;équipe</span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-        </Link>
-      )}
       {!isCoach && <DailyFeelingCard userId={user.id} />}
       {nextSession && nextSummary && (
         <CardSection aria-label="Prochaine séance">
@@ -111,53 +116,12 @@ async function Accueil() {
             </span>
             <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           </Link>
-          {!isCoach && <p className="text-xs leading-4 text-muted-foreground">{countsLabel(nextSummary)}</p>}
-          {isCoach ? (
-            <dl className="grid grid-cols-3 gap-2 text-center">
-              {[
-                { n: nextSummary.present, l: nextSummary.present > 1 ? "présents" : "présent" },
-                { n: nextSummary.absent, l: nextSummary.absent > 1 ? "absents" : "absent" },
-                { n: nextSummary.noAnswer, l: "sans réponse" },
-              ].map(({ n, l }) => (
-                <div key={l} className="flex flex-col rounded-[14px] bg-background py-2">
-                  <dd className="text-2xl leading-8 font-bold">{n}</dd>
-                  <dt className="text-xs leading-4 text-muted-foreground">{l}</dt>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <AttendanceButtons sessionId={nextSession.id} current={myAnswer && myAnswer !== "NO_ANSWER" ? myAnswer : null} />
-          )}
+          <p className="text-xs leading-4 text-muted-foreground">{countsLabel(nextSummary)}</p>
+          <AttendanceButtons sessionId={nextSession.id} current={myAnswer && myAnswer !== "NO_ANSWER" ? myAnswer : null} />
         </CardSection>
       )}
       {myCallup && nextMatch && (
         <CallupCard callup={myCallup} matchLine={`${dayLabel(nextMatch.date)} · ${sessionMeta(nextMatch)}`} href={`/calendrier/${nextMatch.id}`} />
-      )}
-      {isCoach && nextMatch && (
-        <Link href={`/convocations/${nextMatch.id}`} className="flex items-center gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
-          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-            <ClipboardList className="size-[30px]" />
-          </span>
-          <span className="flex grow flex-col gap-0.5">
-            <span className="text-[17px] leading-[23px] font-semibold">Convocations</span>
-            <span className="text-[13px] leading-[18px] text-muted-foreground">
-              {sessionTitle(nextMatch)} · {nextMatch.callupsPublished ? "publiées" : "à publier"}
-            </span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-        </Link>
-      )}
-      {isCoach && team && (
-        <Link href="/sante" className="flex items-center gap-3.5 rounded-[20px] bg-primary p-4 text-primary-foreground">
-          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-            <HeartPulse className="size-[30px]" />
-          </span>
-          <span className="flex grow flex-col gap-0.5">
-            <span className="text-[17px] leading-[23px] font-semibold">Santé de l&apos;équipe</span>
-            <span className="text-[13px] leading-[18px] opacity-90">Ce que tes joueurs choisissent de partager</span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 shrink-0" />
-        </Link>
       )}
       {!isCoach && (
         <CardSection>
@@ -173,18 +137,6 @@ async function Accueil() {
           </Link>
         </CardSection>
       )}
-      {isCoach && team && (
-        <Link href="/equipe/gestion/types" className="flex items-center gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
-          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-            <ChartNoAxesColumn className="size-[30px]" />
-          </span>
-          <span className="flex grow flex-col gap-0.5">
-            <span className="text-[17px] leading-[23px] font-semibold">Types de stats</span>
-            <span className="text-[13px] leading-[18px] text-muted-foreground">Ce que tu notes pendant le match</span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-        </Link>
-      )}
       {profileMode ? (
         <CardSection>
           <span className="flex flex-col gap-1">
@@ -195,7 +147,7 @@ async function Accueil() {
         </CardSection>
       ) : (
         <>
-          {(isCoach || !team) && <CardSection>
+          {!team && <CardSection>
             <Link href={teamLink.href} className="flex min-h-11 items-center justify-between gap-3">
               <span className="flex flex-col">
                 <span className="font-semibold">{teamLink.title}</span>

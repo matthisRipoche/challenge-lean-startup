@@ -35,7 +35,7 @@ async function PlayerSheetScreen({ params }: Params) {
   );
 
   return (
-    <AppShell back={{ href: "/sante", label: "Santé de l'équipe" }}>
+    <AppShell back={{ href: "/accueil", label: "Équipe" }}>
       <h1>{sheet.firstName}</h1>
 
       <CardSection>

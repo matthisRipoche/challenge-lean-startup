@@ -74,7 +74,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 |---|---|---|---|
 | EF-01 | Choisir son profil : le coach ou l'un des 12 joueurs | P1 | Pas de mot de passe. Le profil choisi est gardé jusqu'au changement. On change de profil en 2 taps maximum (utile pendant les tests) |
 | EF-02 | Données fictives chargées en base | P1 | Un seed Prisma crée l'équipe de 12 joueurs et 1 coach, avec 4 semaines de séances, stats, ressentis, présences et convocations (RG-20). Relançable pour remettre la démo à zéro |
-| EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le ressenti n'a pas d'onglet dans la barre du bas : il se donne depuis l'accueil ou la fiche de la séance. Le coach voit la prochaine séance, les présences et la santé de l'équipe |
+| EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le ressenti n'a pas d'onglet dans la barre du bas : il se donne depuis l'accueil ou la fiche de la séance. L'accueil du coach est la santé de son équipe (EF-60), suivie du message au groupe, de la prochaine séance et de ses présences, de l'effectif et des types de stats |
 | EF-05 | Choisir son équipe quand on en a plusieurs | P1 | Coach comme joueur. Sans choix mémorisé, écran de sélection. Avec une seule équipe, pas d'écran |
 | EF-06 | Changer d'équipe depuis son profil | P1 | La pastille ouvre « Mon profil » : mes équipes, créer ou rejoindre une équipe. Le nom de l'équipe affichée est en haut de chaque écran, à côté de la pastille. On en change seulement dans « Mon profil » |
 
@@ -133,7 +133,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-60 | Santé de l'équipe | P1 | Une ligne par joueur avec ce qu'il partage, sinon « non partagé » (RG-12). Les ressentis bas partagés sont mis en avant en haut de la liste (RG-13). Le coach repère un joueur en difficulté en moins de 5 s |
+| EF-60 | Santé de l'équipe | P1 | Sur l'accueil du coach : humeur moyenne, comptes « en forme », « à surveiller » et « non partagé », puis une ligne par joueur avec ce qu'il partage, sinon « non partagé » (RG-12). Les ressentis bas partagés sont mis en avant en haut de la liste (RG-13). Le coach repère un joueur en difficulté en moins de 5 s |
 | EF-61 | Fiche d'un joueur | P1 | Ses stats, ses présences, et son ressenti pour les catégories partagées |
 | EF-62 | Tendance anonyme de l'équipe | P2 | Voir RG-15 |
 | EF-63 | Le coach écrit un message au groupe | P1 | Texte court, affiché sur l'accueil des joueurs avec sa date. Le dernier message reste en haut |

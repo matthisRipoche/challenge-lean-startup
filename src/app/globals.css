@@ -38,6 +38,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-bright: var(--destructive-bright);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -62,6 +63,7 @@
 :root {
   /* Charte LUCIDD, thème clair (écrans connectés). */
   --background: #f4f1fa;
+  --destructive-bright: #ff4885;
   --foreground: #1d1d1b;
   --card: #ffffff;
   --card-foreground: #1d1d1b;

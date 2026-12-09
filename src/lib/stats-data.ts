@@ -1,13 +1,7 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-export type PlayerSession = {
-  id: string;
-  type: "MATCH" | "TRAINING";
-  date: Date;
-  opponent: string | null;
-  home: boolean | null;
-};
+import type { PlayerSession } from "@/lib/feeling-data";
 import { computeAll, rankPlayers, rankValue, type Ranked, type StatTypeInfo, type StatValue } from "@/lib/stats-compute";
 import { getMyTeam } from "@/lib/team";
 
