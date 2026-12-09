@@ -114,3 +114,13 @@ export async function saveAttendance(
   });
   return "ok";
 }
+
+// Les matchs dont la convocation est envoyée, parmi les séances demandées.
+export async function getPublishedCallupIds(sessionIds: string[]): Promise<Set<string>> {
+  if (sessionIds.length === 0) return new Set();
+  const rows = await db.teamSession.findMany({
+    where: { id: { in: sessionIds }, callupsPublishedAt: { not: null } },
+    select: { id: true },
+  });
+  return new Set(rows.map((r) => r.id));
+}

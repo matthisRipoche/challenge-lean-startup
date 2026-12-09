@@ -1,22 +1,23 @@
 import Link from "next/link";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
-import { buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { MonthCalendar } from "@/components/month-calendar";
 import { calendarHref, canAnswerAttendance, parseTeamFilter } from "@/lib/attendance";
 import { getCalendarSessions } from "@/lib/attendance-data";
-import { dayKey, monthView, parseDay } from "@/lib/calendar";
+import { dayKey, monthView, parseDay, weekView } from "@/lib/calendar";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { listMyTeams } from "@/lib/team";
 import { cn } from "@/lib/utils";
+
+import { CoachWeek } from "./coach-week";
 
 // Pastille du filtre par équipe.
 function teamPillClass(active: boolean): string {
@@ -51,7 +52,9 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
   const today = dayKey(now);
   const selected = parseDay(jour, today);
   const view = monthView(selected, today);
-  const sessions = await getCalendarSessions(filter ? teams.filter((t) => t.id === filter) : teams, view.range);
+  // Le coach lit sa semaine, le joueur son mois.
+  const week = isPlayer ? null : weekView(selected);
+  const sessions = await getCalendarSessions(filter ? teams.filter((t) => t.id === filter) : teams, (week ?? view).range);
 
   const types = new Map<string, Set<"MATCH" | "TRAINING">>();
   for (const session of sessions) {
@@ -64,7 +67,7 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
   return (
     <AppShell>
       <h1>
-        Mon <span className="accent">agenda</span>
+        {isPlayer ? "Mon" : "Ton"} <span className="accent">agenda</span>
       </h1>
 
       {severalTeams && (
@@ -77,21 +80,16 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
         </nav>
       )}
 
-      {teams.length > 0 && <MonthCalendar view={view} types={types} selected={selected} today={today} teamId={filter} />}
+      {week && teams.length > 0 && <CoachWeek week={week} sessions={sessions} teamId={filter} showTeam={severalTeams} now={now} />}
 
-      {!isPlayer && teams.length > 0 && (
-        <Link href="/calendrier/nouveau" className={buttonVariants({ size: "lg" })}>
-          <Plus aria-hidden />
-          Ajouter une séance
-        </Link>
-      )}
+      {isPlayer && teams.length > 0 && <MonthCalendar view={view} types={types} selected={selected} today={today} teamId={filter} />}
 
       {teams.length === 0 && (
         <CardSection>
           <span className="text-sm text-muted-foreground">Pas encore d&apos;équipe : le calendrier arrive avec elle.</span>
         </CardSection>
       )}
-      {teams.length > 0 && (
+      {isPlayer && teams.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-[15px] leading-[21px] font-semibold first-letter:uppercase">{selected === today ? `Aujourd’hui · ${dayTitle}` : dayTitle}</h2>
           {daySessions.length === 0 && (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dayKey, monthView, parseDay } from "@/lib/calendar";
+import { dayKey, monthView, parseDay, weekView } from "@/lib/calendar";
 
 const TODAY = "2026-12-09";
 
@@ -39,5 +39,19 @@ describe("monthView (EF-10)", () => {
     expect(monthView(TODAY, TODAY).previous).toBe("2026-11-01");
     expect(monthView(TODAY, TODAY).next).toBe("2027-01-01");
     expect(monthView("2027-01-20", TODAY).previous).toBe(TODAY);
+  });
+});
+
+describe("weekView (agenda du coach)", () => {
+  it("va du lundi au dimanche, à l'heure de Paris", () => {
+    const week = weekView("2026-12-10");
+    expect(week.label).toBe("Semaine du 7 au 13 décembre");
+    expect(week.range.start.toISOString()).toBe("2026-12-06T23:00:00.000Z");
+    expect(week.range.end.toISOString()).toBe("2026-12-13T23:00:00.000Z");
+    expect([week.previous, week.next]).toEqual(["2026-12-03", "2026-12-17"]);
+  });
+
+  it("nomme les deux mois quand la semaine est à cheval", () => {
+    expect(weekView("2027-01-03").label).toBe("Semaine du 28 décembre au 3 janvier");
   });
 });

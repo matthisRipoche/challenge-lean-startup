@@ -44,3 +44,23 @@ export function monthView(selected: string, today: string) {
     next: landing(utc(m, 1)),
   };
 }
+
+const dayNumber = new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "UTC" });
+const dayAndMonth = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
+
+// La semaine (lundi au dimanche) qui contient `selected` : agenda du coach.
+export function weekView(selected: string) {
+  const noon = new Date(`${selected}T12:00:00Z`);
+  const shift = (days: number) => new Date(noon.getTime() + days * 86_400_000);
+  const lead = (noon.getUTCDay() + 6) % 7; // lundi = 0
+  const monday = shift(-lead);
+  const sunday = shift(6 - lead);
+  const first = monday.getUTCMonth() === sunday.getUTCMonth() ? dayNumber.format(monday) : dayAndMonth.format(monday);
+  const key = (date: Date) => date.toISOString().slice(0, 10);
+  return {
+    label: `Semaine du ${first} au ${dayAndMonth.format(sunday)}`,
+    range: { start: parisToDate(key(monday), "00:00")!, end: parisToDate(key(shift(7 - lead)), "00:00")! },
+    previous: key(shift(-7)),
+    next: key(shift(7)),
+  };
+}
