@@ -30,12 +30,12 @@ Une séance créée par erreur ne peut pas être supprimée depuis l'appli.
 | [ ] | Coach | S'inscrire, créer une équipe | Un code d'invitation s'affiche |
 | [ ] | Joueur | S'inscrire, rejoindre avec le code | Il apparaît dans l'effectif |
 | [ ] | Les deux | Se déconnecter, se reconnecter | Retour sur l'accueil |
-| [ ] | Coach | Calendrier → « Ajouter une séance » (entraînement puis match) | La séance apparaît dans le calendrier |
+| [ ] | Coach | Agenda → « Ajouter une séance » (entraînement puis match) | La séance apparaît dans l’agenda |
 | [ ] | Joueur | Ressenti → écran d'accord | Case non précochée, puis le suivi s'ouvre |
 | [ ] | Joueur | Ressenti du jour, avec note vocale, puis le modifier | En **moins de 30 s** (**micro à vérifier sur iPhone**) |
-| [ ] | Joueur | Calendrier → présent / absent | La réponse est enregistrée |
+| [ ] | Joueur | Agenda → présent / absent | La réponse est enregistrée |
 | [ ] | Coach | Convocations, saisie des stats, avis d'après-match | Convocations et stats visibles chez le joueur |
-| [ ] | Coach | Santé de l'équipe, chronométré | Le joueur en difficulté est nommé en **moins de 5 s** |
+| [ ] | Coach | Accueil (forme de l’équipe), chronométré | Le joueur en difficulté est nommé en **moins de 5 s** |
 | [ ] | Coach | Vidéo d'un match passé : droit à l'image, import d'un clip court | Lecture, pause, retour de 5 s |
 | [ ] | Joueur | Réglages → « Retirer et effacer » (sur un compte d'essai) | Ressentis effacés, coach : « non partagé » |
 | [ ] | Coach | Créer une 2e équipe depuis « Mon profil » | Les deux équipes sont listées |
@@ -45,7 +45,7 @@ Une séance créée par erreur ne peut pas être supprimée depuis l'appli.
 | [ ] | Coach | « Écrire au groupe » | Le message s'affiche chez le joueur |
 | [ ] | Coach | Jeu → ajouter une image ou un PDF | Visible chez le joueur |
 | [ ] | Joueur | Réglages → partage | Les interrupteurs répondent |
-| [ ] | Joueur | Aide | 3114, médecin traitant, Mon soutien psy |
+| [ ] | Joueur | Profil → « Si ça ne va pas » | 3114, médecin traitant, Mon soutien psy |
 
 ## 4. Pendant les tests (3 joueurs, 2 coachs)
 
