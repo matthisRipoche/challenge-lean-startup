@@ -6,6 +6,7 @@ import { BottomNavLinks, type NavItem } from "./bottom-nav-links";
 const PLAYER_ITEMS: NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: "home" },
   { href: "/ressenti", label: "Ressenti", icon: "feeling" },
+  { href: "/stats", label: "Stats", icon: "stats" },
   { href: "/calendrier", label: "Calendrier", icon: "calendar" },
   { href: "/reglages", label: "Réglages", icon: "settings" },
 ];
@@ -13,6 +14,7 @@ const COACH_ITEMS: NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: "home" },
   { href: "/sante", label: "Santé", icon: "health" },
   { href: "/calendrier", label: "Calendrier", icon: "calendar" },
+  { href: "/stats/equipe", label: "Stats", icon: "stats" },
 ];
 
 // Barre du bas, fixée. Lit le profil : à placer dans un <Suspense>.

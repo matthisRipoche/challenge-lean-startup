@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, HeartPulse, House, Settings, Smile } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, HeartPulse, House, Settings, Smile } from "lucide-react";
 
-const ICONS = { home: House, feeling: Smile, calendar: CalendarDays, settings: Settings, health: HeartPulse };
+const ICONS = { home: House, feeling: Smile, calendar: CalendarDays, settings: Settings, health: HeartPulse, stats: ChartNoAxesColumn };
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
 
