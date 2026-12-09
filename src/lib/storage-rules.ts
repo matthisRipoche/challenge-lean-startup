@@ -1,6 +1,6 @@
 // Règles du stockage de fichiers : pures, sans accès réseau ni disque. Importées par le serveur et par le client.
 
-export type FileKind = "systeme" | "voix" | "video";
+export type FileKind = "systeme" | "voix" | "video" | "photo";
 export type UploadTarget = { key: string; url: string; method: "PUT"; headers: Record<string, string> };
 
 const MB = 1024 * 1024;
@@ -9,6 +9,8 @@ const MB = 1024 * 1024;
 const FILE_RULES: Record<FileKind, { types: Record<string, string>; maxBytes: number }> = {
   systeme: { types: { "image/png": "png", "image/jpeg": "jpg", "application/pdf": "pdf" }, maxBytes: 10 * MB },
   voix: { types: { "audio/webm": "webm", "audio/mp4": "m4a", "audio/mpeg": "mp3" }, maxBytes: 2 * MB },
+  // Photo de profil : recadrée et réduite par le navigateur avant l'envoi. Rangée sous l'id du compte, pas d'une équipe.
+  photo: { types: { "image/jpeg": "jpg" }, maxBytes: 1 * MB },
   video: { types: { "video/mp4": "mp4", "video/quicktime": "mov" }, maxBytes: 500 * MB },
 };
 

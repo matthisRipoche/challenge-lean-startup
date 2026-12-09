@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/avatar";
 import Link from "next/link";
 import { ChevronRight, ClipboardList, PenLine, Video } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -108,9 +109,7 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
         <ul className="flex flex-col rounded-[18px] bg-card px-3.5 py-1">
           {summary.rows.map((row) => (
             <li key={row.playerId} className="flex min-h-[52px] items-center gap-3 border-b border-border last:border-b-0">
-              <span aria-hidden className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-background text-xs font-bold">
-                {row.firstName.charAt(0)}
-              </span>
+              <Avatar userId={row.playerId} name={row.firstName} className="size-[30px] bg-background text-xs" />
               <span className="grow text-[15px] leading-[21px] font-medium">{row.firstName}</span>
               <StatusChip status={row.status} />
             </li>

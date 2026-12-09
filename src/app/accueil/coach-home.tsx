@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/avatar";
 import Link from "next/link";
 import { ChevronRight, Megaphone } from "lucide-react";
 
@@ -170,9 +171,7 @@ export async function CoachHome({ teamId, firstName, effectifHref }: { teamId: s
               return (
                 <li key={row.playerId}>
                   <Link href={`/sante/${row.playerId}`} className="flex min-h-14 items-center gap-3">
-                    <span aria-hidden className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-background text-xs font-bold">
-                      {row.firstName.charAt(0)}
-                    </span>
+                    <Avatar userId={row.playerId} name={row.firstName} className="size-[30px] bg-background text-xs" />
                     <span className={`grow text-[15px] font-medium ${mood ? "" : "text-muted-foreground"}`}>{row.firstName}</span>
                     {mood ? (
                       <span className={`flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-[11px] font-semibold ${mood >= 4 ? "bg-[#f2ffd0] text-[#3d5200]" : "bg-muted text-muted-foreground"}`}>

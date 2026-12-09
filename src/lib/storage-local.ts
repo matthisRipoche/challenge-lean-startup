@@ -13,7 +13,7 @@ import { keyBelongsTo, type FileKind } from "@/lib/storage-rules";
 // valable 5 minutes. Rien n'est journalisé ici (ni clé, ni URL).
 const TTL_SECONDS = 300;
 const DEV_SECRET = "lucidd-dev-storage-secret-ne-pas-utiliser-en-production";
-const KEY_PATTERN = /^(systeme|voix|video)\/([A-Za-z0-9_-]+)\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.([a-z0-9]+)$/;
+const KEY_PATTERN = /^(systeme|voix|video|photo)\/([A-Za-z0-9_-]+)\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.([a-z0-9]+)$/;
 
 type Method = "PUT" | "GET";
 

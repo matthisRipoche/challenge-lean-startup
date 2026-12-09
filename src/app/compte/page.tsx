@@ -5,13 +5,17 @@ import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
+import { Avatar } from "@/components/avatar";
 import { TeamPicker } from "@/components/team-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { getAuthMode } from "@/lib/auth-mode";
+import { getPhotoKey } from "@/lib/photo-data";
 import { requireAccess } from "@/lib/session";
 import { getSharing, SHARING_CATEGORIES, SHARING_LABELS } from "@/lib/sharing";
 import { getChosenTeam, listMyTeams } from "@/lib/team";
+
+import { PhotoForm } from "./photo-form";
 
 export default function ComptePage() {
   return (
@@ -32,12 +36,11 @@ async function Compte() {
   return (
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <div className="flex items-center gap-3.5">
-        <span
-          aria-hidden
-          className={`flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold ${isCoach ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
-        >
-          {user.name.charAt(0)}
-        </span>
+        <Avatar
+          userId={user.id}
+          name={user.name}
+          className={`size-16 text-2xl ${isCoach ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+        />
         <div className="flex flex-col">
           <h1>{user.name}</h1>
           <p className="text-sm text-muted-foreground">
@@ -46,6 +49,8 @@ async function Compte() {
           </p>
         </div>
       </div>
+
+      <PhotoForm hasPhoto={(await getPhotoKey(user.id)) !== null} />
 
       {!isCoach && current && <WhoSeesWhat userId={user.id} teamId={current.id} />}
 

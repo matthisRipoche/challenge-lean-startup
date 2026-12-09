@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/avatar";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -45,12 +46,11 @@ async function PlayerSheetScreen({ params }: Params) {
   return (
     <AppShell back={{ href: "/accueil", label: "Équipe" }}>
       <div className="flex items-center gap-3.5">
-        <span
-          aria-hidden
-          className={`flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold ${low ? "bg-destructive-bright text-white" : "bg-primary text-primary-foreground"}`}
-        >
-          {sheet.firstName.charAt(0)}
-        </span>
+        <Avatar
+          userId={sheet.playerId}
+          name={sheet.firstName}
+          className={`size-16 text-2xl ${low ? "bg-destructive-bright text-white" : "bg-primary text-primary-foreground"}`}
+        />
         <div className="flex flex-col items-start gap-1">
           <h1>{sheet.firstName}</h1>
           {low && <span className="rounded-full bg-[#ffe3ec] px-2.5 py-1 text-[11px] font-semibold text-[#a3123f]">À surveiller</span>}
