@@ -11,6 +11,7 @@ import { getStatTypeForCoach, isStatTypeUsed, isUniqueViolation, regenerateInvit
 import { statTypeCreateSchema, statTypeUpdateSchema } from "@/lib/team-schemas";
 
 const GESTION = "/equipe/gestion";
+const TYPES = "/equipe/gestion/types";
 const TAKEN = "Ce nom ou ce code existe déjà, même parmi les types archivés.";
 
 export async function createStatTypeAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -33,15 +34,15 @@ export async function createStatTypeAction(_prev: FormState, formData: FormData)
     if (isUniqueViolation(error)) return { message: TAKEN, values };
     throw error;
   }
-  revalidatePath(GESTION);
-  redirect(GESTION);
+  revalidatePath(TYPES);
+  redirect(TYPES);
 }
 
 // Le mode n'est jamais lu ici : il ne change pas (RG-08).
 export async function updateStatTypeAction(statTypeId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const { team } = await requireCoachTeam();
   const statType = await getStatTypeForCoach(team.id, statTypeId);
-  if (!statType) redirect(GESTION);
+  if (!statType) redirect(TYPES);
 
   const values = { name: String(formData.get("name") ?? ""), code: String(formData.get("code") ?? "") };
   const parsed = statTypeUpdateSchema.safeParse(values);
@@ -56,8 +57,8 @@ export async function updateStatTypeAction(statTypeId: string, _prev: FormState,
     if (isUniqueViolation(error)) return { message: TAKEN, values };
     throw error;
   }
-  revalidatePath(GESTION);
-  redirect(GESTION);
+  revalidatePath(TYPES);
+  redirect(TYPES);
 }
 
 export async function moveStatTypeAction(statTypeId: string, direction: "up" | "down"): Promise<void> {
@@ -71,7 +72,7 @@ export async function moveStatTypeAction(statTypeId: string, direction: "up" | "
   const updates = moveStatType(active, statTypeId, direction);
   if (updates.length === 0) return;
   await db.$transaction(updates.map((u) => db.statType.update({ where: { id: u.id }, data: { position: u.position } })));
-  revalidatePath(GESTION);
+  revalidatePath(TYPES);
 }
 
 export async function archiveStatTypeAction(statTypeId: string, archived: boolean): Promise<void> {
@@ -86,20 +87,20 @@ export async function archiveStatTypeAction(statTypeId: string, archived: boolea
     where: { id: statType.id },
     data: archived ? { archived: true } : { archived: false, position: (last?._max.position ?? -1) + 1 },
   });
-  revalidatePath(GESTION);
+  revalidatePath(TYPES);
 }
 
 // RG-08 : un type utilisé ne se supprime pas, il s'archive.
 export async function deleteStatTypeAction(statTypeId: string): Promise<FormState> {
   const { team } = await requireCoachTeam();
   const statType = await getStatTypeForCoach(team.id, statTypeId);
-  if (!statType) redirect(GESTION);
+  if (!statType) redirect(TYPES);
   if (await isStatTypeUsed(statType.id)) {
     return { message: "Ce type a déjà servi : tu peux l'archiver, pas le supprimer." };
   }
   await db.statType.delete({ where: { id: statType.id } });
-  revalidatePath(GESTION);
-  redirect(GESTION);
+  revalidatePath(TYPES);
+  redirect(TYPES);
 }
 
 // EF-12

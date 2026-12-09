@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, ClipboardList, HeartPulse, Lock, Megaphone, Smile } from "lucide-react";
+import { ChartNoAxesColumn, ChevronRight, ClipboardList, HeartPulse, Lock, Megaphone, Smile } from "lucide-react";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/connexion/actions";
@@ -197,6 +197,18 @@ async function Accueil() {
             <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         </CardSection>
+      )}
+      {isCoach && team && (
+        <Link href="/equipe/gestion/types" className="flex items-center gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
+          <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+            <ChartNoAxesColumn className="size-[30px]" />
+          </span>
+          <span className="flex grow flex-col gap-0.5">
+            <span className="text-[17px] leading-[23px] font-semibold">Types de stats</span>
+            <span className="text-[13px] leading-[18px] text-muted-foreground">Ce que tu notes pendant le match</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
       )}
       {profileMode ? (
         <CardSection>
