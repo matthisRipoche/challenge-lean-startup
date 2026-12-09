@@ -104,7 +104,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-31 | Le coach corrige une stat saisie | P1 | Les totaux sont recalculés immédiatement |
 | EF-32 | Le joueur voit ses stats par match | P1 | Pour chaque type : % de réussite avec le nombre de tentatives (RG-02) |
 | EF-33 | Le joueur voit son évolution sur les 4 semaines | P1 | Tableau ou courbe simple par type de stat |
-| EF-34 | Voir les stats de l'équipe | P1 | % de réussite de l'équipe par match, et classement des joueurs par type |
+| EF-34 | Voir les stats de l'équipe | P1 | % de réussite de l'équipe par match, et classement des joueurs par type. Le coach voit tous les matchs créés et en ouvre un (stats, saisie, vidéo) une fois la convocation envoyée |
 
 ### 4.5 Vidéo
 

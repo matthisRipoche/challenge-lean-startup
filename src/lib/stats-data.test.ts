@@ -107,6 +107,12 @@ describe("getMyStats", () => {
 });
 
 describe("getTeamStats", () => {
+  it("le coach voit tous les matchs créés, même sans stat, avec l'état de la convocation", async () => {
+    state.sessions.push({ ...base, id: "m3", date: new Date("2026-12-20"), entryDoneAt: null, callupsPublishedAt: null });
+    const data = await getTeamStats("coach", true);
+    expect(data!.matches.map((m) => [m.session.id, m.sent])).toEqual([["m1", true], ["m2", false], ["m3", false]]);
+  });
+
   it("joueur : totaux d'équipe, aucun classement nominatif", async () => {
     const data = await getTeamStats("A", false);
     expect(data!.rankings).toBeNull();

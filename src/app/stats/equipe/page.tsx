@@ -43,24 +43,40 @@ async function TeamStats() {
         <EmptyStats />
       ) : (
         <>
-          {[...data.matches].reverse().map((m) => (
-            <Link key={m.session.id} href={`/stats/match/${m.session.id}`} className="flex flex-col gap-2.5 rounded-2xl bg-card p-4">
-              <span className="flex items-center justify-between gap-3">
-                <span className="text-xs text-muted-foreground first-letter:uppercase">{dayLabel(m.session.date)}</span>
-                {data.isCoach && (
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${m.done ? "bg-[#f2ffd0] text-[#3d5200]" : "bg-[#ffe3ec] text-[#a3123f]"}`}>
-                    {m.done ? "Complet" : "À compléter"}
+          {[...data.matches].reverse().map((m) => {
+            // Côté coach, un match ne s'ouvre qu'une fois la convocation envoyée.
+            const locked = data.isCoach && !m.sent;
+            const badge = locked
+              ? { text: "À convoquer", style: "bg-muted text-muted-foreground" }
+              : m.done
+                ? { text: "Complet", style: "bg-[#f2ffd0] text-[#3d5200]" }
+                : { text: "À compléter", style: "bg-[#ffe3ec] text-[#a3123f]" };
+            const body = (
+              <>
+                <span className="flex items-center justify-between gap-3">
+                  <span className="text-xs text-muted-foreground first-letter:uppercase">{dayLabel(m.session.date)}</span>
+                  {data.isCoach && <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge.style}`}>{badge.text}</span>}
+                </span>
+                <span className="text-base font-bold">{sessionTitle(m.session)}</span>
+                {progress ? (
+                  <span className="text-[13px] text-muted-foreground">
+                    {locked ? "Envoie la convocation pour saisir les stats" : progressLine(progress.get(m.session.id), m.done)}
                   </span>
+                ) : (
+                  <StatTiles types={data.types} values={m.values} />
                 )}
-              </span>
-              <span className="text-base font-bold">{sessionTitle(m.session)}</span>
-              {progress ? (
-                <span className="text-[13px] text-muted-foreground">{progressLine(progress.get(m.session.id), m.done)}</span>
-              ) : (
-                <StatTiles types={data.types} values={m.values} />
-              )}
-            </Link>
-          ))}
+              </>
+            );
+            return locked ? (
+              <div key={m.session.id} className="flex flex-col gap-2.5 rounded-2xl bg-card/60 p-4">
+                {body}
+              </div>
+            ) : (
+              <Link key={m.session.id} href={`/stats/match/${m.session.id}`} className="flex flex-col gap-2.5 rounded-2xl bg-card p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring">
+                {body}
+              </Link>
+            );
+          })}
           {data.rankings && (
             <>
               <h2 className="text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase">Classement des joueurs</h2>

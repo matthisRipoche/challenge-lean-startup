@@ -1,6 +1,6 @@
 import { Avatar } from "@/components/avatar";
 import Link from "next/link";
-import { ChevronRight, ClipboardList, PenLine, Video } from "lucide-react";
+import { ChevronRight, ClipboardList } from "lucide-react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -67,22 +67,6 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
         <Link href={`/convocations/${session.id}`} className="flex min-h-11 items-center gap-3 rounded-[20px] bg-primary p-4 text-primary-foreground">
           <ClipboardList aria-hidden className="size-6 shrink-0" />
           <span className="grow text-[15px] leading-[21px] font-semibold">Convoquer les joueurs</span>
-          <ChevronRight aria-hidden className="size-5 shrink-0" />
-        </Link>
-      )}
-
-      {user.role === "COACH" && isMatch && (
-        <Link href={`/saisie/${session.id}`} className="flex min-h-11 items-center gap-3 rounded-[20px] bg-primary p-4 text-primary-foreground">
-          <PenLine aria-hidden className="size-6 shrink-0" />
-          <span className="grow text-[15px] leading-[21px] font-semibold">Saisir les stats</span>
-          <ChevronRight aria-hidden className="size-5 shrink-0" />
-        </Link>
-      )}
-
-      {user.role === "COACH" && isMatch && !open && (
-        <Link href={`/video/${session.id}`} className="flex min-h-11 items-center gap-3 rounded-[20px] bg-card p-4">
-          <Video aria-hidden className="size-6 shrink-0 text-primary" />
-          <span className="grow text-[15px] leading-[21px] font-semibold">Vidéo du match</span>
           <ChevronRight aria-hidden className="size-5 shrink-0" />
         </Link>
       )}
