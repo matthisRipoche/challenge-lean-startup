@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -35,6 +36,9 @@ async function Saisie({ params }: { params: PageProps<"/saisie/[sessionId]">["pa
         <h1 className="text-2xl leading-8">{sessionTitle(session)}</h1>
         <span className="text-[13px] leading-[18px] opacity-80">{sessionMeta(session)}</span>
       </header>
+      <Link href={`/video/${session.id}`} className="flex min-h-11 items-center justify-center text-sm font-semibold text-link hover:text-link-hover">
+        Vidéo du match
+      </Link>
       <EntryClient
         sessionId={session.id}
         done={session.entryDone}

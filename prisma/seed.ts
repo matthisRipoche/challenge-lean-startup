@@ -50,6 +50,7 @@ async function main() {
         await tx.teamMessage.create({ data: data.message });
         await tx.playSystem.createMany({ data: data.playSystems });
         await tx.coachMatchReview.createMany({ data: data.coachReviews });
+        await tx.video.createMany({ data: data.videos });
       },
       { timeout: 60_000 },
     );

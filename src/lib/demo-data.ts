@@ -102,6 +102,7 @@ export type DemoData = {
   statActions: DemoStatAction[];
   message: DemoMessage;
   playSystems: DemoPlaySystem[];
+  videos: { id: string; sessionId: string; fileKey: string; imageRightConfirmedAt: Date; importedAt: Date }[];
   coachReviews: DemoCoachReview[];
 };
 
@@ -484,7 +485,19 @@ export function buildDemoData(now: Date): DemoData {
     },
   ];
 
+  // EF-42 : un clip fictif joint au dernier match joué (public/demo/, jamais envoyé au stockage).
+  const videos = [
+    {
+      id: "demo-video-1",
+      sessionId: lastMatch.id,
+      fileKey: "demo/match-demo.mp4",
+      imageRightConfirmedAt: new Date(lastMatch.date.getTime() + 4 * HOUR),
+      importedAt: new Date(lastMatch.date.getTime() + 4 * HOUR),
+    },
+  ];
+
   return {
+    videos,
     users,
     team,
     members,
