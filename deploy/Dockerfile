@@ -13,7 +13,8 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json package-lock.json prisma.config.ts ./
 COPY prisma ./prisma
-RUN npm ci
+# Sans le cache npm : il alourdit l'image « migrate » sur le disque du VPS.
+RUN npm ci && npm cache clean --force
 
 FROM deps AS builder
 COPY . .
