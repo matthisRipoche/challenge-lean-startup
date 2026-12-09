@@ -115,12 +115,12 @@ export async function saveAttendance(
   return "ok";
 }
 
-// Les matchs dont la convocation est envoyée, parmi les séances demandées.
-export async function getPublishedCallupIds(sessionIds: string[]): Promise<Set<string>> {
-  if (sessionIds.length === 0) return new Set();
+// Les matchs dont la convocation est envoyée, avec les joueurs retenus.
+export async function getPublishedCallups(sessionIds: string[]): Promise<Map<string, string[]>> {
+  if (sessionIds.length === 0) return new Map();
   const rows = await db.teamSession.findMany({
     where: { id: { in: sessionIds }, callupsPublishedAt: { not: null } },
-    select: { id: true },
+    select: { id: true, callups: { where: { selected: true }, select: { playerId: true } } },
   });
-  return new Set(rows.map((r) => r.id));
+  return new Map(rows.map((r) => [r.id, r.callups.map((c) => c.playerId)]));
 }
