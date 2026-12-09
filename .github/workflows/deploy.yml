@@ -1,7 +1,11 @@
 name: Déployer
 
-# Déclenchement manuel uniquement. Le déploiement automatique de main est l'issue #10.
+# Déploiement automatique de main quand la CI réussit (issue #10), ou à la main.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -15,12 +19,18 @@ permissions:
 jobs:
   deployer:
     name: Construire et déployer sur le VPS
-    if: github.ref == 'refs/heads/main'
+    # Pas de déploiement si la CI a échoué, ni pour une pull request.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
 
     env:
+      # Le commit validé par la CI (pour workflow_run, GITHUB_SHA est le dernier de main)
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       DOMAIN: ${{ vars.DOMAIN }}
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_USER: ${{ secrets.SSH_USER }}
@@ -28,6 +38,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
 
       - name: Vérifier la configuration
         env:
@@ -47,13 +59,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
-          echo "APP_IMAGE=$repo/app:$GITHUB_SHA" >> "$GITHUB_ENV"
-          echo "MIGRATE_IMAGE=$repo/migrate:$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "APP_IMAGE=$repo/app:$DEPLOY_SHA" >> "$GITHUB_ENV"
+          echo "MIGRATE_IMAGE=$repo/migrate:$DEPLOY_SHA" >> "$GITHUB_ENV"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f deploy/Dockerfile -t "$repo/app:$GITHUB_SHA" .
-          docker build -f deploy/Dockerfile --target migrate -t "$repo/migrate:$GITHUB_SHA" .
-          docker push "$repo/app:$GITHUB_SHA"
-          docker push "$repo/migrate:$GITHUB_SHA"
+          docker build -f deploy/Dockerfile -t "$repo/app:$DEPLOY_SHA" .
+          docker build -f deploy/Dockerfile --target migrate -t "$repo/migrate:$DEPLOY_SHA" .
+          docker push "$repo/app:$DEPLOY_SHA"
+          docker push "$repo/migrate:$DEPLOY_SHA"
 
       - name: Préparer la connexion SSH
         env:

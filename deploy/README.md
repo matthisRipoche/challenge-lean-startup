@@ -32,7 +32,7 @@ La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. 
 
 ## Déployer
 
-GitHub → **Actions → Déployer → Run workflow** sur `main` (ou `gh workflow run deploy.yml`).
+Le déploiement part tout seul à chaque push sur `main`, une fois la CI réussie. Pour relancer à la main : GitHub → **Actions → Déployer → Run workflow** sur `main` (ou `gh workflow run deploy.yml`).
 
 Le workflow construit les images, les publie sur GitHub Container Registry, copie la configuration sur le VPS, applique les migrations, démarre l'appli et vérifie `https://<domaine>/api/health`.
 
