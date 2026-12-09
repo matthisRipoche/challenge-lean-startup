@@ -97,8 +97,6 @@ async function PlayerSheetScreen({ params }: Params) {
           </ul>
         )}
       </CardSection>
-
-      <p className="text-center text-xs leading-[17px] text-muted-foreground">Stats et présences : à venir.</p>
     </AppShell>
   );
 }
