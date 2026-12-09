@@ -43,7 +43,7 @@ Une séance créée par erreur ne peut pas être supprimée depuis l'appli.
 | [ ] | Les deux | Rouvrir l'appli dans un navigateur neuf | L'écran « Quelle équipe ? » s'affiche |
 | [ ] | Coach | Types de stats : ajouter, renommer, archiver | La liste suit |
 | [ ] | Coach | « Écrire au groupe » | Le message s'affiche chez le joueur |
-| [ ] | Coach | Calendrier → un match → ajouter un système (image ou PDF) | Visible chez le joueur |
+| [ ] | Coach | Jeu → ajouter une image ou un PDF | Visible chez le joueur |
 | [ ] | Joueur | Réglages → partage | Les interrupteurs répondent |
 | [ ] | Joueur | Aide | 3114, médecin traitant, Mon soutien psy |
 

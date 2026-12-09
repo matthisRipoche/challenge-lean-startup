@@ -61,7 +61,7 @@
 
 :root {
   /* Charte LUCIDD, thème clair (écrans connectés). */
-  --background: #f5f4f8;
+  --background: #f4f1fa;
   --foreground: #1d1d1b;
   --card: #ffffff;
   --card-foreground: #1d1d1b;
@@ -108,26 +108,29 @@
   --sidebar-ring: #7f3cee;
 }
 
-/* Écrans d'authentification : thème sombre de la charte, appliqué par la classe .auth. */
+/* Écrans d'authentification : dégradé violet de la maquette, appliqué par la classe .auth. */
 .auth {
   color-scheme: dark;
-  --background: #1d1d1b;
+  background-image: linear-gradient(165deg, #5a1fd1 0%, #7f3cee 100%);
+  --background: #6a2de0;
   --foreground: #ffffff;
-  --card: #2b2b29;
+  --card: rgb(23 23 23 / 0.22);
   --card-foreground: #ffffff;
-  --muted: #2b2b29;
-  --muted-foreground: #d6d6dc;
-  --accent: #2b2b29;
+  --muted: rgb(23 23 23 / 0.22);
+  --muted-foreground: #ede4fd;
+  --accent: rgb(23 23 23 / 0.22);
   --accent-foreground: #ffffff;
-  --destructive: #ff4885;
-  --border: #4a4a48;
-  --input: #4a4a48;
+  --primary: #ffffff;
+  --primary-foreground: #5a1fd1;
+  --destructive: #ffe3ec;
+  --border: rgb(255 255 255 / 0.3);
+  --input: rgb(255 255 255 / 0.45);
   --ring: #c6ff34;
-  --placeholder: #8e8e96;
+  --placeholder: #d9c7fb;
   --link: #c6ff34;
   --link-hover: #ffffff;
-  --disabled: #3a3a38;
-  --disabled-foreground: #b4b4bc;
+  --disabled: rgb(23 23 23 / 0.3);
+  --disabled-foreground: #d9c7fb;
 }
 
 .dark {
@@ -177,4 +180,18 @@
   h1 {
     @apply text-[26px]/[34px] font-bold italic;
   }
+}
+
+/* Le mot manuscrit d'un titre : « Mes <span class="accent">stats</span> ». */
+.accent {
+  font-family: var(--font-ratticus), cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.25em;
+  line-height: 0.8;
+  padding: 0 0.06em;
+  color: var(--primary);
+}
+.auth .accent {
+  color: var(--secondary);
 }

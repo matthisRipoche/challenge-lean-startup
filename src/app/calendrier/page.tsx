@@ -63,7 +63,9 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
 
   return (
     <AppShell>
-      <h1>Calendrier</h1>
+      <h1>
+        Mon <span className="accent">agenda</span>
+      </h1>
 
       {severalTeams && (
         <nav aria-label="Filtrer par équipe" className="flex flex-wrap gap-2">

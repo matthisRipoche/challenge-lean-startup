@@ -1,10 +1,17 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ChevronRight, Presentation } from "lucide-react";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { RosterGrid } from "@/components/roster-grid";
 import { CardSection } from "@/components/ui/card-section";
-import { sportLabel } from "@/lib/stat-templates";
+import { sessionTitle } from "@/lib/feeling";
+import { dayLabel, messageDateLabel } from "@/lib/format";
+import { listPlaySystems } from "@/lib/play-systems-data";
+import { formatStat } from "@/lib/stats-compute";
+import { getTeamStats } from "@/lib/stats-data";
+import { getLatestMessage } from "@/lib/team-message-data";
 import { requireAccess } from "@/lib/session";
 import { getMyTeam, getRoster } from "@/lib/team";
 
@@ -26,14 +33,85 @@ async function Equipe() {
   if (team && user.role === "COACH") redirect("/equipe/gestion");
 
   if (team) {
-    const roster = await getRoster(team.id);
+    const [roster, stats, message, systems] = await Promise.all([
+      getRoster(team.id),
+      getTeamStats(user.id, false),
+      getLatestMessage(team.id),
+      listPlaySystems(team.id),
+    ]);
+    const last = stats?.matches.at(-1);
+    const rates = last ? stats!.types.filter((type) => type.mode === "SUCCESS") : [];
     return (
-      <AppShell back={{ href: "/accueil", label: "Accueil" }}>
+      <AppShell>
         <div className="flex flex-col gap-1">
-          <h1>Effectif de l&apos;équipe</h1>
-          <p className="text-sm text-muted-foreground">{sportLabel(team.sport)}</p>
+          <h1>
+            Mon <span className="accent">équipe</span>
+          </h1>
+          <p className="text-sm text-muted-foreground">Les stats de l&apos;équipe et le message de ton coach.</p>
         </div>
-        <RosterGrid roster={roster} />
+
+        <section aria-label="Dernier match" className="flex flex-col gap-3 rounded-2xl bg-foreground p-4 text-background">
+          {last ? (
+            <>
+              <span className="text-xs font-semibold tracking-[0.04em] text-secondary uppercase">Dernier match · {dayLabel(last.session.date)}</span>
+              <Link href={`/stats/match/${last.session.id}`} className="text-xl font-bold italic">
+                {sessionTitle(last.session)}
+              </Link>
+              <dl className="grid grid-cols-3 gap-2 text-center">
+                {rates.map((type) => (
+                  <div key={type.id} className="flex flex-col-reverse rounded-xl bg-white/10 px-1 py-2">
+                    <dt className="text-xs text-input">{type.name}</dt>
+                    {/* Le pourcentage seul dans la tuile : le détail est sur la page du match. */}
+                    <dd className="text-lg font-bold text-secondary">{formatStat(last.values[type.id]).split(" (")[0].replace("Pas de tentative", "–")}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <p className="text-sm">Les stats arrivent après ton premier match.</p>
+          )}
+          {message && (
+            <Link href="/groupe" className="flex flex-col gap-1 rounded-xl bg-white/10 p-3">
+              <span className="text-sm leading-[21px] whitespace-pre-line">{message.body}</span>
+              <span className="text-xs text-input">Message du coach · {messageDateLabel(message.createdAt)}</span>
+            </Link>
+          )}
+        </section>
+
+        <section aria-labelledby="systemes" className="flex flex-col gap-2">
+          <h2 id="systemes" className="text-[13px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            Systèmes de jeu
+          </h2>
+          {systems.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Pas encore de système de jeu.</p>
+          ) : (
+            <CardSection className="gap-0 py-1">
+              <ul className="flex flex-col divide-y divide-border">
+                {systems.map((system) => (
+                  <li key={system.id}>
+                    <Link href={`/systemes/${system.id}`} className="flex min-h-14 items-center gap-3">
+                      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <Presentation className="size-5" />
+                      </span>
+                      <span className="flex grow flex-col">
+                        <span className="text-[15px] font-semibold">{system.title}</span>
+                        <span className="text-xs text-muted-foreground">{messageDateLabel(system.createdAt)}</span>
+                      </span>
+                      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </CardSection>
+          )}
+        </section>
+
+        <section aria-labelledby="effectif" className="flex flex-col gap-2">
+          <h2 id="effectif" className="text-[13px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            Effectif de l&apos;équipe
+          </h2>
+          <RosterGrid roster={roster} />
+        </section>
       </AppShell>
     );
   }

@@ -22,7 +22,9 @@ async function TeamStats() {
 
   return (
     <AppShell back={user.role === "COACH" ? undefined : { href: "/stats", label: "Mes stats" }}>
-      <h1>Stats de l&apos;équipe</h1>
+      <h1>
+        Les <span className="accent">stats</span>
+      </h1>
       {!data || data.matches.length === 0 ? (
         <EmptyStats />
       ) : (

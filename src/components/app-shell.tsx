@@ -13,24 +13,27 @@ export function AppShell({ back, children }: { back?: { href: string; label: str
   return (
     <main className="flex flex-1 flex-col bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-5 pb-28">
-        <header className="flex flex-col gap-3">
-          <div className="flex h-11 items-center justify-between gap-3">
+        <header className="flex h-11 items-center justify-between gap-3">
+          {back ? (
+            <Link href={back.href} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full text-[15px] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring">
+              <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-card shadow-[0_6px_16px_rgba(90,31,209,.08)]">
+                <ChevronLeft className="size-5" />
+              </span>
+              {back.label}
+            </Link>
+          ) : (
             <Image src="/brand/logo-couleur.svg" alt="LUCIDD" width={96} height={21} unoptimized className="h-auto w-24" />
-            <div className="flex min-w-0 items-center gap-2">
-              <Suspense>
-                <TeamName />
-              </Suspense>
+          )}
+          <div className="flex min-w-0 items-center gap-2">
+            <Suspense>
+              <TeamName />
+            </Suspense>
+            {!back && (
               <Suspense fallback={<span className="size-11" />}>
                 <ProfileBadge />
               </Suspense>
-            </div>
+            )}
           </div>
-          {back && (
-            <Link href={back.href} className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-link hover:text-link-hover">
-              <ChevronLeft aria-hidden className="size-4" />
-              {back.label}
-            </Link>
-          )}
         </header>
         {children}
       </div>

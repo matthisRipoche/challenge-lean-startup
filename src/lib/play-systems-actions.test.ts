@@ -29,21 +29,14 @@ vi.mock("@/lib/db", () => ({
     teamMember: {
       findMany: async () => (h.state.teamId ? [{ team: { id: h.state.teamId } }] : []),
     },
-    // m1 : match de t1, e1 : entraînement de t1, m2 : match d'une équipe dont le coach n'est pas membre.
-    teamSession: {
-      findFirst: async ({ where }: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-        const sessions = [{ id: "m1", teamId: "t1", type: "MATCH" }, { id: "e1", teamId: "t1", type: "TRAINING" }, { id: "m2", teamId: "t2", type: "MATCH" }];
-        return sessions.find((s) => s.id === where.id && where.teamId.in.includes(s.teamId)) ?? null;
-      },
-    },
     playSystem: {
       findMany: async ({ where, orderBy, select }: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-        const rows = h.state.rows.filter((r) => r.teamId === where.teamId && r.sessionId === where.sessionId);
+        const rows = h.state.rows.filter((r) => r.teamId === where.teamId);
         rows.sort((a, b) => (orderBy.createdAt === "desc" ? b.createdAt - a.createdAt : a.createdAt - b.createdAt));
         return rows.map((r) => Object.fromEntries(Object.keys(select).map((k) => [k, r[k]])));
       },
       findFirst: async ({ where, select }: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-        const r = h.state.rows.find((x) => x.id === where.id && where.teamId.in.includes(x.teamId));
+        const r = h.state.rows.find((x) => x.id === where.id && x.teamId === where.teamId);
         return r ? Object.fromEntries(Object.keys(select).map((k) => [k, r[k]])) : null;
       },
       create: async ({ data }: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -80,14 +73,14 @@ beforeEach(() => {
 
 describe("requestPlaySystemUploadAction", () => {
   it("coach : cible d'envoi, équipe tirée du profil", async () => {
-    const res = await requestPlaySystemUploadAction({ sessionId: "m1", contentType: "application/pdf", size: 1000 });
+    const res = await requestPlaySystemUploadAction({ teamId: "t1", contentType: "application/pdf", size: 1000 });
     expect(res.ok).toBe(true);
     expect(h.createUploadUrl).toHaveBeenCalledWith({ kind: "systeme", teamId: "t1", contentType: "application/pdf", size: 1000 });
     if (res.ok) expect(keyBelongsTo("systeme", "t1", res.target.key)).toBe(true);
   });
-  it.each(["e1", "m2", "nope"])("%s n'est pas un match d'une de mes équipes : aucun envoi", async (sessionId) => {
-    const res = await requestPlaySystemUploadAction({ sessionId, contentType: "application/pdf", size: 1000 });
-    expect(res).toEqual({ ok: false, error: "Ce match n'existe pas." });
+  it("équipe affichée différente de l'équipe courante : aucun envoi", async () => {
+    const res = await requestPlaySystemUploadAction({ teamId: "t2", contentType: "application/pdf", size: 1000 });
+    expect(res.ok).toBe(false);
     expect(h.createUploadUrl).not.toHaveBeenCalled();
   });
   it.each([
@@ -95,24 +88,28 @@ describe("requestPlaySystemUploadAction", () => {
     ["trop lourd", { contentType: "image/png", size: 10 * MB + 1 }, "Ce fichier est trop lourd : 10 Mo au maximum."],
     ["vide", { contentType: "image/png", size: 0 }, "Ce fichier est vide."],
   ])("%s : message exact", async (_l, input, error) => {
-    expect(await requestPlaySystemUploadAction({ sessionId: "m1", ...input })).toEqual({ ok: false, error });
+    expect(await requestPlaySystemUploadAction({ teamId: "t1", ...input })).toEqual({ ok: false, error });
     expect(h.createUploadUrl).not.toHaveBeenCalled();
   });
   it("joueur : REDIRECT:/accueil, aucune URL émise", async () => {
     state.role = "PLAYER";
-    await expect(requestPlaySystemUploadAction({ sessionId: "m1", contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/accueil");
+    await expect(requestPlaySystemUploadAction({ teamId: "t1", contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/accueil");
     expect(h.createUploadUrl).not.toHaveBeenCalled();
+  });
+  it("coach sans équipe : REDIRECT:/equipe", async () => {
+    state.teamId = null;
+    await expect(requestPlaySystemUploadAction({ teamId: "t1", contentType: "application/pdf", size: 1000 })).rejects.toThrow("REDIRECT:/equipe");
   });
 });
 
 describe("createPlaySystemAction", () => {
-  const ok = { sessionId: "m1", title: "Réception à 5", key: `systeme/t1/${U(1)}.png`, contentType: "image/png" };
+  const ok = { title: "Réception à 5", key: `systeme/t1/${U(1)}.png`, contentType: "image/png" };
 
   it("crée la ligne sur l'équipe du coach et revalide", async () => {
     expect(await createPlaySystemAction(ok)).toEqual({ ok: true });
     expect(state.rows).toHaveLength(1);
-    expect(state.rows[0]).toMatchObject({ teamId: "t1", sessionId: "m1", title: "Réception à 5", fileKey: ok.key, contentType: "image/png" });
-    expect(h.revalidatePath).toHaveBeenCalledWith("/calendrier/m1");
+    expect(state.rows[0]).toMatchObject({ teamId: "t1", title: "Réception à 5", fileKey: ok.key, contentType: "image/png" });
+    expect(h.revalidatePath).toHaveBeenCalledWith("/systemes");
   });
   it.each([
     ["autre équipe", { key: `systeme/t2/${U(1)}.png` }],
@@ -144,23 +141,23 @@ describe("createPlaySystemAction", () => {
 describe("couche données", () => {
   beforeEach(() => {
     state.rows = [
-      { id: "a", teamId: "t1", sessionId: "m1", title: "Ancien", fileKey: "k-a", contentType: "image/png", createdAt: new Date("2026-11-01") },
-      { id: "b", teamId: "t1", sessionId: "m1", title: "Récent", fileKey: "k-b", contentType: "application/pdf", createdAt: new Date("2026-12-01") },
-      { id: "c", teamId: "t2", sessionId: "m2", title: "Autre", fileKey: "k-c", contentType: "image/png", createdAt: new Date("2026-12-05") },
+      { id: "a", teamId: "t1", title: "Ancien", fileKey: "k-a", contentType: "image/png", createdAt: new Date("2026-11-01") },
+      { id: "b", teamId: "t1", title: "Récent", fileKey: "k-b", contentType: "application/pdf", createdAt: new Date("2026-12-01") },
+      { id: "c", teamId: "t2", title: "Autre", fileKey: "k-c", contentType: "image/png", createdAt: new Date("2026-12-05") },
     ];
   });
-  it("liste filtrée par équipe et par match, récent d'abord, sans fileKey", async () => {
-    const list = await listPlaySystems("t1", "m1");
+  it("liste filtrée par équipe, récent d'abord, sans fileKey", async () => {
+    const list = await listPlaySystems("t1");
     expect(list.map((s) => s.id)).toEqual(["b", "a"]);
     for (const s of list) expect(s).not.toHaveProperty("fileKey");
   });
   it("getPlaySystemFileKey : null pour une autre équipe", async () => {
-    expect(await getPlaySystemFileKey(["t1"], "c")).toBeNull();
-    expect(await getPlaySystemFileKey(["t1"], "a")).toEqual({ key: "k-a", contentType: "image/png" });
+    expect(await getPlaySystemFileKey("t1", "c")).toBeNull();
+    expect(await getPlaySystemFileKey("t1", "a")).toEqual({ key: "k-a", contentType: "image/png" });
   });
   it("getPlaySystemView : inconnu ou autre équipe = null, sans fileKey", async () => {
-    expect(await getPlaySystemView(["t1"], "inconnu")).toBeNull();
-    expect(await getPlaySystemView(["t1"], "c")).toBeNull();
-    expect(await getPlaySystemView(["t1"], "a")).not.toHaveProperty("fileKey");
+    expect(await getPlaySystemView("t1", "inconnu")).toBeNull();
+    expect(await getPlaySystemView("t1", "c")).toBeNull();
+    expect(await getPlaySystemView("t1", "a")).not.toHaveProperty("fileKey");
   });
 });

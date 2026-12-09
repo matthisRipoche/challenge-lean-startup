@@ -41,7 +41,10 @@ async function Feeling({ params }: { params: Promise<{ sessionId: string; moment
   return (
     <AppShell back={{ href: `/calendrier/${session.id}`, label: "La séance" }}>
       <div className="flex flex-col gap-1">
-        <h1>{moment === "BEFORE" ? "Comment tu te sens ?" : "Comment c'était ?"}</h1>
+        <h1>
+          {moment === "BEFORE" ? "Comment tu te " : "Comment "}
+          <span className="accent">{moment === "BEFORE" ? "sens" : "c'était"}</span> ?
+        </h1>
         <p className="text-sm text-muted-foreground">
           {title} · {sessionWhen(session.date, now)}
         </p>

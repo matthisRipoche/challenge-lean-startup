@@ -1,4 +1,4 @@
-// Barre du bas : entrée « Aide » vers les ressources, pour les deux rôles (EF-82).
+// Barre du bas : les onglets de la maquette, par rôle (EF-03).
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -10,20 +10,18 @@ describe.each([
   ["joueur", PLAYER_ITEMS],
   ["coach", COACH_ITEMS],
 ])("barre du %s", (_role, items) => {
-  it("contient l'entrée Aide vers /ressources", () => {
-    expect(items).toContainEqual({ href: "/ressources", label: "Aide", icon: "help" });
-  });
-  it("href uniques, 6 entrées au plus, libellés de 10 caractères au plus", () => {
+  it("href uniques, 5 entrées au plus, chacune avec un nom pour les lecteurs d'écran", () => {
     expect(new Set(items.map((i) => i.href)).size).toBe(items.length);
-    expect(items.length).toBeLessThanOrEqual(6);
-    for (const i of items) expect(i.label.length).toBeLessThanOrEqual(10);
+    expect(items.length).toBeLessThanOrEqual(5);
+    for (const i of items) expect(i.label).not.toBe("");
   });
 });
 
-it("le coach n'a pas d'entrée /ressenti", () => {
-  expect(COACH_ITEMS.some((i) => i.href.startsWith("/ressenti"))).toBe(false);
+it("joueur : Accueil, Stats, Agenda, Équipe, Conseils", () => {
+  expect(PLAYER_ITEMS.map((i) => i.label)).toEqual(["Accueil", "Stats", "Agenda", "Équipe", "Conseils"]);
 });
 
-it("pas d'entrée Systèmes : les systèmes sont sur la fiche du match (EF-64)", () => {
-  expect([...COACH_ITEMS, ...PLAYER_ITEMS].some((i) => i.href === "/systemes")).toBe(false);
+it("coach : les systèmes de jeu ont leur onglet, pas le ressenti (EF-64)", () => {
+  expect(COACH_ITEMS.some((i) => i.href === "/systemes")).toBe(true);
+  expect(COACH_ITEMS.some((i) => i.href.startsWith("/ressenti"))).toBe(false);
 });

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 
@@ -10,6 +11,9 @@ const poppins = Poppins({
   style: ["normal", "italic"],
   display: "swap",
 });
+
+// Écriture manuscrite de la charte, pour le mot mis en avant dans un titre (classe .accent).
+const ratticus = localFont({ src: "./fonts/Ratticus.ttf", variable: "--font-ratticus", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Lucidd",
@@ -31,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${poppins.variable} h-full antialiased`}
+      className={`${poppins.variable} ${ratticus.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}
         {/* Mesure d'audience Umami Cloud : sans cookie, aucune donnée de ressenti dans les URL */}

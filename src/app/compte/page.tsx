@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, History, Lightbulb, Plus, Settings } from "lucide-react";
+import { ChevronRight, History, LifeBuoy, Lightbulb, Plus, Settings } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -65,9 +65,16 @@ async function Compte() {
             <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
           </Link>
         )}
-        <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
-          <Lightbulb aria-hidden className="size-5 text-primary" />
-          Conseils
+        {isCoach && (
+          <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
+            <Lightbulb aria-hidden className="size-5 text-primary" />
+            Conseils
+            <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
+          </Link>
+        )}
+        <Link href="/ressources" className="flex min-h-11 items-center gap-3 font-semibold">
+          <LifeBuoy aria-hidden className="size-5 text-primary" />
+          Si ça ne va pas
           <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
         </Link>
       </CardSection>

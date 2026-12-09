@@ -2,19 +2,19 @@ import { getSessionUser } from "@/lib/session";
 
 import { BottomNavLinks, type NavItem } from "./bottom-nav-links";
 
-// Écrans qui existent aujourd'hui, selon le rôle (EF-03). Les autres arrivent avec leurs tranches.
+// Les onglets de la maquette, selon le rôle (EF-03). Le libellé n'est pas affiché mais nomme le lien.
 export const PLAYER_ITEMS: NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: "home" },
   { href: "/stats", label: "Stats", icon: "stats" },
-  { href: "/calendrier", label: "Calendrier", icon: "calendar" },
-  { href: "/ressources", label: "Aide", icon: "help" },
+  { href: "/calendrier", label: "Agenda", icon: "calendar" },
+  { href: "/equipe", label: "Équipe", icon: "team" },
+  { href: "/conseils", label: "Conseils", icon: "tips" },
 ];
 export const COACH_ITEMS: NavItem[] = [
-  { href: "/accueil", label: "Accueil", icon: "home" },
-  { href: "/sante", label: "Santé", icon: "health" },
-  { href: "/calendrier", label: "Calendrier", icon: "calendar" },
+  { href: "/accueil", label: "Équipe", icon: "team" },
+  { href: "/calendrier", label: "Agenda", icon: "calendar" },
   { href: "/stats/equipe", label: "Stats", icon: "stats" },
-  { href: "/ressources", label: "Aide", icon: "help" },
+  { href: "/systemes", label: "Jeu", icon: "systems" },
 ];
 
 // Barre du bas, fixée. Lit le profil : à placer dans un <Suspense>.

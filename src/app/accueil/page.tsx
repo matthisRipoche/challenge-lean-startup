@@ -220,7 +220,7 @@ async function Accueil() {
         </CardSection>
       ) : (
         <>
-          <CardSection>
+          {(isCoach || !team) && <CardSection>
             <Link href={teamLink.href} className="flex min-h-11 items-center justify-between gap-3">
               <span className="flex flex-col">
                 <span className="font-semibold">{teamLink.title}</span>
@@ -228,7 +228,7 @@ async function Accueil() {
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             </Link>
-          </CardSection>
+          </CardSection>}
           <CardSection>
             <form action={signOutAction}>
               <Button type="submit" variant="outline" size="lg" className="w-full">

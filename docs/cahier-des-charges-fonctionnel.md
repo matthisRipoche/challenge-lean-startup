@@ -137,8 +137,8 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-61 | Fiche d'un joueur | P1 | Ses stats, ses présences, et son ressenti pour les catégories partagées |
 | EF-62 | Tendance anonyme de l'équipe | P2 | Voir RG-15 |
 | EF-63 | Le coach écrit un message au groupe | P1 | Texte court, affiché sur l'accueil des joueurs avec sa date. Le dernier message reste en haut |
-| EF-64 | Le coach partage un système de jeu | P1 | Image (PNG, JPG) ou PDF, avec un titre, rattaché à un match et ajouté depuis sa fiche. Visible par toute l'équipe |
-| EF-65 | Le joueur consulte les systèmes de jeu | P1 | Sur la fiche du match : liste avec titre et aperçu, ouverture en plein écran |
+| EF-64 | Le coach partage un système de jeu | P1 | Image (PNG, JPG) ou PDF, avec un titre. Visible par toute l'équipe |
+| EF-65 | Le joueur consulte les systèmes de jeu | P1 | Liste avec titre et aperçu (onglet « Équipe » du joueur, « Jeu » du coach), ouverture en plein écran |
 
 ### 4.8 Base de connaissances
 

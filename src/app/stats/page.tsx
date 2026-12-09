@@ -27,7 +27,9 @@ async function Stats() {
 
   return (
     <AppShell>
-      <h1>Mes stats</h1>
+      <h1>
+        Mes <span className="accent">stats</span>
+      </h1>
       {!data || data.matches.length === 0 ? (
         <EmptyStats />
       ) : (

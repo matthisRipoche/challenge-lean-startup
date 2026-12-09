@@ -20,7 +20,9 @@ export default function InscriptionPage() {
           <ArrowLeft aria-hidden className="size-5" />
         </Link>
         <div className="flex flex-col gap-2">
-          <h1>Crée ton compte</h1>
+          <h1>
+            Crée ton <span className="accent">compte</span>
+          </h1>
           <p className="text-sm text-muted-foreground">Quelques infos et tu es prêt à t&apos;entraîner.</p>
         </div>
       </div>
