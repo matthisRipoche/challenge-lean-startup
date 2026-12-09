@@ -7,7 +7,7 @@ import { KNOWLEDGE_CARDS, THEME_LABELS, type CardTheme } from "@/lib/knowledge-c
 export default function ConseilsPage() {
   const themes = Object.keys(THEME_LABELS) as CardTheme[];
   return (
-    <AppShell back={{ href: "/accueil", label: "Accueil" }}>
+    <AppShell back={{ href: "/compte", label: "Mon profil" }}>
       <div className="flex flex-col gap-1.5">
         <h1>Conseils</h1>
         <p className="text-sm leading-[21px] text-muted-foreground">Des idées pour t&apos;entraîner, pas des avis médicaux.</p>

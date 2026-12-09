@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronRight, History, Lightbulb, Plus } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -7,6 +7,7 @@ import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
 import { TeamPicker } from "@/components/team-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CardSection } from "@/components/ui/card-section";
 import { getAuthMode } from "@/lib/auth-mode";
 import { requireAccess } from "@/lib/session";
 import { getChosenTeam, listMyTeams } from "@/lib/team";
@@ -48,6 +49,21 @@ async function Compte() {
           {isCoach ? "Créer une équipe" : "Rejoindre une équipe"}
         </Link>
       </section>
+
+      <CardSection>
+        {!isCoach && (
+          <Link href="/ressenti/historique" className="flex min-h-11 items-center gap-3 font-semibold">
+            <History aria-hidden className="size-5 text-primary" />
+            Mon historique de ressenti
+            <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
+          </Link>
+        )}
+        <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
+          <Lightbulb aria-hidden className="size-5 text-primary" />
+          Conseils
+          <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
+        </Link>
+      </CardSection>
 
       <div className="mt-auto flex flex-col">
         {getAuthMode() === "profil" ? (

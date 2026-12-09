@@ -38,7 +38,7 @@ async function Historique() {
     .sort((a, b) => b.session.date.getTime() - a.session.date.getTime());
 
   return (
-    <AppShell back={{ href: "/ressenti", label: "Mon ressenti" }}>
+    <AppShell back={{ href: "/compte", label: "Mon profil" }}>
       <div className="flex flex-col gap-1">
         <h1>Ton historique</h1>
         <p className="text-sm text-muted-foreground">Les 4 dernières semaines, avant et après chaque séance.</p>

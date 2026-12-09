@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, History, Lightbulb, LifeBuoy } from "lucide-react";
+import { ChevronRight, LifeBuoy } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -67,16 +67,6 @@ async function Ressenti() {
       </div>
 
       <CardSection>
-        <Link href="/ressenti/historique" className="flex min-h-11 items-center gap-3 font-semibold">
-          <History aria-hidden className="size-5 text-primary" />
-          Mon historique
-          <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
-        </Link>
-        <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
-          <Lightbulb aria-hidden className="size-5 text-primary" />
-          Conseils
-          <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
-        </Link>
         <Link href="/ressources" className="flex min-h-11 items-center gap-3 font-semibold">
           <LifeBuoy aria-hidden className="size-5 text-primary" />
           Ça ne va pas

@@ -124,7 +124,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-53 | Ajouter une note vocale | P1 | Facultative, 1 minute maximum, sans transcription. Le joueur peut la réécouter et la supprimer |
 | EF-54 | Indiquer la phase de son cycle menstruel | P1 | Proposé uniquement aux joueuses qui l'activent dans leurs réglages. Facultatif. Toujours privé par défaut |
 | EF-55 | Choisir ce qu'on partage avec le coach | P1 | Un interrupteur par catégorie (RG-11). Tout est désactivé par défaut. Effet immédiat sur la vue coach |
-| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, séance par séance |
+| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, séance par séance. Accessible depuis « Mon profil » |
 | EF-57 | Le coach donne son ressenti d'après-match | P1 | Note globale sur 5 émojis et commentaire facultatif. Visible par le coach seulement |
 | EF-58 | Graphique qui relie le ressenti et les stats | P2 | Pour chaque match : ressenti d'avant-match et stats côte à côte. Des constats, jamais d'interprétation (RG-18) |
 | EF-59 | Transcription des notes vocales | P2 | Le texte transcrit est affiché sous la note. Même règle de partage que la note |
@@ -144,7 +144,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-70 | Consulter les fiches conseils | P1 | 10 à 15 fiches écrites par l'équipe, classées par thème (sommeil, stress, motivation, récupération, nutrition, cycle menstruel…) |
+| EF-70 | Consulter les fiches conseils | P1 | 10 à 15 fiches écrites par l'équipe, classées par thème (sommeil, stress, motivation, récupération, nutrition, cycle menstruel…). Accessibles depuis « Mon profil » |
 | EF-71 | Fiches proposées selon le ressenti | P1 | Après un ressenti, 1 à 3 fiches liées aux critères les plus bas (RG-16) |
 | EF-72 | Fiches sans avis médical | P1 | Conseils d'entraînement uniquement. Les fiches sur la douleur renvoient vers un médecin ou un kiné si elle dure |
 
