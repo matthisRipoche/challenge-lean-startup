@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronRight, History, Lightbulb, LifeBuoy } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -6,7 +7,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
-import { getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
+import { getMyFeelings, getMyTeamSessions, getPseudonymId } from "@/lib/feeling-data";
 import { pickSessionForFeeling, sessionTitle, sessionWhen, slugFromMoment, type FeelingMomentValue } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
 
@@ -21,6 +22,7 @@ export default function RessentiPage() {
 async function Ressenti() {
   await connection();
   const user = await requireRole("PLAYER");
+  if (!(await getPseudonymId(user.id))) redirect("/consentement-ressenti");
   const [sessions, feelings] = await Promise.all([getMyTeamSessions(user.id), getMyFeelings(user.id)]);
   const now = new Date();
 

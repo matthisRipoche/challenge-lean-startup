@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
 import { teamPillClass } from "@/components/team-switcher";
+import { buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { calendarHref, canAnswerAttendance, parseTeamFilter, weekBounds } from "@/lib/attendance";
 import { getCalendarSessions } from "@/lib/attendance-data";
@@ -87,6 +88,13 @@ async function Calendrier({ searchParams }: { searchParams: PageProps<"/calendri
             </Link>
           ))}
         </nav>
+      )}
+
+      {!isPlayer && teams.length > 0 && (
+        <Link href="/calendrier/nouveau" className={buttonVariants({ size: "lg" })}>
+          <Plus aria-hidden />
+          Ajouter une séance
+        </Link>
       )}
 
       {teams.length === 0 && (

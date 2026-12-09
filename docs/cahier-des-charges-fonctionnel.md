@@ -85,6 +85,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-10 | Voir les matchs et entraînements de la semaine | P1 | Date, heure, type (match ou entraînement), adversaire pour un match. Les séances de toutes mes équipes, avec un filtre par équipe (« Toutes » par défaut) |
 | EF-11 | Le joueur répond présent ou absent à une séance | P1 | 1 tap. Modifiable jusqu'au début de la séance |
 | EF-12 | Voir les réponses de l'équipe pour chaque séance | P1 | Nombre de présents, d'absents et de sans réponse, et la liste des joueurs |
+| EF-14 | Le coach crée un match ou un entraînement | P1 | Date et heure de Paris, de 30 jours dans le passé à un an. Match : adversaire, domicile ou extérieur. Ajouté à l'équipe affichée |
 
 ### 4.3 Convocations
 
@@ -116,6 +117,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
+| EF-49 | Consentement au suivi du ressenti | P1 | Écran dédié, case non précochée, preuve (date, version). Retrait dans Réglages : ressentis et notes vocales effacés |
 | EF-50 | Le joueur donne son ressenti avant une séance | P1 | Fatigue, douleur, stress, motivation, sommeil, chacun sur 5 émojis (RG-10). Moins de 30 s. Proposé sur l'accueil le jour de la séance |
 | EF-51 | Le joueur donne son ressenti après une séance | P1 | Les mêmes critères. Proposé sur l'accueil après la séance |
 | EF-52 | Ajouter un commentaire écrit | P1 | Facultatif, 280 caractères maximum |

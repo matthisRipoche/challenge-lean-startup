@@ -5,14 +5,16 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { SwitchForm } from "@/components/switch-form";
+import { Button } from "@/components/ui/button";
 import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
-import { getCycleEnabled, getMyFeelings, getMyTeamSessions } from "@/lib/feeling-data";
+import { getCycleEnabled, getMyFeelings, getMyTeamSessions, getPseudonymId } from "@/lib/feeling-data";
 import { MOOD_WORDS, globalMood } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
 import { SHARING_CATEGORIES, SHARING_LABELS, getSharing } from "@/lib/sharing";
 import { getMyTeam } from "@/lib/team";
 
+import { withdrawConsentAction } from "../consentement-ressenti/actions";
 import { setCycleEnabledAction, setSharingAction } from "./actions";
 
 export default function ReglagesPage() {
@@ -27,6 +29,7 @@ async function Reglages() {
   await connection();
   const user = await requireRole("PLAYER");
   const team = await getMyTeam(user.id);
+  const consented = (await getPseudonymId(user.id)) !== null;
   const [sharing, cycleEnabled, feelings, sessions] = await Promise.all([
     getSharing(user.id),
     getCycleEnabled(user.id),
@@ -95,6 +98,24 @@ async function Reglages() {
           </span>
           <SwitchForm action={setCycleEnabledAction} fields={{}} checked={cycleEnabled} label="Suivre mon cycle" />
         </div>
+      </CardSection>
+
+      <CardSection>
+        {consented ? (
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Retirer mon accord au suivi</summary>
+            <form action={withdrawConsentAction} className="flex flex-col gap-2.5 pt-1">
+              <p className="text-xs leading-[17px] text-muted-foreground">Tes ressentis et tes notes vocales seront effacés pour de bon.</p>
+              <Button type="submit" variant="destructive" size="lg">
+                Retirer et effacer
+              </Button>
+            </form>
+          </details>
+        ) : (
+          <Link href="/consentement-ressenti" className="flex min-h-11 items-center text-sm font-semibold text-link">
+            Activer mon suivi du ressenti
+          </Link>
+        )}
       </CardSection>
 
       <Link href="/ressources" className="flex min-h-11 items-center gap-3 text-sm font-semibold">

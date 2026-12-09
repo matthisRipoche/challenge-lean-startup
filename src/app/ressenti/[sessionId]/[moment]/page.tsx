@@ -1,11 +1,11 @@
 import { LifeBuoy } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
-import { getCycleEnabled, getMyFeelings, getMySession } from "@/lib/feeling-data";
+import { getCycleEnabled, getMyFeelings, getMySession, getPseudonymId } from "@/lib/feeling-data";
 import { momentFromSlug, sessionTitle, sessionWhen } from "@/lib/feeling";
 import { requireRole } from "@/lib/session";
 import { getSharing, sharingSummary } from "@/lib/sharing";
@@ -26,6 +26,7 @@ async function Feeling({ params }: { params: Promise<{ sessionId: string; moment
   const moment = momentFromSlug(slug);
   const user = await requireRole("PLAYER");
   if (!moment) notFound();
+  if (!(await getPseudonymId(user.id))) redirect("/consentement-ressenti");
 
   const [session, feelings, cycleEnabled, sharing] = await Promise.all([
     getMySession(user.id, sessionId),
