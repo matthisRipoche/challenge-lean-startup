@@ -21,7 +21,7 @@ async function Ajouter() {
   const user = await requireAccess();
   const isCoach = user.role === "COACH";
   return (
-    <AppShell back={{ href: "/compte", label: "Mon profil" }}>
+    <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <h1>{isCoach ? "Créer une équipe" : "Rejoindre une équipe"}</h1>
       <CardSection>{isCoach ? <CreerEquipeForm /> : <RejoindreForm />}</CardSection>
     </AppShell>

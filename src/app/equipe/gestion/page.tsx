@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { TeamSwitcher } from "@/components/team-switcher";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { db } from "@/lib/db";
@@ -36,6 +37,7 @@ async function Gestion() {
         <h1>{team.name}</h1>
         <p className="text-sm text-muted-foreground">{sportLabel(team.sport)}</p>
       </div>
+      <TeamSwitcher userId={user.id} />
 
       <CardSection aria-labelledby="code">
         <h2 id="code" className="text-base font-semibold">

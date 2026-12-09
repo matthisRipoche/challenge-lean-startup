@@ -236,16 +236,22 @@ describe("switchTeamAction (EF-05, EF-06)", () => {
 describe("TeamSwitcher", () => {
   const buttons = async () => {
     const tree = (await TeamSwitcher({ userId: "me" })) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    return tree.props.children.map((b: any) => [b.props.name, b.props.value, b.props.children, b.props["aria-pressed"]]); // eslint-disable-line @typescript-eslint/no-explicit-any
+    return tree.props.children[0].map((b: any) => [b.props.name, b.props.value, b.props.children, b.props["aria-pressed"]]); // eslint-disable-line @typescript-eslint/no-explicit-any
   };
 
   it("0 équipe : rien", async () => {
     h.tables.teamMember = [];
     expect(await TeamSwitcher({ userId: "me" })).toBeNull();
   });
-  it("1 équipe : rien, ou le contenu de remplacement", async () => {
-    expect(await TeamSwitcher({ userId: "ana" })).toBeNull();
-    expect(await TeamSwitcher({ userId: "ana", fallback: "Lions" })).toBe("Lions");
+  it("0 équipe : le contenu de remplacement", async () => {
+    h.tables.teamMember = [];
+    expect(await TeamSwitcher({ userId: "me", fallback: "Rien" })).toBe("Rien");
+  });
+  it("1 équipe : son nom et le lien pour en ajouter une", async () => {
+    const tree = (await TeamSwitcher({ userId: "ana" })) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const [pills, add] = tree.props.children;
+    expect(pills.map((b: any) => [b.props.children, b.props["aria-pressed"]])).toEqual([["Lions", true]]); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(add.props.href).toBe("/equipe/ajouter");
   });
   it("2 équipes : un bouton par équipe, la courante seule est enfoncée", async () => {
     h.cookie = "t2";

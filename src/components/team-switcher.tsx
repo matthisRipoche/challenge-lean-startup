@@ -1,3 +1,6 @@
+import { Plus } from "lucide-react";
+import Link from "next/link";
+
 import { switchTeamAction } from "@/app/choisir-equipe/actions";
 import { getChosenTeam, listMyTeams } from "@/lib/team";
 import { cn } from "@/lib/utils";
@@ -10,10 +13,10 @@ export function teamPillClass(active: boolean): string {
   );
 }
 
-// EF-05, EF-06 : dit quelle équipe est affichée et permet d'en changer. Rien avec moins de 2 équipes.
+// EF-05, EF-06 : dit quelle équipe est affichée, permet d'en changer et d'en ajouter une. Rien sans équipe.
 export async function TeamSwitcher({ userId, fallback }: { userId: string; fallback?: React.ReactNode }) {
   const teams = await listMyTeams(userId);
-  if (teams.length < 2) return fallback ?? null;
+  if (teams.length === 0) return fallback ?? null;
   const current = await getChosenTeam(teams);
 
   return (
@@ -23,6 +26,10 @@ export async function TeamSwitcher({ userId, fallback }: { userId: string; fallb
           {team.name}
         </button>
       ))}
+      <Link href="/equipe/ajouter" aria-label="Ajouter une équipe" className={cn(teamPillClass(false), "gap-1 border-dashed border-input text-link")}>
+        <Plus aria-hidden className="size-4" />
+        Équipe
+      </Link>
     </form>
   );
 }
