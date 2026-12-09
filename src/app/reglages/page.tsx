@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { SwitchForm } from "@/components/switch-form";
 import { Button } from "@/components/ui/button";
-import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { getCycleEnabled, getMyFeelings, getMyTeamSessions, getPseudonymId } from "@/lib/feeling-data";
 import { MOOD_WORDS, globalMood } from "@/lib/feeling";
@@ -51,10 +50,7 @@ async function Reglages() {
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
       <div className="flex flex-col gap-1.5">
         <h1>Ce que voit ton coach</h1>
-        <TeamSwitcher
-          userId={user.id}
-          fallback={<p className="text-sm font-semibold">{team ? team.name : "Rejoins une équipe pour choisir ce que tu partages."}</p>}
-        />
+        {!team && <p className="text-sm font-semibold">Rejoins une équipe pour choisir ce que tu partages.</p>}
         <p className="text-sm leading-[21px] text-muted-foreground">
           Par défaut, rien n&apos;est partagé. Tu changes d&apos;avis quand tu veux, ça compte tout de suite.
         </p>

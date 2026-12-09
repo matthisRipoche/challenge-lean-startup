@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
-import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { sportLabel } from "@/lib/stat-templates";
 import { requireAccess } from "@/lib/session";
@@ -33,7 +32,6 @@ async function Equipe() {
           <h1>{team.name}</h1>
           <p className="text-sm text-muted-foreground">{sportLabel(team.sport)}</p>
         </div>
-        <TeamSwitcher userId={user.id} />
         <CardSection aria-labelledby="effectif">
           <h2 id="effectif" className="text-base font-semibold">
             Effectif

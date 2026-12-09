@@ -6,7 +6,6 @@ import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
 import { SafetyNetCard } from "@/components/safety-net-card";
-import { TeamSwitcher } from "@/components/team-switcher";
 import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, sessionMeta } from "@/components/attendance-ui";
 import { Button } from "@/components/ui/button";
@@ -86,7 +85,6 @@ async function Accueil() {
           {profileMode && <span className="first-letter:uppercase"> · {today}</span>}
         </p>
       </div>
-      <TeamSwitcher userId={user.id} />
       {!isCoach && showNet && <SafetyNetCard />}
       {latestMessage && (
         <Link href="/groupe" className="flex flex-col gap-1.5 rounded-[20px] bg-card p-4 text-card-foreground">

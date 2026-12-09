@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CRITERION_ICONS } from "@/components/criterion-icon";
 import { FeelingFace } from "@/components/feeling-face";
-import { TeamSwitcher } from "@/components/team-switcher";
 import { CardSection } from "@/components/ui/card-section";
 import { getMyFeelings, getMyTeamSessions, type MyFeeling } from "@/lib/feeling-data";
 import { CRITERIA, faceLabel, globalMood, moodLabel, sessionTitle, sessionWhen } from "@/lib/feeling";
@@ -43,7 +42,6 @@ async function Historique() {
         <h1>Ton historique</h1>
         <p className="text-sm text-muted-foreground">Les 4 dernières semaines, avant et après chaque séance.</p>
       </div>
-      <TeamSwitcher userId={user.id} />
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">Rien pour l&apos;instant. Ton premier ressenti apparaîtra ici.</p>
       ) : (

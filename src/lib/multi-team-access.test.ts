@@ -33,6 +33,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/lib/session", () => ({
+  getSessionUser: async () => ({ id: h.userId, role: h.role }),
   requireAccess: async () => ({ id: h.userId, role: h.role }),
   requireRole: async (role: string) => {
     if (h.role !== role) throw new Error("REDIRECT:/accueil");
@@ -107,7 +108,6 @@ vi.mock("@/lib/db", () => {
 import CalendrierPage from "@/app/calendrier/page";
 import SeancePage from "@/app/calendrier/[sessionId]/page";
 import { answerAttendanceAction } from "@/app/calendrier/actions";
-import { switchTeamAction } from "@/app/choisir-equipe/actions";
 import ConvocationsPage from "@/app/convocations/[sessionId]/page";
 import { publishCallupsAction } from "@/app/convocations/actions";
 import { setSharingAction } from "@/app/reglages/actions";
@@ -123,7 +123,7 @@ import {
 import VideoPage from "@/app/video/[sessionId]/page";
 import { GET } from "@/app/video/[sessionId]/fichier/route";
 import { attachVideoAction, requestVideoUploadAction } from "@/app/video/actions";
-import { TeamSwitcher } from "@/components/team-switcher";
+import { TeamName } from "@/components/team-name";
 import { calendarHref, parseTeamFilter } from "@/lib/attendance";
 import { getCalendarSessions } from "@/lib/attendance-data";
 import { getMyCallup } from "@/lib/callups-data";
@@ -221,51 +221,20 @@ function expectNothingForeign(dump: string) {
   for (const secret of ["Vautours", "Secret", "Zebulon", "m3"]) expect(dump).not.toContain(secret);
 }
 
-describe("switchTeamAction (EF-05, EF-06)", () => {
-  it("une de mes équipes : cookie écrit, tout est rafraîchi, aucune redirection", async () => {
-    await expect(switchTeamAction(form({ teamId: "t2" }))).resolves.toBeUndefined();
-    expect(h.setCookie).toHaveBeenCalledWith("lucidd-equipe", "t2", expect.objectContaining({ httpOnly: true }));
-    expect(h.revalidatePath).toHaveBeenCalledWith("/", "layout");
-  });
-  it.each([{ teamId: "t3" }, { teamId: "t9" }, {}])("%o : cookie non écrit", async (fields) => {
-    await switchTeamAction(form(fields as Record<string, string>));
-    expect(h.setCookie).not.toHaveBeenCalled();
-  });
-});
-
-describe("TeamSwitcher", () => {
-  const buttons = async () => {
-    const tree = (await TeamSwitcher({ userId: "me" })) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    return tree.props.children[0].map((b: any) => [b.props.name, b.props.value, b.props.children, b.props["aria-pressed"]]); // eslint-disable-line @typescript-eslint/no-explicit-any
+describe("TeamName : l'équipe affichée, dans l'en-tête (EF-05, EF-06)", () => {
+  const name = async () => {
+    const tree = (await TeamName()) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    return tree && [tree.props.href, tree.props.children.props.children];
   };
 
   it("0 équipe : rien", async () => {
     h.tables.teamMember = [];
-    expect(await TeamSwitcher({ userId: "me" })).toBeNull();
+    expect(await name()).toBeNull();
   });
-  it("0 équipe : le contenu de remplacement", async () => {
-    h.tables.teamMember = [];
-    expect(await TeamSwitcher({ userId: "me", fallback: "Rien" })).toBe("Rien");
-  });
-  it("1 équipe : son nom et le lien pour en ajouter une", async () => {
-    const tree = (await TeamSwitcher({ userId: "ana" })) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const [pills, add] = tree.props.children;
-    expect(pills.map((b: any) => [b.props.children, b.props["aria-pressed"]])).toEqual([["Lions", true]]); // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(add.props.href).toBe("/equipe/ajouter");
-  });
-  it("2 équipes : un bouton par équipe, la courante seule est enfoncée", async () => {
+  it("le nom de l'équipe choisie, avec le lien vers le profil", async () => {
+    h.userId = "me";
     h.cookie = "t2";
-    expect(await buttons()).toEqual([
-      ["teamId", "t1", "Lions", false],
-      ["teamId", "t2", "Aigles", true],
-    ]);
-  });
-  it("cookie forgé vers une équipe étrangère : aucune enfoncée, l'équipe étrangère n'apparaît pas", async () => {
-    h.cookie = "t3";
-    expect((await buttons()).map((b: unknown[]) => [b[1], b[3]])).toEqual([
-      ["t1", false],
-      ["t2", false],
-    ]);
+    expect(await name()).toEqual(["/compte", "Aigles"]);
   });
 });
 

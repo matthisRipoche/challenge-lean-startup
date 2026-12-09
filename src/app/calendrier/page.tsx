@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
-import { teamPillClass } from "@/components/team-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { MonthCalendar } from "@/components/month-calendar";
@@ -17,6 +16,15 @@ import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { listMyTeams } from "@/lib/team";
+import { cn } from "@/lib/utils";
+
+// Pastille du filtre par équipe.
+function teamPillClass(active: boolean): string {
+  return cn(
+    "flex min-h-11 items-center rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring",
+    active ? "bg-primary text-primary-foreground" : "border border-border bg-card",
+  );
+}
 
 export default function CalendrierPage({ searchParams }: PageProps<"/calendrier">) {
   return (

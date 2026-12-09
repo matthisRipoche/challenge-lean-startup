@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CoachMood } from "@/components/coach-mood";
 import { FeelingFace } from "@/components/feeling-face";
-import { TeamSwitcher } from "@/components/team-switcher";
 import { CRITERIA, MOOD_WORDS, faceLabel, type Level } from "@/lib/feeling";
 import { requireCoachTeam } from "@/lib/team";
 import { getTeamHealth, type TeamHealthRow } from "@/lib/team-health";
@@ -36,7 +35,7 @@ function alertDetail(row: TeamHealthRow): string {
 
 async function Sante() {
   await connection();
-  const { user, team } = await requireCoachTeam();
+  const { team } = await requireCoachTeam();
   const health = await getTeamHealth(team.id);
   if (!health) return null;
   const alerts = health.rows.filter((row) => row.low);
@@ -50,7 +49,6 @@ async function Sante() {
           {health.teamName} · {health.rows.length} joueurs
         </p>
       </div>
-      <TeamSwitcher userId={user.id} />
 
       {health.mood && (
         <section aria-label="Humeur moyenne de l'équipe" className="flex flex-col gap-1.5 rounded-[20px] bg-foreground p-4 text-background">
