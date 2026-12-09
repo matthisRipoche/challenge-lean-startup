@@ -54,6 +54,7 @@ Vrais comptes, notifications, interface parent, analyse des gestes façon Kinove
 - **Pas d'authentification cette semaine** : un **sélecteur de profil** (le coach ou l'un des 12 joueurs) remplace la connexion. **Better Auth** reste prévu pour le pilote.
 - Fichiers (vidéos, systèmes de jeu, notes vocales) sur **OVHcloud Object Storage** (S3), privé, accès par URL signée de courte durée.
 - **Hébergement de la démo** : VPS OVHcloud de l'équipe, en Docker Compose (appli, PostgreSQL), derrière le Traefik déjà en place sur ce VPS. Données fictives uniquement : le VPS n'est pas couvert par la certification HDS d'OVHcloud.
+- **Déploiement automatique** : un push sur `main` lance le déploiement de la démo sur le VPS. Ne pousser sur `main` que du code qui passe lint, types, tests et build.
 - **Administration de la base, en local uniquement** : Prisma Studio (`npx prisma studio`) au quotidien, Adminer pour le SQL (service Docker Compose du profil `dev`, attaché à `127.0.0.1:8080`). **Ne jamais exposer Adminer ni Prisma Studio sur le VPS** : pour consulter la base du VPS, passer par un tunnel SSH (`ssh -L 5432:localhost:5432 …`), jamais par un port ouvert.
 - Détail et justification : [docs/analyse-besoin-et-technos.md](docs/analyse-besoin-et-technos.md) et [docs/justification-stack.md](docs/justification-stack.md).
 
@@ -145,7 +146,7 @@ Référence complète, rédigée par l'équipe cyber : [docs/rgpd-inventaire.md]
 - **Minimisation** : chaque champ sert une fonction de la liste ci-dessus.
 - **Le ressenti est une donnée de santé** (mentale et physique ; le cycle menstruel en est une très sensible) : stocké dans le schéma PostgreSQL `mental`, séparé et lié par un identifiant pseudonyme. Jamais dans les logs ni dans les URL.
 - **Pour le pilote** (après le challenge) : consentement explicite sur un écran dédié avec preuve (date, version du texte), retrait aussi simple que l'accord, droits dans les paramètres (voir, exporter, supprimer), accord parental pour les moins de 18 ans, hébergeur certifié HDS dans l'UE, AIPD terminée.
-- **Pas de réutilisation** des données ni des vidéos (entraînement d'IA, revente), pas d'outil de mesure d'audience tiers.
+- **Pas de réutilisation** des données ni des vidéos (entraînement d'IA, revente), pas d'outil de mesure d'audience tiers, à une exception : Umami Cloud (sans cookie), décidée le 09/12/2026. Aucune donnée de ressenti ne doit apparaître dans les URL.
 
 ## Règles git
 
