@@ -51,7 +51,7 @@ Vrais comptes, notifications, interface parent, analyse des gestes façon Kinove
 
 - **Next.js** (App Router) + TypeScript, en **PWA** : installable, mobile d'abord.
 - **Prisma** + PostgreSQL. **Cette semaine**, l'équipe fictive est chargée par un **seed Prisma**. C'est un choix technique : le document d'équipe prévoyait un prototype sans base de données.
-- **Pas d'authentification cette semaine** : un **sélecteur de profil** (le coach ou l'un des 12 joueurs) remplace la connexion. **Better Auth** reste prévu pour le pilote.
+- **Démo en ligne : vrais comptes** (Better Auth), sans mode prototype ni équipe fictive (décision du 09/12/2026 au soir). Le **sélecteur de profil** et le seed ne servent qu'en local. Les sections de ce fichier qui parlent de profils et de données fictives sur la démo ne valent plus pour le VPS.
 - Fichiers (vidéos, systèmes de jeu, notes vocales) sur **OVHcloud Object Storage** (S3), privé, accès par URL signée de courte durée.
 - **Hébergement de la démo** : VPS OVHcloud de l'équipe, en Docker Compose (appli, PostgreSQL), derrière le Traefik déjà en place sur ce VPS. Données fictives uniquement : le VPS n'est pas couvert par la certification HDS d'OVHcloud.
 - **Déploiement automatique** : un push sur `main` lance le déploiement de la démo sur le VPS. Ne pousser sur `main` que du code qui passe lint, types, tests et build.
