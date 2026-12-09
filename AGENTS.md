@@ -37,7 +37,7 @@ Les tests de jeudi mesurent : le **temps pour donner son ressenti** du jour, la 
 | Coach | **Systèmes de jeu** | Schémas en image ou PDF, mis à disposition de l'équipe |
 | Coach | **Santé de l'équipe** | Forme de chaque joueur, limitée à ce qu'il partage |
 | Tous | **Calendrier des présences** | Matchs et entraînements de la semaine, avec les réponses |
-| Tous | **Base de connaissances** | 10 à 15 fiches écrites par l'équipe, proposées selon le ressenti, dont nutrition et cycle menstruel |
+| Tous | **Base de connaissances** | Des fiches écrites par l'équipe, proposées selon le ressenti, dont le cycle menstruel |
 
 ### Si on a le temps
 
@@ -94,10 +94,10 @@ Le joueur modifie ces choix à tout moment, avec un effet immédiat. Les donnée
 
 ### Conseils (base de connaissances)
 
-- 10 à 15 fiches écrites par l'équipe : récupération, sommeil, stress, motivation, nutrition, cycle menstruel…
+- Des fiches écrites par l'équipe (9 aujourd'hui) : récupération, sommeil, stress, motivation, mental, cycle menstruel. **Pas de conseils de nutrition** (décision du 10/12/2026, qui s'écarte du document d'équipe).
 - Proposées selon le ressenti (ex. sommeil bas → fiche sommeil). La règle de choix est simple et visible : pas d'algorithme opaque.
 - Des **conseils d'entraînement, jamais un avis médical**. Pour la douleur : conseiller d'en parler à un médecin ou un kiné si elle dure.
-- Avant le pilote, les fiches sont relues par un psychologue du sport, un nutritionniste et une spécialiste du sport féminin.
+- Avant le pilote, les fiches sont relues par un psychologue du sport et une spécialiste du sport féminin.
 
 ## Stats
 
@@ -169,7 +169,7 @@ Pour chaque fonctionnalité, correctif ou refacto :
 - **Partage par défaut** : le document d'équipe dit « humeur globale », la décision du 09/12 dit « rien ». À reporter dans le document d'équipe.
 - **Base de données** : le document d'équipe prévoit un prototype sans base, le choix technique du 09/12 est un seed PostgreSQL.
 - **Douleur** : réintroduite dans le ressenti alors que le suivi des blessures avait été abandonné le 08/12. Le mode blessure reste à trancher (V2 ou plus tard).
-- **Validation des contenus** : questions du ressenti par un psychologue du sport, fiches nutrition et cycle menstruel par des spécialistes, modèles de stats par un coach de chaque sport.
+- **Validation des contenus** : questions du ressenti par un psychologue du sport, fiches cycle menstruel par une spécialiste, modèles de stats par un coach de chaque sport.
 - **Durée de conservation** des vidéos, des notes vocales et du ressenti, à fixer avant le pilote.
 - **Cible 3** : préparateurs mentaux et psys.
 

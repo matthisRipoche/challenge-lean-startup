@@ -2,7 +2,7 @@
 // Textes provisoires, à relire par les spécialistes avant le pilote. Des conseils d'entraînement, jamais un avis médical.
 import { CRITERIA, type Criterion, type FeelingValues } from "@/lib/feeling";
 
-export type CardTheme = "sommeil" | "stress" | "motivation" | "recuperation" | "nutrition" | "mental" | "cycle";
+export type CardTheme = "sommeil" | "stress" | "motivation" | "recuperation" | "mental" | "cycle";
 
 export type Card = {
   slug: string;
@@ -12,7 +12,7 @@ export type Card = {
   body: string[];
   criteria: Criterion[];
   requiresCycle?: true;
-  reviewer: "psychologue du sport" | "nutritionniste" | "spécialiste du sport féminin";
+  reviewer: "psychologue du sport" | "spécialiste du sport féminin";
   reviewed: boolean;
 };
 
@@ -21,7 +21,6 @@ export const THEME_LABELS: Record<CardTheme, string> = {
   stress: "Stress",
   motivation: "Motivation",
   recuperation: "Récupération",
-  nutrition: "Nutrition",
   mental: "Mental",
   cycle: "Cycle",
 };
@@ -107,53 +106,6 @@ export const KNOWLEDGE_CARDS: Card[] = [
     reviewed: false,
   },
   {
-    slug: "nutrition-avant-match",
-    title: "Bien manger avant un match",
-    theme: "nutrition",
-    summary: "Ce qui donne de l'énergie sans alourdir.",
-    body: [
-      "Mange un vrai repas deux à trois heures avant le match.",
-      "Choisis des féculents : pâtes, riz, pain, pommes de terre.",
-      "Évite les plats très gras ou très épicés.",
-      "Une banane ou une compote une heure avant peut aider.",
-      "Teste tes habitudes à l'entraînement, jamais le jour J.",
-    ],
-    criteria: ["fatigue"],
-    reviewer: "nutritionniste",
-    reviewed: false,
-  },
-  {
-    slug: "nutrition-apres-match",
-    title: "Bien manger après un match",
-    theme: "nutrition",
-    summary: "Recharger le corps dans l'heure qui suit.",
-    body: [
-      "Après l'effort, ton corps a besoin de se recharger.",
-      "Mange quelque chose dans l'heure : un fruit, un yaourt, un sandwich.",
-      "Ajoute des protéines : œufs, poulet, produits laitiers, légumineuses.",
-      "Au repas suivant, reprends un repas complet avec des légumes.",
-    ],
-    criteria: ["fatigue"],
-    reviewer: "nutritionniste",
-    reviewed: false,
-  },
-  {
-    slug: "hydratation",
-    title: "Penser à bien boire",
-    theme: "nutrition",
-    summary: "L'eau, avant, pendant et après l'effort.",
-    body: [
-      "Ton corps travaille mieux quand il est bien hydraté.",
-      "Bois régulièrement dans la journée, pas seulement quand tu as soif.",
-      "Garde une gourde avec toi aux séances.",
-      "Bois par petites gorgées pendant les pauses.",
-      "Après l'effort, bois à nouveau pour compenser.",
-    ],
-    criteria: ["fatigue"],
-    reviewer: "nutritionniste",
-    reviewed: false,
-  },
-  {
     slug: "echauffement-mental",
     title: "L'échauffement mental",
     theme: "mental",
@@ -208,7 +160,7 @@ export const KNOWLEDGE_CARDS: Card[] = [
     body: [
       "Pendant les règles, la fatigue ou les crampes peuvent gêner. Chacune vit ça à sa façon.",
       "Bouger doucement aide souvent : marche, vélo tranquille, étirements.",
-      "Bois, mange assez et dors suffisamment.",
+      "Garde des nuits complètes autant que possible.",
       "Si la douleur dure ou t'empêche de jouer, parles-en à ton médecin ou à une sage-femme.",
     ],
     criteria: ["fatigue", "pain"],

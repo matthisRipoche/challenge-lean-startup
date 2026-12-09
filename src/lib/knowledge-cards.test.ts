@@ -10,8 +10,8 @@ const v = (o: Partial<FeelingValues>): FeelingValues => ({ fatigue: 5, pain: 5, 
 const slugs = (values: FeelingValues, cycle = false) => suggestCards(values, cycle).map((c) => c.slug);
 
 describe("fiches (EF-70)", () => {
-  it("10 à 15 fiches, slugs uniques en kebab-case", () => {
-    expect(KNOWLEDGE_CARDS.length).toBeGreaterThanOrEqual(10);
+  it("9 à 15 fiches, slugs uniques en kebab-case", () => {
+    expect(KNOWLEDGE_CARDS.length).toBeGreaterThanOrEqual(9);
     expect(KNOWLEDGE_CARDS.length).toBeLessThanOrEqual(15);
     const all = KNOWLEDGE_CARDS.map((c) => c.slug);
     expect(new Set(all).size).toBe(all.length);
@@ -27,9 +27,9 @@ describe("fiches (EF-70)", () => {
       expect(c.summary.length, c.slug).toBeLessThanOrEqual(120);
     }
   });
-  it("les thèmes de nutrition et de cycle sont présents", () => {
-    const themes = KNOWLEDGE_CARDS.map((c) => c.theme);
-    expect(themes).toContain("nutrition");
+  it("le thème du cycle est présent, aucun conseil de nutrition", () => {
+    const themes = KNOWLEDGE_CARDS.map((c) => c.theme as string);
+    expect(themes).not.toContain("nutrition");
     expect(themes).toContain("cycle");
   });
   it("getCard : slug connu trouvé, inconnu ou ../ non", () => {
@@ -84,7 +84,7 @@ describe("suggestCards (RG-16)", () => {
   });
   it("fatigue seule, cycle faux : pas de fiche cycle, 3 au plus", () => {
     const res = slugs(v({ fatigue: 1 }), false);
-    expect(res).toEqual(["recuperation", "nutrition-avant-match", "nutrition-apres-match"]);
+    expect(res).toEqual(["recuperation"]);
     expect(res.some((s) => s.startsWith("cycle-"))).toBe(false);
   });
   it("jamais plus de 3 fiches, jamais de fiche cycle sans suivi, même tout à 1", () => {

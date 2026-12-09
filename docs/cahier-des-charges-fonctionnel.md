@@ -145,7 +145,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-70 | Consulter les fiches conseils | P1 | 10 à 15 fiches écrites par l'équipe, classées par thème (sommeil, stress, motivation, récupération, nutrition, cycle menstruel…). Accessibles depuis « Mon profil » |
+| EF-70 | Consulter les fiches conseils | P1 | Fiches écrites par l'équipe (sans conseils de nutrition), classées par thème (sommeil, stress, motivation, récupération, mental, cycle menstruel…). Accessibles depuis « Mon profil » |
 | EF-71 | Fiches proposées selon le ressenti | P1 | Après un ressenti, 1 à 3 fiches liées aux critères les plus bas (RG-16) |
 | EF-72 | Fiches sans avis médical | P1 | Conseils d'entraînement uniquement. Les fiches sur la douleur renvoient vers un médecin ou un kiné si elle dure |
 
@@ -219,7 +219,7 @@ Les critères du ressenti et les seuils de RG-13, RG-16 et RG-17 sont des propos
 | Partage par défaut | Le document d'équipe dit « humeur globale », la décision du 09/12 dit « rien » : à reporter dans le document |
 | Base de données | Le document d'équipe prévoit un prototype sans base ; choix technique du 09/12 : seed PostgreSQL |
 | Douleur | Réintroduite dans le ressenti alors que le suivi des blessures avait été abandonné le 08/12. Mode blessure : V2 ou plus tard ? |
-| Validation des contenus | Critères du ressenti (psychologue du sport), fiches nutrition et cycle menstruel (spécialistes), modèles de stats (coachs) |
+| Validation des contenus | Critères du ressenti (psychologue du sport), fiches cycle menstruel (spécialiste), modèles de stats (coachs) |
 | Durée de conservation | Vidéos, notes vocales, ressentis : à fixer avant le pilote |
 | Cible 3 | Préparateurs mentaux et psys |
 

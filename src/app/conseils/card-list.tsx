@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Apple, Brain, ChevronRight, Droplet, Flame, HeartPulse, Moon, Wind } from "lucide-react";
+import { Brain, ChevronRight, Droplet, Flame, HeartPulse, Moon, Wind } from "lucide-react";
 import { useState } from "react";
 
 import { THEME_LABELS, type CardTheme } from "@/lib/knowledge-cards";
@@ -11,7 +11,6 @@ const ICONS: Record<CardTheme, typeof Moon> = {
   stress: Wind,
   motivation: Flame,
   recuperation: HeartPulse,
-  nutrition: Apple,
   mental: Brain,
   cycle: Droplet,
 };
