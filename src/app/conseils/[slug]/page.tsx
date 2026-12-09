@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { CardSection } from "@/components/ui/card-section";
@@ -9,7 +10,15 @@ export function generateStaticParams() {
 }
 
 // EF-70, EF-72 : une fiche. L'URL ne contient que le slug, jamais une valeur de ressenti.
-export default async function CardPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function CardPage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <Suspense>
+      <Card params={params} />
+    </Suspense>
+  );
+}
+
+async function Card({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const card = getCard(slug);
   if (!card) notFound();
