@@ -1,5 +1,7 @@
 # Justification des choix techniques
 
+> **Basé sur la v0.2 du cahier des charges (08/12/2026)** : les identifiants EF-xx et RG-xx cités ici renvoient à l'ancienne version. Le périmètre a changé le 09/12 (prototype Lucidd, voir [AGENTS.md](../AGENTS.md) et la [roadmap](roadmap.md)) : à mettre à jour.
+
 **Projet** : appli stats et suivi mental pour sportifs amateurs
 **Version** : 1.0, 08/12/2026
 **Références** : [cahier des charges fonctionnel](cahier-des-charges-fonctionnel.md), [analyse du besoin et des technos](analyse-besoin-et-technos.md), [inventaire RGPD](rgpd-inventaire.md)

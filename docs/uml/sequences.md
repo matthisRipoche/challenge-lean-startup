@@ -1,5 +1,7 @@
 # Diagrammes de séquence
 
+> **Basé sur la v0.2 du cahier des charges (08/12/2026)** : les identifiants EF-xx et RG-xx cités ici renvoient à l'ancienne version. Le périmètre a changé le 09/12 (prototype Lucidd, voir [AGENTS.md](../../AGENTS.md) et la [roadmap](../roadmap.md)) : à mettre à jour.
+
 Pour régénérer une image depuis sa source PlantUML :
 
 ```bash

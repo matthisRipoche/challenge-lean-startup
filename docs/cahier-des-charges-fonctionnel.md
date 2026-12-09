@@ -1,8 +1,8 @@
 # Cahier des charges fonctionnel
 
-**Projet** : appli stats et suivi mental pour sportifs amateurs (nom à définir)
-**Version** : 0.2, 08/12/2026, brouillon à valider par le groupe. Le suivi mental remplace la gestion des blessures.
-**Références** : Lean Canvas du groupe (source de vérité produit, à mettre à jour pour le suivi mental), [inventaire RGPD](rgpd-inventaire.md), [analyse du besoin et des technos](analyse-besoin-et-technos.md)
+**Projet** : Lucidd, suivi mental et stats pour les sportifs amateurs
+**Version** : 0.3, 09/12/2026. Réécrite pour le prototype du challenge, d'après le document d'équipe « Fonctionnalités et roadmap de Lucidd ». Les identifiants de la v0.2 ne sont plus valables (historique git).
+**Références** : [roadmap](roadmap.md) (source de vérité produit), [AGENTS.md](../AGENTS.md), [inventaire RGPD](rgpd-inventaire.md)
 
 ---
 
@@ -10,286 +10,233 @@
 
 **Problématique** : « Comment aider les sportifs amateurs à entraîner leur mental et à comprendre son impact sur leurs performances ? »
 
-Les sportifs amateurs en club ou en association n'ont ni analyste vidéo, ni préparateur mental. Les coachs passent du temps à revoir les matchs, et savent rarement comment leurs joueurs vivent les matchs. Les joueurs, eux, ne voient pas le lien entre leur état mental et leurs performances.
+Les équipes amateurs n'ont ni analyste, ni préparateur mental. Le coach sait rarement comment ses joueurs arrivent à l'entraînement ou vivent un match. Le joueur ne voit pas le lien entre son état et ses performances, et reçoit peu de retours.
 
-L'application est **multisport** (sports collectifs, volley en priorité) : chaque sport se distingue uniquement par son modèle de types de stats (annexe A).
+Le livrable de la semaine du 7 au 11 décembre 2026 est un **prototype cliquable**, testé le **jeudi 10 après-midi** par au moins 5 testeurs (3 joueurs, 2 coachs), sur une équipe fictive. Il doit permettre de mesurer :
 
-L'application doit :
-
-| Objectif | Indicateur |
+| Indicateur des tests | Ce que le prototype doit rendre possible |
 |---|---|
-| Donner des stats de match fiables à chaque joueur | Stats disponibles quelques jours après le match, sur l'appli |
-| Rendre la progression visible | % de réussite par type de stat, par mois |
-| Installer un suivi mental régulier | Part des joueurs qui font au moins un check-in par semaine et donnent leur avis après chaque match |
-| Faire comprendre le lien entre mental et performance | Le joueur voit, pour chaque match, son état mental, son avis et ses stats côte à côte |
-| Aider le coach à savoir comment va son équipe | Moral moyen de l'équipe et suivi des joueurs qui le partagent |
-| Faire gagner du temps | Moins de temps passé à revoir la vidéo |
+| Temps pour donner son ressenti avant et après la séance | Un ressenti complet en moins de 30 s |
+| Compréhension des pictogrammes sans lecture | Émojis et icônes compréhensibles sans texte |
+| Part des testeurs qui finissent chaque parcours sans aide | Parcours courts, sans impasse |
+| Le coach nomme le joueur en difficulté en moins de 5 s | La santé de l'équipe met en avant les ressentis bas (partagés) |
 
-## 2. Périmètre
+Le MVP pilote en clubs (étape 1 de la roadmap) vient après le challenge. Ses exigences supplémentaires sont listées en section 7.
 
-### Inclus dans le MVP (1 semaine)
+## 2. Périmètre du prototype
 
-- Comptes, équipes, invitation par code, accord parental sous 18 ans
-- Types de stats personnalisés par le coach, modèles par sport
-- Séances (matchs et entraînements), saisie des stats par le coach, avec ou sans vidéo
-- Stats par joueur, par match et par mois
-- Consentement au suivi mental et choix du partage avec le coach
-- Check-in mental, avis du joueur sur ses matchs, suivi dans le temps et lien avec les stats
-- Vue coach, filet de sécurité, droits RGPD dans les paramètres
-- Tuto au premier lancement, guide de tournage, formulaire de retours
+### Inclus
+
+Stats du joueur et de l'équipe, saisie rapide des stats par le coach, vidéo jointe au match, ressenti avant et après la séance avec partage au choix, message du coach au groupe, présences, convocations, calendrier, systèmes de jeu, santé de l'équipe, base de connaissances, filet de sécurité.
 
 ### Exclus
 
 | Exclu | Raison |
 |---|---|
-| Diagnostic ou suivi psychologique | L'appli n'est pas un outil de soin (risque réglementaire : dispositif médical) |
-| Suivi des blessures, de la charge, de la condition physique | Abandonné au profit du suivi mental (décision du groupe, 08/12/2026) |
-| Analyse en direct | Exclue par le canvas |
-| Analyse automatique de la vidéo | Hors délai, risque biométrique |
-| Exercices mentaux audio | Plus tard |
-| Partage avec un préparateur mental ou un psychologue du sport | Plus tard |
-| Rappels (notifications push) | Plus tard |
-| Paiement et abonnements | Plus tard |
+| Vrais comptes, inscription, mot de passe | Prototype sur données fictives. Un sélecteur de profil remplace la connexion |
+| Notifications et rappels | « Si on a le temps » pour les rappels, sinon V2 |
+| Interface parent, vue club, messagerie | V2 |
+| Analyse vidéo automatique, analyse des gestes, capteurs et montres | V2 et vision 2028 |
+| Diagnostic ou suivi médical | Lucidd n'est pas un outil de soin (risque réglementaire : dispositif médical) |
+| Personnalisation des types de stats par le coach | Pilote. Le prototype utilise le modèle volley |
 
 ## 3. Acteurs et droits
 
-### Acteurs
-
 | Acteur | Description |
 |---|---|
-| **Joueur** | Sportif amateur, cible principale. Consulte ses stats, fait son suivi mental, choisit ce qu'il partage |
-| **Coach** | Entraîneur d'une équipe. Crée l'équipe, les types de stats et les séances, est le seul à saisir les stats (avec ou sans vidéo) |
-| **Parent** | Donne son accord pour un joueur de moins de 18 ans. N'a pas de compte dans le MVP |
-| **Personnes filmées** | Adversaires, arbitre, public. N'utilisent pas l'appli, mais sont concernées par le droit à l'image |
-
-### Matrice des droits
+| **Joueur** | Membre de l'équipe. Donne son ressenti, consulte ses stats, répond aux présences et aux convocations, choisit ce qu'il partage |
+| **Coach** | Entraîneur de l'équipe. Saisit les stats, gère convocations et séances, écrit au groupe, partage ses systèmes de jeu |
 
 | Action | Joueur | Coach |
 |---|---|---|
-| Créer une équipe, inviter des joueurs | — | ✔ |
-| Rejoindre une équipe avec un code | ✔ | — |
-| Créer, modifier, archiver un type de stat | — | ✔ |
-| Créer une séance (match ou entraînement) | — | ✔ |
-| Importer, lire, supprimer une vidéo | — | ✔ |
-| Saisir ou corriger une action | — | ✔ |
-| Voir ses propres stats | ✔ | — |
-| Voir les stats de toute l'équipe | — | ✔ |
-| Faire son check-in, donner son avis sur un match | ✔ (après consentement) | — |
-| Voir le suivi mental d'un joueur | Le sien | Uniquement les catégories que le joueur partage |
-| Voir le moral moyen de l'équipe | — | ✔ (à partir de 5 réponses) |
-| Gérer son consentement, son partage, exporter ou supprimer ses données | ✔ | ✔ (ses propres données) |
+| Voir ses stats | ✔ | — |
+| Voir les stats de l'équipe | ✔ | ✔ |
+| Saisir ou corriger une stat, importer la vidéo | — | ✔ |
+| Voir la vidéo d'un match | — | ✔ |
+| Donner son ressenti | ✔ | ✔ (après-match, le sien) |
+| Voir le ressenti d'un joueur | Le sien | Uniquement les catégories partagées |
+| Répondre présent ou absent | ✔ | — |
+| Voir les présences de la semaine | ✔ | ✔ |
+| Convoquer, justifier une non-sélection | — | ✔ |
+| Voir sa convocation et sa justification | ✔ (la sienne uniquement) | ✔ (toutes) |
+| Écrire au groupe, partager un système de jeu | — | ✔ |
+| Lire les messages, les systèmes de jeu, les fiches conseils | ✔ | ✔ |
 
-Toutes ces règles sont contrôlées côté serveur.
+Toutes ces règles sont contrôlées côté serveur, même dans le prototype.
 
 ## 4. Exigences fonctionnelles
 
-Priorité : **P1** = indispensable au MVP, **P2** = à faire si le temps le permet.
+Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temps.
 
-### 4.1 Comptes et accès
-
-| ID | Exigence | Prio | Critères d'acceptation |
-|---|---|---|---|
-| EF-01 | Créer un compte avec prénom, e-mail, mot de passe, date de naissance et rôle (joueur ou coach) | P1 | Le compte est créé. Le mot de passe n'est jamais stocké en clair |
-| EF-02 | Accepter les CGU et la politique de confidentialité à l'inscription | P1 | Impossible de finir l'inscription sans les accepter. La date et la version acceptées sont enregistrées |
-| EF-03 | Accord parental pour les moins de 18 ans | P1 | Si l'âge calculé est inférieur à 18 ans, l'e-mail d'un parent et son accord sont demandés avant d'accéder à l'appli. L'accord est enregistré avec la date et la version du texte |
-| EF-04 | Se connecter et se déconnecter | P1 | Un mauvais mot de passe affiche un message sans dire si l'e-mail existe |
-| EF-05 | Réinitialiser son mot de passe | P2 | Demande l'envoi d'e-mails (service à choisir dans l'UE) |
-
-### 4.2 Équipe
+### 4.1 Accès au prototype
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-10 | Le coach crée une équipe : nom et sport (liste des modèles + « Autre sport ») | P1 | Un code d'invitation unique est généré |
-| EF-11 | Le joueur rejoint une équipe avec le code | P1 | Le joueur apparaît dans l'effectif du coach |
-| EF-12 | Le coach régénère le code ou retire un joueur | P2 | L'ancien code ne marche plus. Un joueur retiré ne voit plus l'équipe, mais garde ses propres données |
-| EF-13 | Un joueur sans équipe accède au suivi mental | P1 | Les écrans de stats indiquent qu'il faut rejoindre une équipe |
+| EF-01 | Choisir son profil : le coach ou l'un des 12 joueurs | P1 | Pas de mot de passe. Le profil choisi est gardé jusqu'au changement. On change de profil en 2 taps maximum (utile pendant les tests) |
+| EF-02 | Données fictives chargées en base | P1 | Un seed Prisma crée l'équipe de 12 joueurs et 1 coach, avec 4 semaines de séances, stats, ressentis, présences et convocations (RG-20). Relançable pour remettre la démo à zéro |
+| EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le coach voit la prochaine séance, les présences et la santé de l'équipe |
 
-### 4.3 Types de stats personnalisés
-
-| ID | Exigence | Prio | Critères d'acceptation |
-|---|---|---|---|
-| EF-20 | Proposer le modèle de stats du sport choisi à la création de l'équipe | P1 | Le coach voit la liste des types du modèle avant de valider. Il peut la prendre telle quelle, décocher des types ou partir de zéro. Les types retenus sont copiés dans l'équipe (RG-11) |
-| EF-21 | Créer un type : nom, code court, mode (compteur ou réussite) | P1 | Le nom et le code sont uniques dans l'équipe. Code de 2 à 4 caractères |
-| EF-22 | Renommer un type, changer son code ou son ordre | P1 | Les stats passées affichent le nouveau nom |
-| EF-23 | Archiver un type | P1 | Un type archivé n'est plus proposé à la saisie, mais reste dans l'historique. Un type déjà utilisé ne peut pas être supprimé, ni changer de mode |
-| EF-24 | Rappel à la création d'un type | P1 | L'écran rappelle qu'un type décrit une action de jeu, jamais un état mental ou de santé |
-| EF-25 | Ajouter un type depuis le modèle d'un sport après la création | P2 | Le coach retrouve un type du modèle qu'il avait décoché et l'ajoute en 1 tap |
-
-### 4.4 Séances
+### 4.2 Calendrier et présences
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-30 | Le coach crée un match : date et heure, adversaire, domicile ou extérieur | P1 | Le match apparaît dans le calendrier de l'équipe |
-| EF-31 | Le coach crée un entraînement : date et heure | P1 | L'entraînement apparaît dans le calendrier de l'équipe |
-| EF-32 | Le coach modifie ou supprime une séance | P2 | La suppression d'un match supprime aussi sa vidéo et ses actions, après confirmation |
+| EF-10 | Voir les matchs et entraînements de la semaine | P1 | Date, heure, type (match ou entraînement), adversaire pour un match |
+| EF-11 | Le joueur répond présent ou absent à une séance | P1 | 1 tap. Modifiable jusqu'au début de la séance |
+| EF-12 | Voir les réponses de l'équipe pour chaque séance | P1 | Nombre de présents, d'absents et de sans réponse, et la liste des joueurs |
 
-### 4.5 Saisie des stats et vidéo (coach)
-
-La vidéo est facultative : le coach peut saisir les stats avec la vidéo (EF-41 à EF-45) ou sans (EF-49). Les deux modes créent les mêmes actions et donnent les mêmes stats.
+### 4.3 Convocations
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-40 | Écran d'information sur le droit à l'image avant l'import | P1 | Le coach confirme avoir informé les équipes et l'arbitre. La confirmation est enregistrée |
-| EF-41 | Importer la vidéo d'un match depuis le téléphone ou l'ordinateur | P1 | Formats MP4 et MOV. Barre de progression. L'envoi va directement vers le stockage, sans passer par le serveur de l'appli |
-| EF-42 | Reprendre un envoi interrompu | P2 | Après une coupure, l'envoi repart du dernier morceau reçu |
-| EF-43 | Lire la vidéo dans l'appli | P1 | Lecture, pause, retour de 5 s, vitesse ×0,5 à ×2 |
-| EF-44 | Saisir une action pendant la lecture : joueur, type de stat, résultat (réussi ou raté pour le mode réussite) | P1 | L'action est enregistrée avec le temps de la vidéo. La saisie est possible sans mettre en pause. 3 taps au maximum par action |
-| EF-45 | Voir la liste des actions saisies et revenir au moment d'une action | P1 | Un tap sur une action place la vidéo à son temps |
-| EF-46 | Corriger ou supprimer une action | P1 | Les stats sont recalculées immédiatement |
-| EF-47 | Marquer la saisie comme terminée | P1 | Les stats du match sont publiées aux joueurs. S'il y a une vidéo, elle est supprimée du stockage, après confirmation |
-| EF-48 | Suppression automatique des vidéos non clôturées | P2 | Après une durée à fixer (proposition : 30 jours) |
-| EF-49 | Saisir les stats sans vidéo | P1 | Grille joueurs × types de stats. Un tap sur « + » (compteur) ou sur « réussi » / « raté » (réussite) crée une action, sans temps de vidéo. Le dernier tap peut être annulé. Utilisable pendant ou après le match, sur téléphone |
+| EF-20 | Le coach convoque les joueurs d'un match | P1 | Liste de l'effectif avec cases à cocher. Les réponses de présence sont affichées à côté de chaque joueur |
+| EF-21 | Le coach justifie chaque non-sélection | P1 | Un champ texte court par joueur non retenu. Obligatoire avant de publier les convocations |
+| EF-22 | Le joueur voit s'il est convoqué | P1 | « Convoqué » ou « Non retenu », avec la justification s'il n'est pas retenu (RG-23) |
 
-### 4.6 Stats et progression
+### 4.4 Stats
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-50 | Le joueur voit ses stats par match | P1 | Pour chaque type : total (compteur) ou % de réussite avec le nombre de tentatives (réussite) |
-| EF-51 | Le joueur voit sa progression par mois | P1 | Évolution mensuelle de chaque type |
-| EF-52 | Le coach voit les stats de l'équipe par match et par joueur | P1 | Tableau joueurs × types de stats |
-| EF-53 | Graphiques de progression | P2 | Courbes mensuelles. À défaut, un tableau suffit |
+| EF-30 | Le coach saisit les stats d'un match par boutons | P1 | Choisir le joueur, puis un tap sur « + » (compteur) ou sur « réussi » / « raté » (réussite). Le dernier tap peut être annulé. Utilisable sur téléphone, au bord du terrain ou depuis la feuille de match |
+| EF-31 | Le coach corrige une stat saisie | P1 | Les totaux sont recalculés immédiatement |
+| EF-32 | Le joueur voit ses stats par match | P1 | Pour chaque type : total (compteur) ou % de réussite avec le nombre de tentatives (RG-01, RG-02) |
+| EF-33 | Le joueur voit son évolution sur les 4 semaines | P1 | Tableau ou courbe simple par type de stat |
+| EF-34 | Voir les stats de l'équipe | P1 | Totaux et % de réussite de l'équipe par match, et classement des joueurs par type |
 
-### 4.7 Consentement et partage du suivi mental
-
-| ID | Exigence | Prio | Critères d'acceptation |
-|---|---|---|---|
-| EF-60 | Écran de consentement au suivi mental | P1 | Écran distinct des CGU. Il explique ce qui est collecté, pourquoi, qui peut le voir (y compris le moral moyen anonyme de l'équipe) et combien de temps c'est gardé. Accord par une action positive, sans case précochée. Date et version du texte enregistrées |
-| EF-61 | Aucune question sans consentement | P1 | Tant que le joueur n'a pas consenti, aucun check-in ni avis n'est proposé. Un encart explique ce que le suivi apporte, sans insister |
-| EF-62 | Choix du partage avec le coach, juste après le consentement | P1 | Pour chaque catégorie (ressenti, avis sur les matchs, commentaires écrits), le joueur choisit « partager avec mon coach » ou non. Tout est non partagé par défaut. Le choix est enregistré avec sa date |
-| EF-63 | Modifier son partage à tout moment | P1 | Depuis les paramètres, effet immédiat sur la vue coach |
-| EF-64 | Masquer un avis précis au coach | P2 | Sur un avis de match, une option « ne pas montrer à mon coach », même si la catégorie est partagée |
-| EF-65 | Retirer son consentement | P1 | Depuis les paramètres, après confirmation. Toutes les données mentales du joueur sont supprimées, et le coach voit « non partagé » |
-
-### 4.8 Check-in mental
+### 4.5 Vidéo
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-70 | Faire un check-in : humeur, stress, confiance, motivation, sommeil (1 à 5) | P1 | Saisie en moins de 30 s. 1 check-in par jour au maximum, modifiable dans la journée |
-| EF-71 | Proposer le check-in avant chaque séance | P1 | Le jour d'une séance, l'accueil met le check-in en avant s'il n'est pas fait |
-| EF-72 | Faire un check-in sans séance prévue | P1 | Accessible depuis l'accueil à tout moment |
+| EF-40 | Rappel du droit à l'image avant l'import | P1 | Le coach confirme avoir informé les équipes et l'arbitre |
+| EF-41 | Le coach importe la vidéo d'un match | P1 | MP4 ou MOV. Envoi direct vers le stockage (URL signée), barre de progression |
+| EF-42 | Le coach regarde la vidéo jointe au match | P1 | Lecture, pause, retour de 5 s. Aucune analyse automatique |
 
-### 4.9 Avis sur mon match
-
-| ID | Exigence | Prio | Critères d'acceptation |
-|---|---|---|---|
-| EF-80 | Donner son avis après un match | P1 | Proposé après l'heure du match. Note de sa performance (1 à 5), pression ressentie (1 à 5), concentration (1 à 5). Moins de 1 minute |
-| EF-81 | Ajouter des commentaires écrits | P1 | Deux champs facultatifs : « ce qui a bien marché », « ce qui a moins bien marché ». 280 caractères maximum chacun |
-| EF-82 | Modifier son avis | P2 | Possible pendant 7 jours après le match |
-
-### 4.10 Suivi et lien entre mental et performance
+### 4.6 Ressenti
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-90 | Voir l'évolution de son mental | P1 | Courbe ou tableau de chaque réponse du check-in sur les 4 dernières semaines, avec la tendance (RG-12) |
-| EF-91 | Voir la fiche d'un match | P1 | Check-in du jour du match, avis du joueur et stats du coach, côte à côte |
-| EF-92 | Voir des constats simples entre mental et performance | P2 | Voir RG-13. Uniquement des constats (« quand ta confiance était à 4 ou plus, ta réception était à 68 % en moyenne »), jamais d'interprétation psychologique |
-| EF-93 | Comprendre ce que montre l'appli | P1 | Une page explique comment sont calculées la tendance et les constats, et rappelle qu'un lien constaté n'est pas une cause |
+| EF-50 | Le joueur donne son ressenti avant une séance | P1 | Fatigue, douleur, stress, motivation, sommeil, chacun sur 5 émojis (RG-10). Moins de 30 s. Proposé sur l'accueil le jour de la séance |
+| EF-51 | Le joueur donne son ressenti après une séance | P1 | Les mêmes critères. Proposé sur l'accueil après la séance |
+| EF-52 | Ajouter un commentaire écrit | P1 | Facultatif, 280 caractères maximum |
+| EF-53 | Ajouter une note vocale | P1 | Facultative, 1 minute maximum, sans transcription. Le joueur peut la réécouter et la supprimer |
+| EF-54 | Indiquer la phase de son cycle menstruel | P1 | Proposé uniquement aux joueuses qui l'activent dans leurs réglages. Facultatif. Toujours privé par défaut |
+| EF-55 | Choisir ce qu'on partage avec le coach | P1 | Un interrupteur par catégorie (RG-11). Tout est désactivé par défaut. Effet immédiat sur la vue coach |
+| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, séance par séance |
+| EF-57 | Le coach donne son ressenti d'après-match | P1 | Note globale sur 5 émojis et commentaire facultatif. Visible par le coach seulement |
+| EF-58 | Graphique qui relie le ressenti et les stats | P2 | Pour chaque match : ressenti d'avant-match et stats côte à côte. Des constats, jamais d'interprétation (RG-18) |
+| EF-59 | Transcription des notes vocales | P2 | Le texte transcrit est affiché sous la note. Même règle de partage que la note |
 
-### 4.11 Vue coach
-
-| ID | Exigence | Prio | Critères d'acceptation |
-|---|---|---|---|
-| EF-100 | Voir l'effectif avec le suivi mental partagé | P1 | Pour chaque joueur et chaque catégorie : les données si partagées, sinon « non partagé » (RG-07) |
-| EF-101 | Voir la fiche d'un joueur | P1 | Ses stats, et son suivi mental pour les catégories partagées |
-| EF-102 | Voir le moral moyen de l'équipe | P1 | Voir RG-05 |
-
-### 4.12 Filet de sécurité
+### 4.7 Vue coach et équipe
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-110 | Détecter un mal-être durable ou déclaré | P1 | Voir RG-06 |
-| EF-111 | Afficher un message bienveillant et des ressources | P1 | 3114, médecin traitant, Mon soutien psy. Aucun mot médical. Le coach n'est jamais prévenu, même si le joueur partage ses check-ins |
-| EF-112 | Ressources accessibles à tous | P1 | Une page des paramètres, accessible sans consentement au suivi mental |
+| EF-60 | Santé de l'équipe | P1 | Une ligne par joueur avec ce qu'il partage, sinon « non partagé » (RG-12). Les ressentis bas partagés sont mis en avant en haut de la liste (RG-13). Le coach repère un joueur en difficulté en moins de 5 s |
+| EF-61 | Fiche d'un joueur | P1 | Ses stats, ses présences, et son ressenti pour les catégories partagées |
+| EF-62 | Tendance anonyme de l'équipe | P2 | Voir RG-15 |
+| EF-63 | Le coach écrit un message au groupe | P1 | Texte court, affiché sur l'accueil des joueurs avec sa date. Le dernier message reste en haut |
+| EF-64 | Le coach partage un système de jeu | P1 | Image (PNG, JPG) ou PDF, avec un titre. Visible par toute l'équipe |
+| EF-65 | Le joueur consulte les systèmes de jeu | P1 | Liste avec titre et aperçu, ouverture en plein écran |
 
-### 4.13 Paramètres et droits RGPD
-
-| ID | Exigence | Prio | Critères d'acceptation |
-|---|---|---|---|
-| EF-120 | Voir et exporter ses données | P1 | Export en fichier lisible (JSON ou CSV) : compte, stats, check-ins, avis, consentements, choix de partage |
-| EF-121 | Supprimer son compte | P1 | Toutes les données personnelles sont supprimées. Les actions de jeu saisies par le coach sont supprimées ou anonymisées |
-
-### 4.14 Accompagnement
+### 4.8 Base de connaissances
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-130 | Tuto au premier lancement, adapté au rôle | P1 | 3 à 5 écrans, passable, revisitable depuis les paramètres |
-| EF-131 | Guide pour filmer un match | P1 | Angle, position, lumière, format compatible. Accessible depuis l'écran d'import |
-| EF-132 | Formulaire de retours | P2 | Message libre envoyé à l'équipe projet |
-| EF-133 | Guide d'installation de la PWA sur iOS | P2 | Affiché sur iPhone si l'appli n'est pas installée |
+| EF-70 | Consulter les fiches conseils | P1 | 10 à 15 fiches écrites par l'équipe, classées par thème (sommeil, stress, motivation, récupération, nutrition, cycle menstruel…) |
+| EF-71 | Fiches proposées selon le ressenti | P1 | Après un ressenti, 1 à 3 fiches liées aux critères les plus bas (RG-16) |
+| EF-72 | Fiches sans avis médical | P1 | Conseils d'entraînement uniquement. Les fiches sur la douleur renvoient vers un médecin ou un kiné si elle dure |
+
+### 4.9 Filet de sécurité
+
+| ID | Exigence | Prio | Critères d'acceptation |
+|---|---|---|---|
+| EF-80 | Repérer un ressenti durablement bas ou déclaré | P1 | Voir RG-17 |
+| EF-81 | Afficher un message bienveillant et des ressources | P1 | 3114, médecin traitant, Mon soutien psy. Aucun mot médical. Le coach n'est jamais prévenu |
+| EF-82 | Ressources accessibles à tous | P1 | Une page accessible depuis le menu, quel que soit le profil |
+
+### 4.10 Hors prototype
+
+| ID | Exigence | Prio | Critères d'acceptation |
+|---|---|---|---|
+| EF-90 | Rappels avant les matchs et entraînements | P2 | Rappel affiché dans l'appli la veille de la séance (sans notification push) |
+| EF-91 | Landing page avec liste d'attente | P2 | Présentation de Lucidd et formulaire e-mail. Consentement à l'envoi d'e-mails, sans case précochée. Aucune mesure d'audience tierce |
 
 ## 5. Règles de gestion
 
 | ID | Règle |
 |---|---|
-| RG-01 | **Stat en mode compteur** = nombre d'actions du type, sur le match ou le mois |
+| RG-01 | **Stat en mode compteur** = nombre d'actions du type, sur le match ou la période |
 | RG-02 | **Stat en mode réussite** = réussies ÷ (réussies + ratées), toujours affichée avec le nombre de tentatives |
-| RG-03 | **Consentement préalable** : aucune donnée mentale n'est demandée ni enregistrée sans consentement en cours de validité |
-| RG-04 | **Partage par catégorie** : ressenti, avis sur les matchs, commentaires écrits. Non partagé par défaut. Un avis masqué (EF-64) n'est jamais montré au coach |
-| RG-05 | **Moral moyen de l'équipe** : moyenne de l'humeur, sur les joueurs qui ont consenti au suivi mental et fait un check-in dans les 7 derniers jours. Affiché à partir de 5 réponses, sinon rien. Inclut les joueurs qui ne partagent pas leur ressenti, sans jamais permettre de les identifier |
-| RG-06 | **Filet de sécurité** : 3 check-ins de suite avec une moyenne ≤ 2 (le stress est inversé), ou le joueur indique explicitement que ça ne va pas |
-| RG-07 | **Données absentes** : une donnée non partagée, non collectée ou supprimée s'affiche « non partagé » côté coach, jamais 0 |
-| RG-08 | **Type de stat utilisé** : archivable, renommable, mais ni supprimable ni modifiable dans son mode |
-| RG-09 | **Publication des stats** : les joueurs voient les stats d'un match quand le coach a marqué la saisie comme terminée |
-| RG-15 | **Saisie sans vidéo** : une action saisie sans vidéo n'a pas de temps de vidéo. Elle compte exactement comme une action saisie sur la vidéo. Un même match peut mélanger les deux modes |
-| RG-10 | **Âge** : calculé à partir de la date de naissance. Moins de 18 ans → accord parental obligatoire |
-| RG-11 | **Modèles de stats** : définis dans la configuration de l'appli. À la création d'une équipe, les types retenus sont copiés et deviennent des types ordinaires de l'équipe. Modifier un modèle ne change jamais les équipes existantes. Ajouter un sport ne demande qu'un nouveau modèle |
-| RG-12 | **Tendance** d'une réponse du check-in : moyenne des 7 derniers jours comparée aux 7 jours précédents. Écart ≥ 0,5 → « en hausse » ou « en baisse », sinon « stable ». Il faut au moins 3 check-ins sur chaque période |
-| RG-13 | **Constats mental et performance** : calculés seulement à partir de 5 matchs avec un check-in du jour et des stats publiées. Comparaison simple de la moyenne d'une stat selon qu'une réponse du check-in est haute (≥ 4) ou basse (≤ 2). Affiché seulement si chaque groupe compte au moins 2 matchs |
-| RG-14 | **Check-in du jour du match** : le check-in fait le jour du match est rattaché à ce match |
+| RG-03 | **Types de stats** : définis par sport dans un fichier de configuration (annexe A). Ils décrivent des actions de jeu, jamais un état mental ou de santé |
+| RG-10 | **Échelle du ressenti** : 5 émojis, codés de 1 (très bas) à 5 (très bien). Pour la fatigue, la douleur et le stress, l'échelle est orientée pour que 5 reste toujours « ça va bien » (ex. 5 = pas de douleur) |
+| RG-11 | **Catégories de partage** : humeur globale, détail du ressenti, commentaires (texte et vocal), cycle menstruel. **Rien n'est partagé par défaut** (décision du 09/12/2026) |
+| RG-12 | **Données absentes** : une donnée non partagée ou non saisie s'affiche « non partagé » ou « pas de réponse » côté coach, jamais 0 |
+| RG-13 | **Ressenti bas** : moyenne des critères ≤ 2 sur le dernier ressenti. Sert à mettre un joueur en avant dans la santé de l'équipe, seulement pour les catégories qu'il partage |
+| RG-14 | **Humeur globale** : moyenne des 5 critères du ressenti, arrondie, affichée en un émoji |
+| RG-15 | **Tendance anonyme de l'équipe** : moyenne de l'humeur globale sur les ressentis des 7 derniers jours, partagés ou non. Affichée à partir de 5 joueurs ayant répondu, sinon rien |
+| RG-16 | **Choix des fiches** : chaque fiche est liée à un ou plusieurs critères. On propose les fiches des critères notés 1 ou 2, au plus 3 fiches. Si aucun critère n'est bas, pas de suggestion |
+| RG-17 | **Filet de sécurité** : 3 ressentis de suite avec une humeur globale ≤ 2, ou le joueur indique explicitement que ça ne va pas |
+| RG-18 | **Constats ressenti et stats** : uniquement des comparaisons simples (« quand ta fatigue était à 4 ou plus, ta réception était à 68 % en moyenne »), à partir de 5 matchs. Un lien constaté n'est pas une cause |
+| RG-20 | **Données fictives** : 12 joueurs (dont des joueuses, certaines avec le cycle activé), 1 coach, modèle volley, 4 semaines avec 2 entraînements et 1 match par semaine. Plusieurs joueurs partagent tout ou partie de leur ressenti, au moins un a un ressenti bas partagé, au moins un ne partage rien |
+| RG-21 | **Présence** : réponse « présent », « absent » ou aucune réponse. Modifiable jusqu'au début de la séance |
+| RG-22 | **Convocation** : publiée par le coach pour un match. Tout joueur non retenu a une justification |
+| RG-23 | **Confidentialité des convocations** : la justification d'un joueur n'est visible que par ce joueur et le coach |
 
-Les questions du suivi mental et les seuils de RG-06, RG-12 et RG-13 sont des propositions, à valider par un préparateur mental ou un psychologue du sport.
+Les critères du ressenti et les seuils de RG-13, RG-16 et RG-17 sont des propositions, à valider par un psychologue du sport avant le pilote.
 
 ## 6. Exigences non fonctionnelles
 
 | ID | Exigence |
 |---|---|
-| ENF-01 | PWA installable sur Android et iOS, conçue d'abord pour le mobile. La saisie sur vidéo est aussi utilisable sur ordinateur |
-| ENF-02 | Check-in ≤ 30 s, avis de match ≤ 1 min, prise en main ≤ 5 min |
-| ENF-03 | Interface en français, tutoiement, ton de l'entraînement, aucun vocabulaire médical |
-| ENF-04 | Accessibilité : contrastes suffisants, cibles tactiles de 44 px minimum |
-| ENF-05 | Sécurité : HTTPS, mots de passe hachés, contrôle des droits côté serveur, données mentales dans un schéma séparé et pseudonymisé, vidéos dans un stockage privé avec des URL signées de courte durée |
-| ENF-06 | Aucune donnée mentale dans les logs ni dans les URL, aucun outil de mesure d'audience tiers |
-| ENF-07 | Hébergement dans l'UE. Hébergeur certifié HDS avant toute donnée réelle (pilote club) |
-| ENF-08 | Portabilité : l'appli doit pouvoir changer d'hébergeur sans réécriture |
+| ENF-01 | PWA installable, conçue d'abord pour le mobile |
+| ENF-02 | Ressenti ≤ 30 s, chaque parcours faisable sans aide |
+| ENF-03 | Pictogrammes compréhensibles sans lire. Interface en français, tutoiement, ton de l'entraînement, aucun vocabulaire médical |
+| ENF-04 | Accessibilité : contrastes suffisants, cibles tactiles de 44 px minimum, chaque émoji a un libellé pour les lecteurs d'écran |
+| ENF-05 | Sécurité : HTTPS, contrôle des droits côté serveur, ressenti dans le schéma `mental` séparé et pseudonymisé, fichiers dans un stockage privé avec des URL signées de courte durée |
+| ENF-06 | Aucune donnée de ressenti dans les logs ni dans les URL, aucun outil de mesure d'audience tiers |
+| ENF-07 | Données fictives uniquement sur le VPS de démo (non certifié HDS) |
 
-## 7. Contraintes
+## 7. Pour le pilote en clubs (après le challenge)
 
-- **RGPD et données de santé** : les données du suivi mental sont des données de santé. Consentement explicite, minimisation, droits des personnes, AIPD avant le pilote. Détail dans [rgpd-inventaire.md](rgpd-inventaire.md).
-- **Droit à l'image** : information des personnes filmées, vidéo réservée au coach, supprimée après analyse.
-- **Mineurs** : accord parental sous 18 ans.
-- **Délai** : MVP en 1 semaine. La démo utilise des données fictives.
-- **Responsabilité** : l'appli ne diagnostique pas, n'interprète pas et ne remplace pas un professionnel. Le filet de sécurité oriente vers de l'aide.
+À ajouter avant de passer aux vraies données (voir la [roadmap](roadmap.md), étape 1) :
+
+- Vrais comptes (Better Auth), création du club et invitation des joueurs par code
+- Accord parental pour les moins de 18 ans
+- Écran de consentement dédié au ressenti, avec preuve (date, version du texte), et retrait aussi simple que l'accord, qui supprime les données
+- Droits dans les paramètres : voir, exporter et supprimer ses données
+- Planning des séances créé par le coach, personnalisation des types de stats
+- Alertes de forme quand un joueur a plusieurs ressentis bas (à concilier avec le filet de sécurité : le coach n'est pas prévenu d'un mal-être)
+- Hébergeur certifié HDS dans l'UE, AIPD terminée, registre RGPD
 
 ## 8. Points ouverts
 
 | Sujet | Question |
 |---|---|
-| Canvas | Le mettre à jour : le suivi mental remplace la prévention des blessures |
-| Questions du suivi mental | Validation des questions, de leur formulation et des seuils par un préparateur mental ou un psychologue du sport |
-| Joueur sans équipe | La cible principale reste-t-elle intéressée si ses stats dépendent d'un coach ? |
-| Accord parental | Comment vérifier réellement l'accord du parent avant le pilote ? |
-| Durée de conservation | Combien de temps garder une vidéo non clôturée, les données mentales, un compte inactif ? |
-| Modèles de stats | Faire valider le contenu de chaque modèle (annexe A) par un coach du sport. Quels sports ajouter ensuite ? |
+| Cible principale | Joueurs ou entraîneurs ? Décision de l'équipe attendue le 10/12 |
+| Partage par défaut | Le document d'équipe dit « humeur globale », la décision du 09/12 dit « rien » : à reporter dans le document |
+| Base de données | Le document d'équipe prévoit un prototype sans base ; choix technique du 09/12 : seed PostgreSQL |
+| Douleur | Réintroduite dans le ressenti alors que le suivi des blessures avait été abandonné le 08/12. Mode blessure : V2 ou plus tard ? |
+| Validation des contenus | Critères du ressenti (psychologue du sport), fiches nutrition et cycle menstruel (spécialistes), modèles de stats (coachs) |
+| Durée de conservation | Vidéos, notes vocales, ressentis : à fixer avant le pilote |
+| Cible 3 | Préparateurs mentaux et psys |
 
 ## 9. Glossaire
 
 | Terme | Définition |
 |---|---|
-| Action | Un geste de jeu saisi par le coach, sur la vidéo ou sans : joueur, type de stat, résultat, temps de vidéo s'il y en a une |
-| Avis sur mon match | Ce que le joueur dit de son match : note de sa performance, pression, concentration, commentaires |
-| Catégorie de partage | Partie du suivi mental que le joueur choisit de montrer ou non à son coach : ressenti, avis, commentaires |
-| Check-in | Questionnaire de 30 s sur l'état mental : humeur, stress, confiance, motivation, sommeil |
+| Catégorie de partage | Partie du ressenti que le joueur choisit de montrer ou non à son coach (RG-11) |
+| Convocation | Liste des joueurs retenus pour un match, avec la justification des non-retenus |
+| Fiche conseil | Texte court de la base de connaissances, lié à un ou plusieurs critères du ressenti |
 | HDS | Hébergeur de données de santé, certification obligatoire en France pour héberger des données de santé pour le compte d'un tiers |
-| Modèle de stats | Liste de types de stats proposée pour un sport, copiée dans l'équipe à sa création |
+| Humeur globale | Résumé du ressenti en un émoji (RG-14) |
+| Présence | Réponse d'un joueur à une séance : présent, absent ou pas de réponse |
 | PWA | Application web installable sur le téléphone comme une appli |
+| Ressenti | Ce que le joueur déclare avant ou après une séance : fatigue, douleur, stress, motivation, sommeil, et en option commentaire, note vocale, phase du cycle |
 | Séance | Un match ou un entraînement |
-| Suivi mental | Ensemble des check-ins et des avis sur les matchs, soumis au consentement du joueur |
-| Type de stat | Catégorie d'action définie par le coach (ex. Attaque), en mode compteur ou réussite |
-| Volet | Groupe de données avec ses règles : jeu, vidéo, mental |
+| Système de jeu | Schéma tactique partagé par le coach, en image ou en PDF |
+| Type de stat | Catégorie d'action de jeu (ex. Attaque), en mode compteur ou réussite |
 
-## Annexe A. Modèles de stats du MVP
+## Annexe A. Modèles de stats
 
-Propositions à valider par un coach de chaque sport. Mode « réussite » = chaque action est réussie ou ratée (% de réussite). Mode « compteur » = on compte les actions.
+Propositions à valider par un coach de chaque sport. Le prototype utilise le modèle volley.
 
 | Sport | Type de stat | Code | Mode |
 |---|---|---|---|
@@ -320,4 +267,3 @@ Propositions à valider par un coach de chaque sport. Mode « réussite » = cha
 | | Essai | ESS | compteur |
 | | Franchissement | FRA | compteur |
 | | Pénalité concédée | PEN | compteur |
-| Autre sport | Aucun type : le coach crée les siens | — | — |

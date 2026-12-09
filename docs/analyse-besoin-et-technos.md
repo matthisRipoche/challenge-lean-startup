@@ -1,5 +1,7 @@
 # Analyse du besoin et choix techniques du MVP
 
+> **Basé sur la v0.2 du cahier des charges (08/12/2026)** : les identifiants EF-xx et RG-xx cités ici renvoient à l'ancienne version. Le périmètre a changé le 09/12 (prototype Lucidd, voir [AGENTS.md](../AGENTS.md) et la [roadmap](roadmap.md)) : à mettre à jour.
+
 > Base : le Lean Canvas du groupe (source de vérité), le `AGENTS.md` et [rgpd-inventaire.md](rgpd-inventaire.md). Délai : 1 semaine. Contrainte posée : PWA avec Next.js.
 
 ## 1. Analyse du besoin

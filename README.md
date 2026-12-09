@@ -1,8 +1,8 @@
-# Appli stats et suivi mental pour sportifs amateurs
+# Lucidd
 
 [![CI](https://github.com/matthisRipoche/challenge-lean-startup/actions/workflows/ci.yml/badge.svg)](https://github.com/matthisRipoche/challenge-lean-startup/actions/workflows/ci.yml)
 
-PWA multisport : le coach saisit les stats de match de chaque joueur, avec ou sans vidéo, et le joueur suit son état mental pour comprendre son impact sur ses performances. Projet du Challenge Lean Startup (My Digital School, décembre 2026).
+PWA de suivi mental et de stats pour les équipes amateurs de sports collectifs : le joueur donne son ressenti avant et après chaque séance et choisit ce qu'il partage, le coach saisit les stats, gère convocations et présences et voit la forme de son équipe. Cette semaine : un prototype cliquable sur une équipe fictive. Projet du Challenge Lean Startup (My Digital School, décembre 2026).
 
 Contexte complet du projet (produit, MVP, RGPD, stack, règles git) : [AGENTS.md](AGENTS.md).
 
@@ -111,6 +111,7 @@ Les données de santé (suivi mental) vont dans le schéma PostgreSQL `mental`, 
 
 ## Documentation
 
+- [Fonctionnalités et roadmap](docs/roadmap.md) : référence produit
 - [Cahier des charges fonctionnel](docs/cahier-des-charges-fonctionnel.md) : exigences EF-xx et règles RG-xx
 - [Analyse du besoin et des technos](docs/analyse-besoin-et-technos.md)
 - [Justification de la stack](docs/justification-stack.md)
