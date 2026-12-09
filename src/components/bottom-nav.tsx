@@ -5,7 +5,6 @@ import { BottomNavLinks, type NavItem } from "./bottom-nav-links";
 // Écrans qui existent aujourd'hui, selon le rôle (EF-03). Les autres arrivent avec leurs tranches.
 export const PLAYER_ITEMS: NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: "home" },
-  { href: "/ressenti", label: "Ressenti", icon: "feeling" },
   { href: "/stats", label: "Stats", icon: "stats" },
   { href: "/calendrier", label: "Calendrier", icon: "calendar" },
   { href: "/reglages", label: "Réglages", icon: "settings" },

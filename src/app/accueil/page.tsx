@@ -126,7 +126,7 @@ async function Accueil() {
           ))
         ) : (
           <CardSection>
-            <Link href="/ressenti" className="flex min-h-11 items-center justify-between gap-3">
+            <Link href="/ressenti/historique" className="flex min-h-11 items-center justify-between gap-3">
               <span className="flex flex-col">
                 <span className="font-semibold">Ton ressenti</span>
                 <span className="text-sm text-muted-foreground">Tout est noté. Ton historique t&apos;attend.</span>

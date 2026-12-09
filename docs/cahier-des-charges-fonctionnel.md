@@ -74,7 +74,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 |---|---|---|---|
 | EF-01 | Choisir son profil : le coach ou l'un des 12 joueurs | P1 | Pas de mot de passe. Le profil choisi est gardé jusqu'au changement. On change de profil en 2 taps maximum (utile pendant les tests) |
 | EF-02 | Données fictives chargées en base | P1 | Un seed Prisma crée l'équipe de 12 joueurs et 1 coach, avec 4 semaines de séances, stats, ressentis, présences et convocations (RG-20). Relançable pour remettre la démo à zéro |
-| EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le coach voit la prochaine séance, les présences et la santé de l'équipe |
+| EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le ressenti n'a pas d'onglet dans la barre du bas : il se donne depuis l'accueil ou la fiche de la séance. Le coach voit la prochaine séance, les présences et la santé de l'équipe |
 | EF-05 | Choisir son équipe quand on en a plusieurs | P1 | Coach comme joueur. Sans choix mémorisé, écran de sélection. Avec une seule équipe, pas d'écran |
 | EF-06 | Changer d'équipe depuis son profil | P1 | La pastille ouvre « Mon profil » : mes équipes, créer ou rejoindre une équipe. Les écrans liés à une équipe affichent l'équipe et permettent d'en changer sur place. Même avec une seule équipe, son nom est affiché avec un bouton pour en créer ou en rejoindre une autre |
 
