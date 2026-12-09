@@ -7,8 +7,10 @@ import { CoachMood } from "@/components/coach-mood";
 import { CRITERION_ICONS } from "@/components/criterion-icon";
 import { FeelingFace } from "@/components/feeling-face";
 import { CardSection } from "@/components/ui/card-section";
-import { CRITERIA, CYCLE_PHASE_LABELS, faceLabel, faceWord } from "@/lib/feeling";
+import { CRITERIA, CYCLE_PHASE_LABELS, faceLabel, faceWord, lastDays } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
+import { MoodBars } from "@/components/week";
+import { isLowForCoach } from "@/lib/feeling-sharing";
 import { requireCoachTeam } from "@/lib/team";
 import { getPlayerSheet } from "@/lib/team-health";
 import { voiceDuration } from "@/lib/voice";
@@ -34,9 +36,36 @@ async function PlayerSheetScreen({ params }: Params) {
     ({ view, voice }) => view.state === "partage" && (view.globalMood !== undefined || view.detail || view.comment || voice || view.cyclePhase),
   );
 
+  // Même règle que l'accueil : bas si le dernier ressenti partagé a une humeur de 2 ou moins (RG-13).
+  const latest = sheet.feelings[0]?.view;
+  const low = latest ? isLowForCoach(latest) : false;
+  const moods = new Map(visibleFeelings.flatMap(({ day, view }) => (view.state === "partage" && view.globalMood !== undefined ? [[day, view.globalMood] as const] : [])));
+  const week = moods.size > 0 ? lastDays(new Date(), 7).map((d) => ({ ...d, mood: moods.get(d.day) })) : null;
+
   return (
     <AppShell back={{ href: "/accueil", label: "Équipe" }}>
-      <h1>{sheet.firstName}</h1>
+      <div className="flex items-center gap-3.5">
+        <span
+          aria-hidden
+          className={`flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold ${low ? "bg-destructive-bright text-white" : "bg-primary text-primary-foreground"}`}
+        >
+          {sheet.firstName.charAt(0)}
+        </span>
+        <div className="flex flex-col items-start gap-1">
+          <h1>{sheet.firstName}</h1>
+          {low && <span className="rounded-full bg-[#ffe3ec] px-2.5 py-1 text-[11px] font-semibold text-[#a3123f]">À surveiller</span>}
+        </div>
+      </div>
+
+      {week && (
+        <CardSection aria-label="Humeur sur 7 jours">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold">Humeur sur 7 jours</h2>
+            <span className="text-xs text-muted-foreground">haut = en forme</span>
+          </div>
+          <MoodBars days={week} />
+        </CardSection>
+      )}
 
       <CardSection>
         <h2 className="text-base font-semibold">Ressenti</h2>
@@ -95,6 +124,9 @@ async function PlayerSheetScreen({ params }: Params) {
           </ul>
         )}
       </CardSection>
+      <p className="text-center text-xs leading-[17px] text-muted-foreground">
+        Lucidd ne pose pas de diagnostic. Si un joueur va vraiment mal, oriente-le vers un professionnel ou le <b>3114</b>.
+      </p>
     </AppShell>
   );
 }

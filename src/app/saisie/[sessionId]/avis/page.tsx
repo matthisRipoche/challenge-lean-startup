@@ -31,9 +31,11 @@ async function Avis({ params }: { params: PageProps<"/saisie/[sessionId]/avis">[
   return (
     <AppShell back={{ href: `/saisie/${sessionId}`, label: "Saisie" }}>
       <div className="flex flex-col gap-1">
-        <h1>Ton avis sur le match</h1>
+        <h1>
+          Et <span className="accent">toi</span>, coach ?
+        </h1>
         <p className="text-sm text-muted-foreground">
-          {sessionTitle(screen.session)} · {dayLabel(screen.session.date)}. Toi seul le vois.
+          {sessionTitle(screen.session)} · {dayLabel(screen.session.date)}. Privé, rien que pour toi.
         </p>
       </div>
       <ReviewForm sessionId={sessionId} initialRating={review?.rating ?? null} initialComment={review?.comment ?? ""} />

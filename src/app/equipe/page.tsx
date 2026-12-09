@@ -6,10 +6,10 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { RosterGrid } from "@/components/roster-grid";
 import { CardSection } from "@/components/ui/card-section";
+import { StatTiles } from "@/components/stats-ui";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel, messageDateLabel } from "@/lib/format";
 import { listPlaySystems } from "@/lib/play-systems-data";
-import { formatStat } from "@/lib/stats-compute";
 import { getTeamStats } from "@/lib/stats-data";
 import { getLatestMessage } from "@/lib/team-message-data";
 import { requireAccess } from "@/lib/session";
@@ -57,15 +57,7 @@ async function Equipe() {
               <Link href={`/stats/match/${last.session.id}`} className="text-xl font-bold italic">
                 {sessionTitle(last.session)}
               </Link>
-              <dl className="grid grid-cols-3 gap-2 text-center">
-                {rates.map((type) => (
-                  <div key={type.id} className="flex flex-col-reverse rounded-xl bg-white/10 px-1 py-2">
-                    <dt className="text-xs text-input">{type.name}</dt>
-                    {/* Le pourcentage seul dans la tuile : le détail est sur la page du match. */}
-                    <dd className="text-lg font-bold text-secondary">{formatStat(last.values[type.id]).split(" (")[0].replace("Pas de tentative", "–")}</dd>
-                  </div>
-                ))}
-              </dl>
+              <StatTiles types={rates} values={last.values} dark />
             </>
           ) : (
             <p className="text-sm">Les stats arrivent après ton premier match.</p>

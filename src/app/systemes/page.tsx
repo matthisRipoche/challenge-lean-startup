@@ -29,10 +29,13 @@ async function Systemes() {
 
   return (
     <AppShell>
+      <div className="flex flex-col gap-1">
       <h1>
         {isCoach ? "Tes systèmes de " : "Systèmes de "}
         <span className="accent">jeu</span>
       </h1>
+      <p className="text-sm text-muted-foreground">{isCoach ? "Tes schémas, visibles par toute l'équipe." : "Les schémas de ton coach."}</p>
+      </div>
       {isCoach && team && (
         <Link href="/systemes/nouveau" className={buttonVariants({ size: "lg" })}>
           <Plus aria-hidden data-icon="inline-start" />
@@ -42,9 +45,9 @@ async function Systemes() {
       {systems.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isCoach ? "Ajoute ton premier schéma." : "Pas encore de système de jeu."}</p>
       ) : (
-        systems.map((system) => (
-          <CardSection key={system.id}>
-            <Link href={`/systemes/${system.id}`} className="flex min-h-11 items-center gap-3">
+        <CardSection className="gap-0 divide-y divide-border py-1">
+          {systems.map((system) => (
+            <Link key={system.id} href={`/systemes/${system.id}`} className="flex min-h-20 items-center gap-3 py-2">
               {system.contentType === "application/pdf" ? (
                 <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
                   <FileText className="size-7" />
@@ -59,8 +62,8 @@ async function Systemes() {
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             </Link>
-          </CardSection>
-        ))
+          ))}
+        </CardSection>
       )}
     </AppShell>
   );

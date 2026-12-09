@@ -13,7 +13,7 @@ export function CallupCard({ callup, matchLine, href }: { callup: MyCallup; matc
       <span
         aria-hidden
         className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
-          callup.selected ? "bg-foreground text-secondary" : "bg-background text-foreground"
+          callup.selected ? "bg-foreground text-secondary" : "bg-card text-[#a3123f]"
         }`}
       >
         <Icon className="size-[22px]" />
@@ -28,7 +28,7 @@ export function CallupCard({ callup, matchLine, href }: { callup: MyCallup; matc
       {href && <ChevronRight aria-hidden className="size-5 shrink-0" />}
     </>
   );
-  const className = `flex items-center gap-3.5 rounded-[20px] p-4 ${callup.selected ? "bg-secondary text-secondary-foreground" : "border border-border bg-card text-card-foreground"}`;
+  const className = `flex items-center gap-3.5 rounded-2xl p-4 ${callup.selected ? "bg-secondary text-secondary-foreground" : "bg-[#ffe3ec] text-foreground"}`;
   return href ? (
     <Link href={href} aria-label="Ma convocation" className={className}>
       {body}

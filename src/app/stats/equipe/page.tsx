@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
-import { EmptyStats, MatchStatRow, RankingList, StatCard } from "@/components/stats-ui";
+import { EmptyStats, RankingList, StatTiles } from "@/components/stats-ui";
+import { sessionTitle } from "@/lib/feeling";
+import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { getTeamStats } from "@/lib/stats-data";
 
@@ -28,21 +31,35 @@ async function TeamStats() {
       {!data || data.matches.length === 0 ? (
         <EmptyStats />
       ) : (
-        data.types.map((type) => (
-          <StatCard key={type.id} title={type.name}>
-            <ul className="flex flex-col divide-y divide-border">
-              {data.matches.map((m) => (
-                <MatchStatRow key={m.session.id} session={m.session} value={m.values[type.id]} />
+        <>
+          {[...data.matches].reverse().map((m) => (
+            <Link key={m.session.id} href={`/stats/match/${m.session.id}`} className="flex flex-col gap-2.5 rounded-2xl bg-card p-4">
+              <span className="flex items-center justify-between gap-3">
+                <span className="text-xs text-muted-foreground first-letter:uppercase">{dayLabel(m.session.date)}</span>
+                {data.isCoach && (
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${m.done ? "bg-[#f2ffd0] text-[#3d5200]" : "bg-[#ffe3ec] text-[#a3123f]"}`}>
+                    {m.done ? "Complet" : "À compléter"}
+                  </span>
+                )}
+              </span>
+              <span className="text-base font-bold">{sessionTitle(m.session)}</span>
+              <StatTiles types={data.types.filter((t) => t.mode === "SUCCESS")} values={m.values} />
+            </Link>
+          ))}
+          {data.rankings && (
+            <>
+              <h2 className="text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase">Classement des joueurs</h2>
+              {data.types.map((type) => (
+                <details key={type.id} className="rounded-2xl bg-card px-4">
+                  <summary className="flex min-h-14 cursor-pointer items-center font-semibold">{type.name}</summary>
+                  <div className="pb-3">
+                    <RankingList rows={data.rankings![type.id] ?? []} />
+                  </div>
+                </details>
               ))}
-            </ul>
-            {data.rankings && (
-              <div className="flex flex-col gap-1 border-t border-border pt-3">
-                <h3 className="text-xs leading-4 font-semibold tracking-[0.04em] text-muted-foreground uppercase">Classement des joueurs</h3>
-                <RankingList rows={data.rankings[type.id] ?? []} />
-              </div>
-            )}
-          </StatCard>
-        ))
+            </>
+          )}
+        </>
       )}
     </AppShell>
   );

@@ -74,7 +74,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 |---|---|---|---|
 | EF-01 | Choisir son profil : le coach ou l'un des 12 joueurs | P1 | Pas de mot de passe. Le profil choisi est gardé jusqu'au changement. On change de profil en 2 taps maximum (utile pendant les tests) |
 | EF-02 | Données fictives chargées en base | P1 | Un seed Prisma crée l'équipe de 12 joueurs et 1 coach, avec 4 semaines de séances, stats, ressentis, présences et convocations (RG-20). Relançable pour remettre la démo à zéro |
-| EF-03 | Accueil adapté au profil | P1 | Le joueur voit la prochaine séance, son ressenti à donner et sa convocation. Le ressenti n'a pas d'onglet dans la barre du bas : il se donne depuis l'accueil ou la fiche de la séance. L'accueil du coach est la santé de son équipe (EF-60), suivie du message au groupe, de la prochaine séance et de ses présences, de l'effectif et des types de stats |
+| EF-03 | Accueil adapté au profil | P1 | Le joueur voit son ressenti à donner, sa dernière réussite en match, son sommeil des 7 derniers jours (pour lui seul), la prochaine séance, sa convocation et le message du coach. Le ressenti n'a pas d'onglet dans la barre du bas : il se donne depuis l'accueil ou la fiche de la séance. L'accueil du coach est la santé de son équipe (EF-60), suivie du message au groupe, de la prochaine séance et de ses présences, de l'effectif et des types de stats |
 | EF-05 | Choisir son équipe quand on en a plusieurs | P1 | Coach comme joueur. Sans choix mémorisé, écran de sélection. Avec une seule équipe, pas d'écran |
 | EF-06 | Changer d'équipe depuis son profil | P1 | La pastille ouvre « Mon profil » : mes équipes, créer ou rejoindre une équipe. Le nom de l'équipe affichée est en haut de chaque écran, à côté de la pastille. On en change seulement dans « Mon profil » |
 
@@ -124,7 +124,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-53 | Ajouter une note vocale | P1 | Facultative, 1 minute maximum, sans transcription. Le joueur peut la réécouter et la supprimer |
 | EF-54 | Indiquer la phase de son cycle menstruel | P1 | Proposé uniquement aux joueuses qui l'activent dans leurs réglages. Facultatif. Toujours privé par défaut |
 | EF-55 | Choisir ce qu'on partage avec le coach | P1 | Un interrupteur par catégorie (RG-11). Tout est désactivé par défaut. Effet immédiat sur la vue coach. Réglages accessibles depuis « Mon profil » |
-| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, jour par jour. Accessible depuis « Mon profil » |
+| EF-56 | Voir l'historique de son ressenti | P1 | Les ressentis des 4 dernières semaines, jour par jour. Les 7 derniers jours sont dans « Mes stats », onglet « Ma semaine » ; l'historique complet est accessible de là et depuis « Mon profil » |
 | EF-57 | Le coach donne son ressenti d'après-match | P1 | Note globale sur 5 émojis et commentaire facultatif. Visible par le coach seulement |
 | EF-58 | Graphique qui relie le ressenti et les stats | P2 | Pour chaque match : ressenti d'avant-match et stats côte à côte. Des constats, jamais d'interprétation (RG-18) |
 | EF-59 | Transcription des notes vocales | P2 | Le texte transcrit est affiché sous la note. Même règle de partage que la note |

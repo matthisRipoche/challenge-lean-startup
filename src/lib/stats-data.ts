@@ -23,12 +23,13 @@ async function getTypes(teamId: string): Promise<StatTypeInfo[]> {
 }
 
 // Matchs dont l'utilisateur peut voir les stats, du plus ancien au plus récent.
-async function getVisibleMatches(teamId: string, isCoach: boolean): Promise<StatsSession[]> {
-  return db.teamSession.findMany({
+async function getVisibleMatches(teamId: string, isCoach: boolean): Promise<(StatsSession & { done: boolean })[]> {
+  const rows = await db.teamSession.findMany({
     where: { teamId, type: "MATCH", ...(isCoach ? { actions: { some: {} } } : { entryDoneAt: { not: null } }) },
     orderBy: { date: "asc" },
-    select: SESSION_SELECT,
+    select: { ...SESSION_SELECT, entryDoneAt: true },
   });
+  return rows.map(({ entryDoneAt, ...session }) => ({ ...session, done: !!entryDoneAt }));
 }
 
 export type MyMatchStats = { session: StatsSession; played: boolean; values: Record<string, StatValue> };
@@ -48,11 +49,11 @@ export async function getMyStats(userId: string): Promise<{ types: StatTypeInfo[
   const team = await getMyTeam(userId);
   if (!team) return null;
   const [types, sessions] = await Promise.all([getTypes(team.id), getVisibleMatches(team.id, false)]);
-  const matches = await Promise.all(sessions.map((s) => myValuesForMatch(userId, types, s)));
+  const matches = await Promise.all(sessions.map(({ id, type, date, opponent, home }) => myValuesForMatch(userId, types, { id, type, date, opponent, home })));
   return { types, matches };
 }
 
-export type TeamMatchStats = { session: StatsSession; values: Record<string, StatValue> };
+export type TeamMatchStats = { session: StatsSession; done: boolean; values: Record<string, StatValue> };
 export type TeamStats = {
   isCoach: boolean;
   types: StatTypeInfo[];
@@ -87,13 +88,13 @@ export async function getTeamStats(userId: string, isCoach: boolean): Promise<Te
     where: { sessionId: { in: sessions.map((s) => s.id) } },
     select: { sessionId: true, playerId: true, statTypeId: true, result: true },
   });
-  const matches = sessions.map((session) => ({ session, values: computeAll(types, actions.filter((a) => a.sessionId === session.id)) }));
+  const matches = sessions.map(({ done, ...session }) => ({ session, done, values: computeAll(types, actions.filter((a) => a.sessionId === session.id)) }));
   const rankings = isCoach ? rankingsFor(types, actions, await playerNames(team.id)) : null;
   return { isCoach, types, matches, rankings };
 }
 
 export type MatchStats =
-  | { kind: "player"; types: StatTypeInfo[]; mine: MyMatchStats }
+  | { kind: "player"; types: StatTypeInfo[]; mine: MyMatchStats; team: Record<string, StatValue> }
   | { kind: "coach"; types: StatTypeInfo[]; session: StatsSession; team: Record<string, StatValue>; rankings: Record<string, RankedPlayer[]> };
 
 // Détail d'un match. null si le match n'est pas de mon équipe, ou pas encore visible pour un joueur.
@@ -106,7 +107,8 @@ export async function getMatchStats(userId: string, isCoach: boolean, sessionId:
   });
   if (!session) return null;
   const types = await getTypes(team.id);
-  if (!isCoach) return { kind: "player", types, mine: await myValuesForMatch(userId, types, session) };
   const actions = await db.statAction.findMany({ where: { sessionId }, select: { playerId: true, statTypeId: true, result: true } });
+  // Le joueur ne reçoit que ses valeurs et le total de l'équipe (EF-34), jamais les actions des autres.
+  if (!isCoach) return { kind: "player", types, mine: await myValuesForMatch(userId, types, session), team: computeAll(types, actions) };
   return { kind: "coach", types, session, team: computeAll(types, actions), rankings: rankingsFor(types, actions, await playerNames(team.id)) };
 }

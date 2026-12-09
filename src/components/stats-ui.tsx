@@ -5,7 +5,7 @@ import { CardSection } from "@/components/ui/card-section";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import type { RankedPlayer, StatsSession } from "@/lib/stats-data";
-import { formatStat, type StatValue } from "@/lib/stats-compute";
+import { formatStat, type StatTypeInfo, type StatValue } from "@/lib/stats-compute";
 
 // Ligne « match + valeur » d'une carte de stat. `value` absent : pas de stats (jamais un zéro).
 export function MatchStatRow({ session, value, absentLabel = "Pas de stats sur ce match" }: { session: StatsSession; value: StatValue | undefined; absentLabel?: string }) {
@@ -57,5 +57,28 @@ export function EmptyStats() {
     <CardSection>
       <p className="text-sm text-muted-foreground">Pas encore de stats. Elles apparaissent quand ton coach a fini la saisie d&apos;un match.</p>
     </CardSection>
+  );
+}
+
+// Le chiffre d'une tuile : le pourcentage ou le total, sans le détail des tentatives.
+export function shortStat(value: StatValue | undefined): string {
+  if (!value) return "–";
+  if ("total" in value) return String(value.total);
+  return value.rate === null ? "–" : `${Math.round(value.rate * 100)} %`;
+}
+
+export function StatTiles({ types, values, dark = false }: { types: StatTypeInfo[]; values: Record<string, StatValue>; dark?: boolean }) {
+  return (
+    <dl className="grid grid-cols-3 gap-2 text-center">
+      {types.map((type) => (
+        <div
+          key={type.id}
+          className={`flex flex-col-reverse rounded-xl px-1 py-2 ${dark ? "bg-white/10" : type.mode === "SUCCESS" ? "bg-[#f1ffd0]" : "bg-background"}`}
+        >
+          <dt className={`text-[11px] ${dark ? "text-input" : "text-muted-foreground"}`}>{type.name}</dt>
+          <dd className={`text-lg font-bold ${dark ? "text-secondary" : "text-foreground"}`}>{shortStat(values[type.id])}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

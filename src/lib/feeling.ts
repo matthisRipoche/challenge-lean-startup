@@ -99,3 +99,14 @@ export function sessionWhen(date: Date, now: Date): string {
 export function parisDay(date: Date): string {
   return ymdFormat.format(date);
 }
+
+const weekdayFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "narrow", timeZone: "UTC" });
+
+// Les `count` derniers jours à Paris, du plus ancien à aujourd'hui, avec l'initiale du jour.
+export function lastDays(now: Date, count: number): { day: string; letter: string }[] {
+  const noon = new Date(`${parisDay(now)}T12:00:00Z`).getTime();
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(noon - (count - 1 - i) * 24 * 60 * 60 * 1000);
+    return { day: date.toISOString().slice(0, 10), letter: weekdayFormat.format(date).toUpperCase() };
+  });
+}

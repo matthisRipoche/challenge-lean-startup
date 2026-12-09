@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, History, LifeBuoy, Lightbulb, Plus, Settings } from "lucide-react";
+import { ChevronRight, History, LifeBuoy, Lightbulb, Plus } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { getAuthMode } from "@/lib/auth-mode";
 import { requireAccess } from "@/lib/session";
+import { getSharing, SHARING_CATEGORIES, SHARING_LABELS } from "@/lib/sharing";
 import { getChosenTeam, listMyTeams } from "@/lib/team";
 
 export default function ComptePage() {
@@ -30,10 +31,23 @@ async function Compte() {
 
   return (
     <AppShell back={{ href: "/accueil", label: "Accueil" }}>
-      <div className="flex flex-col gap-1">
-        <h1>{user.name}</h1>
-        <p className="text-sm text-muted-foreground">{isCoach ? "Coach" : "Joueur ou joueuse"}</p>
+      <div className="flex items-center gap-3.5">
+        <span
+          aria-hidden
+          className={`flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold ${isCoach ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+        >
+          {user.name.charAt(0)}
+        </span>
+        <div className="flex flex-col">
+          <h1>{user.name}</h1>
+          <p className="text-sm text-muted-foreground">
+            {isCoach ? "Coach" : "Joueur ou joueuse"}
+            {current && ` · ${current.name}`}
+          </p>
+        </div>
       </div>
+
+      {!isCoach && current && <WhoSeesWhat userId={user.id} teamId={current.id} />}
 
       <section aria-labelledby="equipes" className="flex flex-col gap-2.5">
         <h2 id="equipes" className="text-base font-semibold">
@@ -55,13 +69,6 @@ async function Compte() {
           <Link href="/ressenti/historique" className="flex min-h-11 items-center gap-3 font-semibold">
             <History aria-hidden className="size-5 text-primary" />
             Mon historique de ressenti
-            <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
-          </Link>
-        )}
-        {!isCoach && (
-          <Link href="/reglages" className="flex min-h-11 items-center gap-3 font-semibold">
-            <Settings aria-hidden className="size-5 text-primary" />
-            Réglages : ce que voit ton coach
             <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
           </Link>
         )}
@@ -93,5 +100,30 @@ async function Compte() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+// EF-55 : l'état du partage avec le coach de l'équipe affichée, d'un coup d'œil.
+async function WhoSeesWhat({ userId, teamId }: { userId: string; teamId: string }) {
+  const sharing = await getSharing(userId, teamId);
+  return (
+    <section aria-labelledby="partage" className="flex flex-col gap-2">
+      <h2 id="partage" className="text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+        Qui voit quoi
+      </h2>
+      <CardSection className="gap-0 divide-y divide-border py-1">
+        {SHARING_CATEGORIES.map((category) => (
+          <div key={category} className="flex min-h-12 items-center justify-between gap-3">
+            <span className="text-sm">{SHARING_LABELS[category].name}</span>
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${sharing[category] ? "bg-[#f2ffd0] text-[#3d5200]" : "bg-muted text-muted-foreground"}`}>
+              {sharing[category] ? "Coach" : "Privé"}
+            </span>
+          </div>
+        ))}
+      </CardSection>
+      <Link href="/reglages" className={buttonVariants({ variant: "outline", size: "lg", className: "border-input bg-card" })}>
+        Changer ce que voit mon coach
+      </Link>
+    </section>
   );
 }
