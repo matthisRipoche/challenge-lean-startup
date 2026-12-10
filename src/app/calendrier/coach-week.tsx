@@ -108,7 +108,7 @@ export async function CoachWeek({
 
         if (session.type === "MATCH") {
           return (
-            <Link key={session.id} href={`/calendrier/${session.id}`} className={cn(card, "border-[1.5px] border-primary/30 outline-none focus-visible:ring-3 focus-visible:ring-ring")}>
+            <Link key={session.id} href={`/convocations/${session.id}`} className={cn(card, "border-[1.5px] border-primary/30 outline-none focus-visible:ring-3 focus-visible:ring-ring")}>
               {body}
               <span className="text-[13px] font-bold text-[#5a1fd1]">{session.date > now && !selected ? "Ouvrir le match et convoquer →" : "Ouvrir le match →"}</span>
             </Link>

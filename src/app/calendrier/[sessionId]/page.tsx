@@ -1,7 +1,5 @@
 import { Avatar } from "@/components/avatar";
-import Link from "next/link";
-import { ChevronRight, ClipboardList } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -35,6 +33,8 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
   const [found, teams] = await Promise.all([findMySession(user.id, sessionId), listMyTeams(user.id)]);
   if (!found) notFound();
   const { session, team } = found;
+  // Le coach qui ouvre un match arrive directement sur les joueurs à convoquer.
+  if (user.role === "COACH" && session.type === "MATCH") redirect(`/convocations/${session.id}`);
   const summary = (await getAttendanceSummaries(team.id, [session.id])).get(session.id);
   if (!summary) notFound();
 
@@ -68,14 +68,6 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
       {user.role === "PLAYER" && isMatch && !myCallup && open && (
         <p className="rounded-[18px] bg-card px-4 py-3 text-sm text-muted-foreground">Pas encore de convocation.</p>
       )}
-      {user.role === "COACH" && isMatch && open && (
-        <Link href={`/convocations/${session.id}`} className="flex min-h-11 items-center gap-3 rounded-[20px] bg-primary p-4 text-primary-foreground">
-          <ClipboardList aria-hidden className="size-6 shrink-0" />
-          <span className="grow text-[15px] leading-[21px] font-semibold">Convoquer les joueurs</span>
-          <ChevronRight aria-hidden className="size-5 shrink-0" />
-        </Link>
-      )}
-
       {user.role === "PLAYER" && open && (
         <section aria-label="Ta réponse" className="flex flex-col gap-2.5 rounded-[20px] bg-card p-4">
           <span className="text-[15px] leading-[21px] font-semibold">Tu viens ?</span>

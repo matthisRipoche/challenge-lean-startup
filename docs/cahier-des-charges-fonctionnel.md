@@ -94,7 +94,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 
 | ID | Exigence | Prio | Critères d'acceptation |
 |---|---|---|---|
-| EF-20 | Le coach convoque les joueurs d'un match | P1 | Liste de l'effectif avec cases à cocher. Les réponses de présence sont affichées à côté de chaque joueur |
+| EF-20 | Le coach convoque les joueurs d'un match | P1 | Liste de l'effectif avec cases à cocher. Les réponses de présence sont affichées à côté de chaque joueur. Ouvrir un match côté coach (agenda) affiche directement cette liste ; elle est en lecture seule après le coup d'envoi |
 | EF-21 | Le coach justifie chaque non-sélection | P1 | Un champ texte court par joueur non retenu. Obligatoire avant de publier les convocations |
 | EF-22 | Le joueur voit s'il est convoqué | P1 | « Convoqué » ou « Non retenu », avec la justification s'il n'est pas retenu (RG-23) |
 

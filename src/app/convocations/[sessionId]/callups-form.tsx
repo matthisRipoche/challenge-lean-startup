@@ -14,7 +14,8 @@ import { publishCallupsAction } from "../actions";
 
 // Case à cocher = joueur retenu. Un non-coché doit avoir une justification (EF-21), que lui seul lira (RG-23).
 // État contrôlé : après une erreur du serveur, rien de ce que le coach a saisi ne se perd.
-export function CallupsForm({ sessionId, published, players }: { sessionId: string; published: boolean; players: CallupEditorPlayer[] }) {
+// `closed` : le match a commencé, la liste se lit mais ne change plus.
+export function CallupsForm({ sessionId, published, closed, players }: { sessionId: string; published: boolean; closed: boolean; players: CallupEditorPlayer[] }) {
   const [state, action, pending] = useActionState(publishCallupsAction, undefined);
   const [selected, setSelected] = useState<Record<string, boolean>>(() => Object.fromEntries(players.map((p) => [p.playerId, p.selected])));
   const [reasons, setReasons] = useState<Record<string, string>>(() => Object.fromEntries(players.map((p) => [p.playerId, p.justification])));
@@ -31,7 +32,7 @@ export function CallupsForm({ sessionId, published, players }: { sessionId: stri
         <span className="text-[15px] leading-[21px] font-semibold">
           {selectedCount} convoqué{selectedCount > 1 ? "s" : ""} sur {players.length}
         </span>
-        <span className="text-xs leading-4 text-muted-foreground">{published ? "Déjà publiées" : "Coche les joueurs retenus"}</span>
+        <span className="text-xs leading-4 text-muted-foreground">{closed ? (published ? "Publiées" : "Jamais publiées") : published ? "Déjà publiées" : "Coche les joueurs retenus"}</span>
       </div>
 
       <ul className="flex flex-col gap-2">
@@ -48,6 +49,7 @@ export function CallupsForm({ sessionId, published, players }: { sessionId: stri
                   type="button"
                   role="checkbox"
                   aria-checked={checked}
+                  disabled={closed}
                   onClick={() => setSelected((s) => ({ ...s, [p.playerId]: !s[p.playerId] }))}
                   className="flex min-h-11 grow items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
@@ -75,6 +77,7 @@ export function CallupsForm({ sessionId, published, players }: { sessionId: stri
                     name={`justification-${p.playerId}`}
                     value={reasons[p.playerId]}
                     maxLength={JUSTIFICATION_MAX}
+                    disabled={closed}
                     onChange={(e) => setReasons((r) => ({ ...r, [p.playerId]: e.target.value }))}
                     aria-invalid={invalid}
                     placeholder="Ex. : on fait tourner, tu joues dimanche"
@@ -93,15 +96,19 @@ export function CallupsForm({ sessionId, published, players }: { sessionId: stri
           {state.message}
         </p>
       )}
-      {state?.status !== "error" && missing > 0 && (
+      {!closed && state?.status !== "error" && missing > 0 && (
         <p className="text-center text-[13px] leading-[18px] text-muted-foreground">{missing === 1 ? "Il manque 1 justification" : `Il manque ${missing} justifications`}</p>
       )}
 
-      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
-        <Button type="submit" size="lg" disabled={pending} className="w-full">
-          {pending ? "Envoi…" : published ? "Publier à nouveau" : "Publier les convocations"}
-        </Button>
-      </div>
+      {closed ? (
+        <p className="text-center text-[13px] leading-[18px] text-muted-foreground">Le match a commencé : la convocation ne change plus.</p>
+      ) : (
+        <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
+          <Button type="submit" size="lg" disabled={pending} className="w-full">
+            {pending ? "Envoi…" : published ? "Publier à nouveau" : "Publier les convocations"}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

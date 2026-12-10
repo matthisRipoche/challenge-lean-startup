@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { MatchHeader } from "@/components/match-header";
+import { calendarHref } from "@/lib/attendance";
+import { dayKey } from "@/lib/calendar";
 import { getCallupEditor } from "@/lib/callups-data";
 import { getCoachSessionTeam } from "@/lib/team";
 
@@ -28,9 +30,10 @@ async function Convocations({ params }: { params: PageProps<"/convocations/[sess
   const { session } = editor;
 
   return (
-    <AppShell back={{ href: `/calendrier/${session.id}`, label: "Match" }}>
+    // Retour à la semaine du match (la page du match, côté coach, renvoie ici : pas de retour vers elle).
+    <AppShell back={{ href: calendarHref(dayKey(session.date), null), label: "Agenda" }}>
       <MatchHeader session={session} label="Convocations" />
-      <CallupsForm sessionId={session.id} published={editor.published} players={editor.players} />
+      <CallupsForm sessionId={session.id} published={editor.published} closed={session.date <= new Date()} players={editor.players} />
     </AppShell>
   );
 }
