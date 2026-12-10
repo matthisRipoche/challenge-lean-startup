@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Poppins, DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b4b55"/></marker></defs>
+<rect width="1600" height="900" fill="#fff"/>
+<rect x="440" y="40" width="720" height="640" rx="18" fill="#f7f4ff" stroke="#5a1fd1" stroke-width="2"/>
+<text x="800" y="75" text-anchor="middle" font-size="19" fill="#5a1fd1" font-weight="700">VPS OVHcloud (France) · Docker</text>
+<rect x="40" y="150" width="260" height="110" rx="12" fill="#fff" stroke="#171717" stroke-width="2"/>
+<text x="170.0" y="187.0" text-anchor="middle" font-size="17" fill="#171717" font-weight="700">Joueur et coach</text>
+<text x="170.0" y="211.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Appli installée (PWA)</text>
+<text x="170.0" y="231.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">mobile ou ordinateur</text>
+<rect x="40" y="530" width="260" height="110" rx="12" fill="#fff" stroke="#171717" stroke-width="2"/>
+<text x="170.0" y="567.0" text-anchor="middle" font-size="17" fill="#171717" font-weight="700">Club intéressé</text>
+<text x="170.0" y="591.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Navigateur</text>
+<text x="170.0" y="611.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">visite la landing page</text>
+<rect x="480" y="150" width="200" height="110" rx="12" fill="#fff" stroke="#5a1fd1" stroke-width="2"/>
+<text x="580.0" y="187.0" text-anchor="middle" font-size="17" fill="#5a1fd1" font-weight="700">Traefik</text>
+<text x="580.0" y="211.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">HTTPS</text>
+<text x="580.0" y="231.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">app.lucidd…</text>
+<rect x="480" y="530" width="200" height="110" rx="12" fill="#fff" stroke="#5a1fd1" stroke-width="2"/>
+<text x="580.0" y="567.0" text-anchor="middle" font-size="17" fill="#5a1fd1" font-weight="700">Landing page</text>
+<text x="580.0" y="591.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">nginx</text>
+<text x="580.0" y="611.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">lucidd…</text>
+<rect x="780" y="130" width="340" height="150" rx="12" fill="#fff" stroke="#5a1fd1" stroke-width="2"/>
+<text x="950.0" y="177.0" text-anchor="middle" font-size="17" fill="#5a1fd1" font-weight="700">Application Next.js</text>
+<text x="950.0" y="201.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Interface et serveur</text>
+<text x="950.0" y="221.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Better Auth (comptes)</text>
+<text x="950.0" y="241.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Règles de partage côté serveur</text>
+<rect x="780" y="350" width="160" height="140" rx="12" fill="#fff" stroke="#a3123f" stroke-width="2"/>
+<text x="860.0" y="392.0" text-anchor="middle" font-size="17" fill="#a3123f" font-weight="700">PostgreSQL</text>
+<text x="860.0" y="416.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">schéma public</text>
+<text x="860.0" y="436.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">schéma mental</text>
+<text x="860.0" y="456.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">(santé)</text>
+<rect x="960" y="350" width="160" height="140" rx="12" fill="#fff" stroke="#5a1fd1" stroke-width="2"/>
+<text x="1040.0" y="392.0" text-anchor="middle" font-size="17" fill="#5a1fd1" font-weight="700">Fichiers</text>
+<text x="1040.0" y="416.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">volume Docker</text>
+<text x="1040.0" y="436.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">vidéos, voix,</text>
+<text x="1040.0" y="456.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">photos, schémas</text>
+<rect x="1260" y="90" width="300" height="110" rx="12" fill="#fff" stroke="#4b4b55" stroke-width="2"/>
+<text x="1410.0" y="127.0" text-anchor="middle" font-size="17" fill="#4b4b55" font-weight="700">Umami Cloud</text>
+<text x="1410.0" y="151.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Mesure d&#x27;audience</text>
+<text x="1410.0" y="171.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">appli et landing, sans cookie</text>
+<rect x="1260" y="530" width="300" height="110" rx="12" fill="#fff" stroke="#4b4b55" stroke-width="2"/>
+<text x="1410.0" y="567.0" text-anchor="middle" font-size="17" fill="#4b4b55" font-weight="700">Brevo</text>
+<text x="1410.0" y="591.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Formulaire d&#x27;essai gratuit</text>
+<text x="1410.0" y="611.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">contacts des clubs</text>
+<rect x="1260" y="350" width="300" height="120" rx="12" fill="#fff" stroke="#4b4b55" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1410.0" y="392.0" text-anchor="middle" font-size="17" fill="#4b4b55" font-weight="700">OVHcloud Object Storage</text>
+<text x="1410.0" y="416.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">Prévu, pas encore activé</text>
+<text x="1410.0" y="436.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">remplacera le volume</text>
+<rect x="40" y="760" width="260" height="100" rx="12" fill="#fff" stroke="#4b4b55" stroke-width="2"/>
+<text x="170.0" y="802.0" text-anchor="middle" font-size="17" fill="#4b4b55" font-weight="700">Dépôt GitHub</text>
+<text x="170.0" y="826.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">push sur main</text>
+<rect x="480" y="760" width="380" height="100" rx="12" fill="#fff" stroke="#4b4b55" stroke-width="2"/>
+<text x="670.0" y="802.0" text-anchor="middle" font-size="17" fill="#4b4b55" font-weight="700">GitHub Actions</text>
+<text x="670.0" y="826.0" text-anchor="middle" font-size="14" fill="#171717" font-weight="400">lint, types, tests, build, images Docker</text>
+<polyline points="300,205 480,205" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="365.5" y="181" width="49.0" height="20" fill="#fff"/>
+<text x="390" y="195" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">HTTPS</text>
+<polyline points="300,585 390,585 390,235 480,235" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="365.5" y="406" width="49.0" height="20" fill="#fff"/>
+<text x="390" y="420" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">HTTPS</text>
+<polyline points="580,260 580,530" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="680,205 780,205" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="860,280 860,350" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="831.8" y="306" width="56.400000000000006" height="20" fill="#fff"/>
+<text x="860" y="320" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">Prisma</text>
+<polyline points="1040,280 1040,350" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1004.4" y="306" width="71.2" height="20" fill="#fff"/>
+<text x="1040" y="320" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">fichiers</text>
+<polyline points="1120,420 1260,420" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)" stroke-dasharray="7 6"/>
+<rect x="1160.7" y="396" width="78.60000000000001" height="20" fill="#fff"/>
+<text x="1200" y="410" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">plus tard</text>
+<polyline points="170,150 170,20 1410,20 1410,90" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="675.6" y="11" width="248.8" height="20" fill="#fff"/>
+<text x="800" y="25" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">navigateur : pages vues et clics</text>
+<polyline points="580,640 580,715 1410,715 1410,640" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="875.6" y="706" width="248.8" height="20" fill="#fff"/>
+<text x="1000" y="720" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">navigateur : envoi du formulaire</text>
+<polyline points="300,810 480,810" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="860,810 1130,810 1130,680" fill="none" stroke="#4b4b55" stroke-width="2" marker-end="url(#a)"/>
+<rect x="963.7" y="786" width="152.6" height="20" fill="#fff"/>
+<text x="1040" y="800" text-anchor="middle" font-size="13" fill="#4b4b55" font-weight="400">déploiement par SSH</text>
+</svg>
