@@ -29,7 +29,7 @@ export default function RessourcesPage() {
         <h2 className="text-base font-semibold">Mon soutien psy</h2>
         <p className="text-sm leading-[21px]">Un dispositif de l&apos;État pour consulter un psychologue.</p>
         <a
-          href="https://monsoutienpsy.sante.gouv.fr"
+          href="https://monsoutienpsy.ameli.fr"
           target="_blank"
           rel="noopener noreferrer"
           className="flex min-h-11 items-center justify-center rounded-[14px] border-[1.5px] border-border bg-background px-4 font-semibold"
