@@ -5,17 +5,18 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { AttendanceButtons } from "@/components/attendance-buttons";
-import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
 import { DailyFeelingCard } from "@/components/daily-feeling-card";
 import { MatchHeader } from "@/components/match-header";
 import { canAnswerAttendance } from "@/lib/attendance";
-import { getAttendanceSummaries } from "@/lib/attendance-data";
-import { getMyCallup } from "@/lib/callups-data";
+import { getAttendanceSummaries, getNextSession } from "@/lib/attendance-data";
+import { getCallupContext, getMyCallup } from "@/lib/callups-data";
 import { sessionTitle } from "@/lib/feeling";
 import { dayLabel, isSameDay } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { findMySession, listMyTeams } from "@/lib/team";
+
+import { PlayerCallup } from "./player-callup";
 
 export default function SeancePage({ params }: PageProps<"/calendrier/[sessionId]">) {
   return (
@@ -45,6 +46,23 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
   const isMatch = session.type === "MATCH";
   const myCallup = user.role === "PLAYER" && isMatch ? await getMyCallup(user.id, session.id) : null;
 
+  // Convocation publiée : le joueur voit la page de convocation de la maquette, pas la liste des réponses.
+  const context = myCallup ? await getCallupContext(user.id, session.id) : null;
+  if (myCallup && context) {
+    return (
+      <AppShell back={{ href: "/accueil", label: "Convocation" }}>
+        <PlayerCallup session={session} callup={myCallup} context={context} next={await getNextSession(team.id, session.date > now ? session.date : now)}>
+          {myCallup.selected && open && (
+            <section aria-label="Ta réponse" className="flex flex-col gap-2.5 rounded-[20px] bg-card p-4">
+              <span className="text-[15px] leading-[21px] font-semibold">Tu viens ?</span>
+              <AttendanceButtons sessionId={session.id} current={mine && mine !== "NO_ANSWER" ? mine : null} />
+            </section>
+          )}
+        </PlayerCallup>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell back={{ href: "/calendrier", label: "Agenda" }}>
       {isMatch && user.role === "PLAYER" ? (
@@ -62,9 +80,6 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
         </div>
       )}
 
-      {myCallup && (
-        <CallupCard callup={myCallup} matchLine={`${dayLabel(session.date)} · ${sessionMeta(session)}`} />
-      )}
       {user.role === "PLAYER" && isMatch && !myCallup && open && (
         <p className="rounded-[18px] bg-card px-4 py-3 text-sm text-muted-foreground">Pas encore de convocation.</p>
       )}

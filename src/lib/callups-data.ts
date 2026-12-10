@@ -124,3 +124,19 @@ export async function publishCallups(teamId: string, sessionId: string, entries:
   });
   return { ok: true };
 }
+
+export type CallupContext = { selected: number; total: number; publishedAt: Date; coachName: string | null };
+
+// Autour de MA convocation : combien sont retenus (des nombres, jamais de noms ni les justifications des autres),
+// quand elle a été publiée et par quel coach. null tant qu'elle n'est pas publiée ou si je n'y figure pas.
+export async function getCallupContext(userId: string, sessionId: string): Promise<CallupContext | null> {
+  if (!(await getMyCallup(userId, sessionId))) return null;
+  const session = await db.teamSession.findUnique({ where: { id: sessionId }, select: { teamId: true, callupsPublishedAt: true } });
+  if (!session?.callupsPublishedAt) return null;
+  const [selected, total, coach] = await Promise.all([
+    db.callup.count({ where: { sessionId, selected: true } }),
+    db.callup.count({ where: { sessionId } }),
+    db.teamMember.findFirst({ where: { teamId: session.teamId, user: { role: "COACH" } }, orderBy: { joinedAt: "asc" }, select: { user: { select: { firstName: true } } } }),
+  ]);
+  return { selected, total, publishedAt: session.callupsPublishedAt, coachName: coach?.user.firstName ?? null };
+}
