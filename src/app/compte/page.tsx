@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, History, LifeBuoy, Lightbulb, LogOut, Plus, UserRound, type LucideIcon } from "lucide-react";
+import { ChevronRight, Download, History, LifeBuoy, Lightbulb, LogOut, Plus, Trash2, UserRound, type LucideIcon } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -80,6 +80,11 @@ async function Compte() {
           {!isCoach && <AccountRow href="/ressenti/historique" icon={History} label="Mon historique de ressenti" />}
           {isCoach && <AccountRow href="/conseils" icon={Lightbulb} label="Conseils" />}
           <AccountRow href="/ressources" icon={LifeBuoy} label="Si ça ne va pas" />
+          {/* Un vrai fichier à télécharger : un lien simple, pas la navigation de l'appli. */}
+          <a href="/compte/export" download className={rowClass}>
+            <RowIcon icon={Download} />
+            <span className="grow">Télécharger mes données</span>
+          </a>
           {getAuthMode() === "profil" ? (
             <AccountRow href="/profil" icon={UserRound} label="Changer de profil" />
           ) : (
@@ -90,6 +95,13 @@ async function Compte() {
               </button>
             </form>
           )}
+          <Link href="/compte/supprimer" className={`${rowClass} text-[#a3123f]`}>
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#ffe3ec]">
+              <Trash2 className="size-5" />
+            </span>
+            <span className="grow">Supprimer mon compte</span>
+            <ChevronRight aria-hidden className="size-5 shrink-0" />
+          </Link>
         </CardSection>
       </section>
 

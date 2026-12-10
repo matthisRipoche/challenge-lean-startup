@@ -88,6 +88,7 @@ Priorité : **P1** = à faire absolument cette semaine, **P2** = si on a le temp
 | EF-12 | Voir les réponses de l'équipe pour chaque séance | P1 | Nombre de présents, d'absents et de sans réponse, et la liste des joueurs |
 | EF-14 | Le coach crée un match ou un entraînement | P1 | Date et heure de Paris, de 30 jours dans le passé à un an. Match : adversaire, domicile ou extérieur. Ajouté à l'équipe affichée |
 | EF-15 | Gymnase d'une séance et score d'un match | P2 | Gymnase facultatif à la création. Le coach note le score « local » et « visiteur » sur la page du match (Stats) ; il s'affiche à l'équipe avec « Gagné », « Perdu » ou « Nul ». Sans score : rien, jamais 0 – 0 |
+| EF-16 | Télécharger et supprimer ses données | P1 | Dans « Mon profil ». Téléchargement : un fichier JSON avec les seules données de la personne. Suppression : après confirmation écrite, compte, ressentis et fichiers effacés ; le seul coach d'une équipe la supprime aussi, après avertissement |
 
 ### 4.3 Convocations
 
