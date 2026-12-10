@@ -125,7 +125,7 @@ async function Accueil() {
         <CallupCard callup={myCallup} matchLine={`${dayLabel(nextMatch.date)} · ${sessionMeta(nextMatch)}`} href={`/calendrier/${nextMatch.id}`} />
       )}
       {latestMessage && (
-        <Link href="/groupe" className="flex flex-col gap-2 rounded-2xl bg-foreground p-4 text-background">
+        <Link href={isCoach ? "/groupe" : "/equipe"} className="flex flex-col gap-2 rounded-2xl bg-foreground p-4 text-background">
           <span className="flex items-center justify-between gap-2 text-sm font-semibold">
             <span className="flex items-center gap-2">
               <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -136,6 +136,7 @@ async function Accueil() {
             <span className="text-xs font-normal opacity-70">{messageDateLabel(latestMessage.createdAt)}</span>
           </span>
           <span className="text-[15px] leading-[22px] whitespace-pre-line">{latestMessage.body}</span>
+          {!isCoach && <span className="text-[13px] font-semibold text-secondary">Voir l&apos;équipe →</span>}
         </Link>
       )}
       {!isCoach && (

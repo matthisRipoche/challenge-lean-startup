@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { ForTodayCard } from "@/components/for-today-card";
 import { EmptyStats, StatTiles } from "@/components/stats-ui";
 import { CardSection } from "@/components/ui/card-section";
 import { WeekGrid } from "@/components/week";
@@ -75,6 +76,7 @@ async function Week({ userId }: { userId: string }) {
           Voir les 4 dernières semaines
         </Link>
       </CardSection>
+      <ForTodayCard />
       <Link href="/ressenti" className="flex h-14 items-center justify-center rounded-full bg-foreground text-[15px] font-semibold text-background">
         Faire mon ressenti du jour
       </Link>

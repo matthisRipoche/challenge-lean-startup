@@ -10,7 +10,7 @@ import { SignUpForm } from "./sign-up-form";
 
 export default function InscriptionPage() {
   return (
-    <AuthShell>
+    <AuthShell logo={false}>
       <div className="flex flex-col gap-4">
         <Link
           href="/connexion"
@@ -23,7 +23,7 @@ export default function InscriptionPage() {
           <h1>
             Crée ton <span className="accent">compte</span>
           </h1>
-          <p className="text-sm text-muted-foreground">Quelques infos et tu es prêt à t&apos;entraîner.</p>
+          <p className="text-sm text-muted-foreground">Ensuite, tu rejoins ton équipe ou tu la crées.</p>
         </div>
       </div>
       <SignUpForm cguTexte={CGU_TEXTE} />

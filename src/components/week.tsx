@@ -48,7 +48,7 @@ export function WeekGrid({ days }: { days: WeekDay[] }) {
                   <span
                     role="img"
                     aria-label={values ? faceWord(criterion, values[criterion]) : "pas de réponse"}
-                    className={`mx-auto block size-[22px] rounded-lg ${values ? levelColor(values[criterion]) : "border-[1.5px] border-dashed border-input"}`}
+                    className={`mx-auto block size-[22px] rounded-[7px] ${values ? levelColor(values[criterion]) : "border-[1.5px] border-dashed border-input"}`}
                   />
                 </td>
               ))}

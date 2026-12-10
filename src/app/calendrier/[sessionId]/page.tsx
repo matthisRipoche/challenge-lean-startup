@@ -10,6 +10,7 @@ import { AttendanceButtons } from "@/components/attendance-buttons";
 import { CallupCard } from "@/components/callup-ui";
 import { countsLabel, SessionIcon, sessionMeta, StatusChip } from "@/components/attendance-ui";
 import { DailyFeelingCard } from "@/components/daily-feeling-card";
+import { MatchHeader } from "@/components/match-header";
 import { canAnswerAttendance } from "@/lib/attendance";
 import { getAttendanceSummaries } from "@/lib/attendance-data";
 import { getMyCallup } from "@/lib/callups-data";
@@ -46,16 +47,20 @@ async function Seance({ params }: { params: PageProps<"/calendrier/[sessionId]">
 
   return (
     <AppShell back={{ href: "/calendrier", label: "Agenda" }}>
-      <div className="flex items-center gap-3">
-        <SessionIcon type={session.type} />
-        <div className="flex flex-col gap-0.5">
-          {teams.length > 1 && <span className="text-xs font-semibold">{team.name}</span>}
-          <h1>{sessionTitle(session)}</h1>
-          <p className="text-sm leading-5 text-muted-foreground first-letter:uppercase">
-            {dayLabel(session.date)} · {sessionMeta(session)}
-          </p>
+      {isMatch && user.role === "PLAYER" ? (
+        <MatchHeader session={session} label={teams.length > 1 ? team.name : "Match"} />
+      ) : (
+        <div className="flex items-center gap-3">
+          <SessionIcon type={session.type} />
+          <div className="flex flex-col gap-0.5">
+            {teams.length > 1 && <span className="text-xs font-semibold">{team.name}</span>}
+            <h1>{sessionTitle(session)}</h1>
+            <p className="text-sm leading-5 text-muted-foreground first-letter:uppercase">
+              {dayLabel(session.date)} · {sessionMeta(session)}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {myCallup && (
         <CallupCard callup={myCallup} matchLine={`${dayLabel(session.date)} · ${sessionMeta(session)}`} />

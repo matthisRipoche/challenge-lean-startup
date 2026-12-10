@@ -48,7 +48,10 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
           <h2 className={eyebrow}>Mes stats</h2>
           <CardSection aria-label="Mes stats du match">
             {data.mine.played ? (
-              <StatTiles types={data.types} values={data.mine.values} />
+              <>
+                <StatTiles types={data.types} values={data.mine.values} />
+                <p className="text-xs text-muted-foreground">Saisi par ton coach, au bord du terrain ou depuis la feuille de match.</p>
+              </>
             ) : (
               <p className="text-sm text-muted-foreground">Pas de stats sur ce match.</p>
             )}
@@ -76,6 +79,16 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
                   </div>
                 );
               })}
+            <p aria-hidden className="flex gap-4 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-primary" />
+                Équipe
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-3.5 w-1 rounded-full bg-foreground" />
+                Toi
+              </span>
+            </p>
           </CardSection>
         </>
       ) : (

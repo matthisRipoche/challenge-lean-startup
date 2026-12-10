@@ -28,7 +28,7 @@ export async function getSharing(userId: string, teamId?: string): Promise<Shari
 export const SHARING_LABELS: Record<SharingCategory, { name: string; description: string; shared: string }> = {
   globalMood: { name: "Humeur globale", description: "Un seul visage qui résume ton ressenti", shared: "Ton humeur du jour" },
   detail: { name: "Détail du ressenti", description: "Fatigue, douleur, stress, motivation, sommeil", shared: "Les 5 critères" },
-  comments: { name: "Mes commentaires", description: "Les mots que tu écris", shared: "Tes mots écrits" },
+  comments: { name: "Mes commentaires", description: "Tes mots écrits et tes notes vocales", shared: "Tes mots et notes vocales" },
   cycle: { name: "Cycle", description: "La phase que tu indiques, si tu suis ton cycle", shared: "La phase indiquée" },
 };
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, History, LifeBuoy, Lightbulb, Plus } from "lucide-react";
+import { ChevronRight, History, LifeBuoy, Lightbulb, LogOut, Plus, UserRound, type LucideIcon } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -7,7 +7,7 @@ import { signOutAction } from "@/app/(auth)/connexion/actions";
 import { AppShell } from "@/components/app-shell";
 import { Avatar } from "@/components/avatar";
 import { TeamPicker } from "@/components/team-picker";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { CardSection } from "@/components/ui/card-section";
 import { getAuthMode } from "@/lib/auth-mode";
 import { db } from "@/lib/db";
@@ -72,42 +72,51 @@ async function Compte() {
         </Link>
       </section>
 
-      <CardSection>
-        {!isCoach && (
-          <Link href="/ressenti/historique" className="flex min-h-11 items-center gap-3 font-semibold">
-            <History aria-hidden className="size-5 text-primary" />
-            Mon historique de ressenti
-            <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
-          </Link>
-        )}
-        {isCoach && (
-          <Link href="/conseils" className="flex min-h-11 items-center gap-3 font-semibold">
-            <Lightbulb aria-hidden className="size-5 text-primary" />
-            Conseils
-            <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
-          </Link>
-        )}
-        <Link href="/ressources" className="flex min-h-11 items-center gap-3 font-semibold">
-          <LifeBuoy aria-hidden className="size-5 text-primary" />
-          Si ça ne va pas
-          <ChevronRight aria-hidden className="ml-auto size-5 text-muted-foreground" />
-        </Link>
-      </CardSection>
+      <section aria-labelledby="compte" className="flex flex-col gap-2">
+        <h2 id="compte" className="text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+          Compte
+        </h2>
+        <CardSection className="gap-0 divide-y divide-border py-1">
+          {!isCoach && <AccountRow href="/ressenti/historique" icon={History} label="Mon historique de ressenti" />}
+          {isCoach && <AccountRow href="/conseils" icon={Lightbulb} label="Conseils" />}
+          <AccountRow href="/ressources" icon={LifeBuoy} label="Si ça ne va pas" />
+          {getAuthMode() === "profil" ? (
+            <AccountRow href="/profil" icon={UserRound} label="Changer de profil" />
+          ) : (
+            <form action={signOutAction}>
+              <button type="submit" className={rowClass}>
+                <RowIcon icon={LogOut} />
+                Me déconnecter
+              </button>
+            </form>
+          )}
+        </CardSection>
+      </section>
 
-      <div className="mt-auto flex flex-col">
-        {getAuthMode() === "profil" ? (
-          <Link href="/profil" className={buttonVariants({ variant: "ghost", size: "lg" })}>
-            Changer de profil
-          </Link>
-        ) : (
-          <form action={signOutAction} className="flex flex-col">
-            <Button type="submit" variant="ghost" size="lg">
-              Me déconnecter
-            </Button>
-          </form>
-        )}
-      </div>
+      <p className="text-center text-xs text-muted-foreground">
+        Un coup dur ? <b>3114</b>, gratuit, 24 h/24.
+      </p>
     </AppShell>
+  );
+}
+
+const rowClass = "flex min-h-14 w-full cursor-pointer items-center gap-3 text-left text-[15px] font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring";
+
+function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
+function AccountRow({ href, icon, label }: { href: string; icon: LucideIcon; label: string }) {
+  return (
+    <Link href={href} className={rowClass}>
+      <RowIcon icon={icon} />
+      <span className="grow">{label}</span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+    </Link>
   );
 }
 
