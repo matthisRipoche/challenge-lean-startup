@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect } from "react";
 
-import { cleanPath, cleanPayload, type Payload } from "@/lib/analytics";
+import { cleanPath, createSendFilter, type Payload } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -14,7 +14,11 @@ declare global {
 }
 
 // Défini dès le chargement du module, donc avant le script Umami et sa première page vue.
-if (typeof window !== "undefined") window.luciddBeforeSend = (_type, payload) => cleanPayload(payload);
+if (typeof window !== "undefined") {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const filter = createSendFilter(navigation?.type === "reload");
+  window.luciddBeforeSend = (_type, payload) => filter(payload);
+}
 
 function track(name: string, pathname: string) {
   const page = cleanPath(pathname);

@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { cleanPath, cleanPayload } from "./analytics";
+import { cleanPath, cleanPayload, createSendFilter } from "./analytics";
 
 describe("cleanPath", () => {
   it("masque les identifiants", () => {
@@ -38,4 +38,16 @@ describe("cleanPayload", () => {
     expect(cleanPayload({ hostname, url: "/accueil", referrer: "https://exemple.fr/page?q=1" })).toMatchObject({ referrer: "https://exemple.fr" });
   });
   it("n'envoie rien depuis les ressources", () => expect(cleanPayload({ url: "/ressources" })).toBe(false));
+});
+
+describe("createSendFilter", () => {
+  it("après un rechargement, écarte la première vue seulement", () => {
+    const filter = createSendFilter(true);
+    expect(filter({ url: "/accueil", name: "menu-stats" })).not.toBe(false);
+    expect(filter({ url: "/accueil" })).toBe(false);
+    expect(filter({ url: "/stats" })).not.toBe(false);
+  });
+  it("compte la première vue d'une ouverture normale", () => {
+    expect(createSendFilter(false)({ url: "/accueil" })).not.toBe(false);
+  });
 });

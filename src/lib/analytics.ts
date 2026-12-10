@@ -37,3 +37,16 @@ function cleanReferrer(referrer: string | undefined, hostname: string | undefine
   if (from !== "local" && from !== hostname) return origin;
   return cleanPath(referrer) ?? "";
 }
+
+// Recharger la page n'est pas une nouvelle vue : on écarte la première (un envoi sans nom d'événement).
+// Les événements et les pages ouvertes ensuite passent normalement.
+export function createSendFilter(reloaded: boolean) {
+  let skipView = reloaded;
+  return (payload: Payload): Payload | false => {
+    if (skipView && !payload.name) {
+      skipView = false;
+      return false;
+    }
+    return cleanPayload(payload);
+  };
+}
