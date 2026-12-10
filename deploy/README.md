@@ -8,7 +8,7 @@ Dans GitHub : **Settings → Environments → production**. Seule la branche `ma
 
 | Nom | Type | Contenu |
 |---|---|---|
-| `DOMAIN` | variable | `lucidd.matthisripoche.com` |
+| `DOMAIN` | variable | `app.lucidd.matthisripoche.com` (la racine `lucidd.matthisripoche.com` sert la landing page) |
 | `POSTGRES_PASSWORD` | secret | Généré par le script |
 | `BETTER_AUTH_SECRET` | secret | Secret de Better Auth (sessions), généré par le script. Le changer déconnecte tout le monde |
 | `SSH_HOST`, `SSH_USER`, `SSH_PORT` | secret | Adresse, utilisateur et port SSH du VPS |
@@ -26,7 +26,7 @@ La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. 
 3. Sur ton poste :
 
    ```bash
-   ./deploy/github-secrets.sh lucidd.matthisripoche.com
+   ./deploy/github-secrets.sh app.lucidd.matthisripoche.com
    ssh-copy-id -i ~/.ssh/mdsu_deploy.pub vpsperso
    ```
 

@@ -57,7 +57,7 @@ export function Analytics() {
       src="https://cloud.umami.is/script.js"
       data-website-id="ef43865a-de2e-49e7-a04a-f3c1a710e9cb"
       data-before-send="luciddBeforeSend"
-      data-domains="lucidd.matthisripoche.com"
+      data-domains="app.lucidd.matthisripoche.com"
     />
   );
 }
