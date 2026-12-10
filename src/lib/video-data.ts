@@ -11,7 +11,7 @@ export type VideoScreen = { session: PlayerSession; hasVideo: boolean }; // jama
 export async function getVideoScreen(teamId: string, sessionId: string): Promise<VideoScreen | null> {
   const match = await db.teamSession.findFirst({
     where: { id: sessionId, teamId, type: "MATCH" },
-    select: { id: true, type: true, date: true, opponent: true, home: true, video: { select: { deletedAt: true } } },
+    select: { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true, video: { select: { deletedAt: true } } },
   });
   if (!match) return null;
   const { video, ...session } = match;

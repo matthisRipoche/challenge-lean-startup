@@ -11,7 +11,7 @@ import { requireCoachTeam } from "@/lib/team";
 export async function createSessionAction(_prev: NewSessionFormState, formData: FormData): Promise<NewSessionFormState> {
   const { team } = await requireCoachTeam();
   const field = (name: string) => String(formData.get(name) ?? "");
-  const values = { type: field("type"), date: field("date"), time: field("time"), opponent: field("opponent"), venue: field("venue") };
+  const values = { type: field("type"), date: field("date"), time: field("time"), opponent: field("opponent"), venue: field("venue"), place: field("place") };
   // Équipe changée dans un autre onglet : la séance ne part pas ailleurs que dans l'équipe affichée.
   if (field("teamId") !== team.id) return { message: "L'équipe affichée a changé. Recharge la page.", values };
 

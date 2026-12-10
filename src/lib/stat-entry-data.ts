@@ -19,7 +19,7 @@ export type EntryScreen = {
 async function getTeamMatch(teamId: string, sessionId: string) {
   return db.teamSession.findFirst({
     where: { id: sessionId, teamId, type: "MATCH" },
-    select: { id: true, type: true, date: true, opponent: true, home: true, entryDoneAt: true },
+    select: { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true, entryDoneAt: true },
   });
 }
 

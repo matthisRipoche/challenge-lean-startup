@@ -98,7 +98,9 @@ export async function CoachWeek({
             </span>
             <span className="text-[17px] leading-6 font-bold">{title(session)}</span>
             <span className="flex flex-wrap justify-between gap-x-3 text-[13px] leading-[19px]">
-              {showTeam && <span className="text-muted-foreground">{session.teamName}</span>}
+              {(showTeam || session.place) && (
+                <span className="text-muted-foreground">{[showTeam ? session.teamName : null, session.place].filter(Boolean).join(" · ")}</span>
+              )}
               <span className="font-semibold">{answers(session, selected, now)}</span>
             </span>
           </>

@@ -12,7 +12,7 @@ import { getMyTeam } from "@/lib/team";
 export type StatsSession = PlayerSession;
 export type RankedPlayer = Ranked<{ playerId: string; firstName: string; value: number | null; stat: StatValue }>;
 
-const SESSION_SELECT = { id: true, type: true, date: true, opponent: true, home: true } as const;
+const SESSION_SELECT = { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true } as const;
 
 async function getTypes(teamId: string): Promise<StatTypeInfo[]> {
   return db.statType.findMany({
@@ -50,7 +50,9 @@ export async function getMyStats(userId: string): Promise<{ types: StatTypeInfo[
   const team = await getMyTeam(userId);
   if (!team) return null;
   const [types, sessions] = await Promise.all([getTypes(team.id), getVisibleMatches(team.id, false)]);
-  const matches = await Promise.all(sessions.map(({ id, type, date, opponent, home }) => myValuesForMatch(userId, types, { id, type, date, opponent, home })));
+  const matches = await Promise.all(sessions.map(({ id, type, date, opponent, home, place, scoreHome, scoreAway }) =>
+    myValuesForMatch(userId, types, { id, type, date, opponent, home, place, scoreHome, scoreAway }),
+  ));
   return { types, matches };
 }
 

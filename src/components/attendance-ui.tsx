@@ -22,9 +22,8 @@ export function SessionIcon({ type }: { type: PlayerSession["type"] }) {
 
 // « 15h · Domicile », « 19h » pour un entraînement.
 export function sessionMeta(session: PlayerSession): string {
-  const hour = hourLabel(session.date);
-  if (session.type === "TRAINING") return hour;
-  return `${hour} · ${session.home ? "Domicile" : "Extérieur"}`;
+  const venue = session.type === "TRAINING" ? null : session.home ? "Domicile" : "Extérieur";
+  return [hourLabel(session.date), venue, session.place].filter(Boolean).join(" · ");
 }
 
 const CHIP_BG: Record<AttendanceRowStatus, string> = {

@@ -13,6 +13,7 @@ import { getMyFeelings } from "@/lib/feeling-data";
 import { lastDays, sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
+import { scoreLabel } from "@/lib/score";
 import { getMyStats } from "@/lib/stats-data";
 
 export default function StatsPage({ searchParams }: PageProps<"/stats">) {
@@ -96,7 +97,10 @@ async function Matches({ userId }: { userId: string }) {
             <span className="flex items-center justify-between gap-3">
               <span className="flex flex-col">
                 <span className="text-xs text-muted-foreground first-letter:uppercase">{dayLabel(m.session.date)}</span>
-                <span className="text-base font-bold">{sessionTitle(m.session)}</span>
+                <span className="text-base font-bold">
+                  {sessionTitle(m.session)}
+                  {scoreLabel(m.session) && ` · ${scoreLabel(m.session)}`}
+                </span>
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             </span>

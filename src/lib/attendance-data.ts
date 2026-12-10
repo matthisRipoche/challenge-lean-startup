@@ -20,7 +20,7 @@ export type AttendanceSummary = {
   rows: { playerId: string; firstName: string; status: AttendanceRowStatus }[];
 };
 
-const SESSION_SELECT = { id: true, type: true, date: true, opponent: true, home: true } as const;
+const SESSION_SELECT = { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true } as const;
 
 export type Period = { start: Date; end: Date };
 

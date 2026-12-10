@@ -229,6 +229,9 @@ model TeamSession {
   date               DateTime // date et heure
   opponent           String? // match seulement
   home               Boolean? // match seulement
+  place              String? // gymnase ou terrain, facultatif
+  scoreHome          Int? // match seulement : score de l'équipe qui reçoit
+  scoreAway          Int? // match seulement : score de l'équipe en déplacement
   entryDoneAt        DateTime? // saisie terminée : les stats deviennent visibles au joueur
   callupsPublishedAt DateTime?
 

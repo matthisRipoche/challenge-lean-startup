@@ -2,6 +2,7 @@
 // Le coach saisit l'heure de Paris ; on la convertit en instant UTC.
 
 export const OPPONENT_MAX = 60;
+export const PLACE_MAX = 80;
 
 export type NewSessionInput = {
   type: "MATCH" | "TRAINING";
@@ -9,9 +10,10 @@ export type NewSessionInput = {
   time: string; // HH:MM
   opponent: string;
   venue: string; // "home" | "away"
+  place?: string; // gymnase, facultatif
 };
 
-export type NewSessionData = { type: "MATCH" | "TRAINING"; date: Date; opponent: string | null; home: boolean | null };
+export type NewSessionData = { type: "MATCH" | "TRAINING"; date: Date; opponent: string | null; home: boolean | null; place?: string };
 export type NewSessionValidation = { ok: true; data: NewSessionData } | { ok: false; error: string };
 export type NewSessionFormState = { message: string; values: Record<string, string> } | undefined;
 
@@ -57,10 +59,13 @@ export function validateNewSession(input: NewSessionInput, now: Date): NewSessio
   if (!date) return { ok: false, error: "Choisis une date et une heure." };
   if (date.getTime() < now.getTime() - PAST_DAYS * 86400000) return { ok: false, error: "Cette date est trop ancienne." };
   if (date.getTime() > now.getTime() + FUTURE_DAYS * 86400000) return { ok: false, error: "Cette date est trop lointaine." };
-  if (input.type === "TRAINING") return { ok: true, data: { type: "TRAINING", date, opponent: null, home: null } };
+  const place = (input.place ?? "").trim();
+  if (place.length > PLACE_MAX) return { ok: false, error: `Le nom du gymnase est trop long (${PLACE_MAX} caractères au plus).` };
+  const where = place ? { place } : {};
+  if (input.type === "TRAINING") return { ok: true, data: { type: "TRAINING", date, opponent: null, home: null, ...where } };
   const opponent = input.opponent.trim();
   if (opponent === "") return { ok: false, error: "Indique l'adversaire." };
   if (opponent.length > OPPONENT_MAX) return { ok: false, error: `Le nom de l'adversaire est trop long (${OPPONENT_MAX} caractères au plus).` };
   if (input.venue !== "home" && input.venue !== "away") return { ok: false, error: "Choisis domicile ou extérieur." };
-  return { ok: true, data: { type: "MATCH", date, opponent, home: input.venue === "home" } };
+  return { ok: true, data: { type: "MATCH", date, opponent, home: input.venue === "home", ...where } };
 }

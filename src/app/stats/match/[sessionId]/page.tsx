@@ -13,6 +13,8 @@ import { getEntryProgress } from "@/lib/stat-entry-data";
 import { getMatchStats } from "@/lib/stats-data";
 import { getMyTeam } from "@/lib/team";
 
+import { ScoreForm } from "./score-form";
+
 const eyebrow = "text-xs leading-4 font-semibold tracking-[0.05em] text-muted-foreground uppercase";
 
 export default function MatchStatsPage({ params }: PageProps<"/stats/match/[sessionId]">) {
@@ -116,6 +118,7 @@ async function MatchStats({ params }: { params: PageProps<"/stats/match/[session
             </span>
             <ChevronRight aria-hidden className="size-5 shrink-0" />
           </Link>
+          <ScoreForm sessionId={session.id} scoreHome={session.scoreHome ?? null} scoreAway={session.scoreAway ?? null} />
           <h2 className={eyebrow}>Classement du match</h2>
           {data.types.map((type) => (
             <details key={type.id} className="rounded-2xl bg-card px-4">

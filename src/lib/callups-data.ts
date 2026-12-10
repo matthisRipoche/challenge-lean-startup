@@ -35,7 +35,7 @@ export async function getNextMatch(teamId: string, now: Date): Promise<NextMatch
   const match = await db.teamSession.findFirst({
     where: { teamId, type: "MATCH", date: { gt: now } },
     orderBy: { date: "asc" },
-    select: { id: true, type: true, date: true, opponent: true, home: true, callupsPublishedAt: true },
+    select: { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true, callupsPublishedAt: true },
   });
   if (!match) return null;
   const { callupsPublishedAt, ...session } = match;
@@ -57,7 +57,7 @@ export type CallupEditor = { session: PlayerSession; published: boolean; players
 export async function getCallupEditor(teamId: string, sessionId: string): Promise<CallupEditor | null> {
   const session = await db.teamSession.findFirst({
     where: { id: sessionId, teamId, type: "MATCH" },
-    select: { id: true, type: true, date: true, opponent: true, home: true, callupsPublishedAt: true },
+    select: { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true, callupsPublishedAt: true },
   });
   if (!session) return null;
   const [members, attendances, callups] = await Promise.all([

@@ -44,7 +44,7 @@ export async function findMySession(userId: string, sessionId: string): Promise<
   if (teams.length === 0) return null;
   const row = await db.teamSession.findFirst({
     where: { id: sessionId, teamId: { in: teams.map((team) => team.id) } },
-    select: { id: true, type: true, date: true, opponent: true, home: true, teamId: true },
+    select: { id: true, type: true, date: true, opponent: true, home: true, place: true, scoreHome: true, scoreAway: true, teamId: true },
   });
   if (!row) return null;
   const { teamId, ...session } = row;

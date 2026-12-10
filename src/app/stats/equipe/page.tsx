@@ -8,6 +8,7 @@ import { sessionTitle } from "@/lib/feeling";
 import { dayLabel } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { getEntryProgress, type EntryProgress } from "@/lib/stat-entry-data";
+import { scoreLabel } from "@/lib/score";
 import { getTeamStats } from "@/lib/stats-data";
 import { getMyTeam } from "@/lib/team";
 
@@ -57,7 +58,10 @@ async function TeamStats() {
                   <span className="text-xs text-muted-foreground first-letter:uppercase">{dayLabel(m.session.date)}</span>
                   {data.isCoach && <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge.style}`}>{badge.text}</span>}
                 </span>
-                <span className="text-base font-bold">{sessionTitle(m.session)}</span>
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="text-base font-bold">{sessionTitle(m.session)}</span>
+                  <span className="shrink-0 text-base font-extrabold">{scoreLabel(m.session)}</span>
+                </span>
                 {progress ? (
                   <span className="text-[13px] text-muted-foreground">
                     {locked ? "Envoie la convocation pour saisir les stats" : progressLine(progress.get(m.session.id), m.done)}

@@ -23,6 +23,9 @@ export type PlayerSession = {
   date: Date;
   opponent: string | null;
   home: boolean | null;
+  place?: string | null;
+  scoreHome?: number | null;
+  scoreAway?: number | null;
 };
 
 // Pas de consentement (ou consentement retiré) : pas de pseudonyme, donc pas de ressenti.

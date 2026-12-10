@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { FormAlert } from "@/components/form-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { OPPONENT_MAX } from "@/lib/new-session";
+import { OPPONENT_MAX, PLACE_MAX } from "@/lib/new-session";
 
 import { createSessionAction } from "./actions";
 
@@ -62,6 +62,10 @@ export function SessionForm({ teamId }: { teamId: string }) {
           </fieldset>
         </>
       )}
+      <label className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+        Gymnase (facultatif)
+        <Input name="place" defaultValue={values.place} maxLength={PLACE_MAX} placeholder="Gymnase des Lilas" />
+      </label>
       {state?.message && <FormAlert>{state.message}</FormAlert>}
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Ajout…" : "Ajouter la séance"}
