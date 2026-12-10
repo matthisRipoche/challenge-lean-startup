@@ -125,7 +125,7 @@ model Verification {
   @@schema("public")
 }
 
-// Moins de 18 ans : accord d'un parent (déclaratif au MVP).
+// Moins de 15 ans : accord d'un parent (déclaratif au MVP).
 model ParentalConsent {
   id          String   @id @default(cuid())
   userId      String   @unique

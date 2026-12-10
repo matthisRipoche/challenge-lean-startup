@@ -118,7 +118,7 @@ package "Compte et jeu" {
 ' Compte
 Consentement "0..1" -down- "1" Utilisateur
 Utilisateur "1" -left- "0..1" Partage
-Utilisateur "1" -left- "0..1" AccordParental : moins de 18 ans
+Utilisateur "1" -left- "0..1" AccordParental : moins de 15 ans
 AccordParental -[hidden]down- Partage
 
 ' Équipe

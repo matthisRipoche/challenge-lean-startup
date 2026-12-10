@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { isMinor } from "@/lib/age";
+import { needsParentalConsent } from "@/lib/age";
 import { accordParentalSchema } from "@/lib/auth-schemas";
 import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
@@ -14,7 +14,7 @@ export async function saveAccordParentalAction(_prev: FormState, formData: FormD
   // Session et âge relus côté serveur : rien n'est pris dans le formulaire.
   const user = await getSessionUser();
   if (!user) redirect("/connexion");
-  if (!isMinor(user.birthDate)) redirect("/accueil");
+  if (!needsParentalConsent(user.birthDate)) redirect("/accueil");
 
   const raw = { parentEmail: formData.get("parentEmail"), consent: formData.get("consent") === "on" };
   const values = { parentEmail: String(raw.parentEmail ?? "") };

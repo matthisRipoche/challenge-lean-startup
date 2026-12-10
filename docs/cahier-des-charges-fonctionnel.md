@@ -206,7 +206,7 @@ Les critères du ressenti et les seuils de RG-13, RG-16 et RG-17 sont des propos
 À ajouter avant de passer aux vraies données (voir la [roadmap](roadmap.md), étape 1) :
 
 - Vrais comptes (Better Auth), création du club et invitation des joueurs par code
-- Accord parental pour les moins de 18 ans
+- Accord parental pour les moins de 15 ans
 - Écran de consentement dédié au ressenti, avec preuve (date, version du texte), et retrait aussi simple que l'accord, qui supprime les données
 - Droits dans les paramètres : voir, exporter et supprimer ses données
 - Planning des séances créé par le coach, personnalisation des types de stats

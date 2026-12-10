@@ -33,7 +33,7 @@ async function AccordParental() {
       <div className="flex flex-col gap-2">
         <h1>Accord d&apos;un parent</h1>
         <p className="text-sm text-muted-foreground">
-          Tu as moins de 18 ans. Un parent doit donner son accord avant que tu utilises l&apos;appli.
+          Tu as moins de 15 ans. Un parent doit donner son accord avant que tu utilises l&apos;appli.
         </p>
       </div>
       <ParentalConsentForm texte={ACCORD_PARENTAL_TEXTE} />

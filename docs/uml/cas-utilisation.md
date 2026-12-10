@@ -13,7 +13,7 @@ curl -s -X POST https://kroki.io/plantuml/png -H "Content-Type: text/plain" --da
 | Cas d'utilisation | Acteur | Exigences |
 |---|---|---|
 | S'inscrire | Joueur, Coach | EF-01 à EF-04 |
-| Donner l'accord parental | Parent (joueur de moins de 18 ans) | EF-03 |
+| Donner l'accord parental | Parent (joueur de moins de 15 ans) | EF-03 |
 | Accepter le suivi mental et choisir ce que voit le coach | Joueur | EF-60 à EF-65 |
 | Faire son check-in | Joueur | EF-70 à EF-72 |
 | Donner son avis sur un match | Joueur | EF-80 à EF-82 |

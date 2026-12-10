@@ -48,7 +48,7 @@ export function SignUpForm({ cguTexte }: { cguTexte: string[] }) {
           <FieldLabel htmlFor="birthDate">Date de naissance</FieldLabel>
           <Input id="birthDate" name="birthDate" type="date" autoComplete="bday" defaultValue={values.birthDate} aria-invalid={!!errors.birthDate} required />
           <FieldDescription className="rounded-2xl border-[1.5px] border-primary bg-card p-4 text-card-foreground">
-            Si tu as moins de 18 ans, l&apos;accord d&apos;un parent sera demandé.
+            Si tu as moins de 15 ans, l&apos;accord d&apos;un parent sera demandé.
           </FieldDescription>
           <FieldError>{errors.birthDate?.[0]}</FieldError>
         </Field>

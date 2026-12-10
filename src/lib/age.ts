@@ -6,6 +6,9 @@ export function computeAge(birthDate: Date, now: Date = new Date()): number {
   return age;
 }
 
-export function isMinor(birthDate: Date, now?: Date): boolean {
-  return computeAge(birthDate, now) < 18;
+// RG-10 : en dessous de cet âge, un parent doit donner son accord.
+export const PARENTAL_CONSENT_AGE = 15;
+
+export function needsParentalConsent(birthDate: Date, now?: Date): boolean {
+  return computeAge(birthDate, now) < PARENTAL_CONSENT_AGE;
 }

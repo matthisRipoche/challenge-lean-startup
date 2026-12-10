@@ -13,7 +13,7 @@ curl -s -X POST https://kroki.io/plantuml/png -H "Content-Type: text/plain" --da
 | Classe | Rôle | Exigences |
 |---|---|---|
 | Utilisateur | Joueur ou coach (prénom, nom, e-mail, date de naissance, poids, métier, sexe) | EF-01 à EF-04 |
-| AccordParental | Accord d'un parent pour un utilisateur de moins de 18 ans | EF-03, RG-10 |
+| AccordParental | Accord d'un parent pour un utilisateur de moins de 15 ans | EF-03, RG-10 |
 | Equipe | Équipe d'un coach : sport, club, niveau, catégorie, code d'invitation | EF-10 à EF-13 |
 | TypeDeStat | Type de stat de l'équipe, copié du modèle du sport puis personnalisé | EF-20 à EF-25, RG-08, RG-11 |
 | Seance | Match ou entraînement | EF-30 à EF-32 |

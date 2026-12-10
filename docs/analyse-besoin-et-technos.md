@@ -12,14 +12,14 @@
 |---|---|---|
 | Joueur (cible principale) | Voir sa progression (% de réussite par mois), suivre son mental et comprendre son lien avec ses performances, en moins de 30 s par jour | Rien de demandé sans son consentement, rien de partagé sans son accord |
 | Coach | Des stats d'équipe adaptées à sa façon de jouer, savoir comment va son équipe, moins de temps à revoir la vidéo | Peu de temps, pas expert en préparation mentale |
-| Parent (joueur mineur) | Donner ou refuser son accord | Accord requis sous 18 ans |
+| Parent (joueur mineur) | Donner ou refuser son accord | Accord requis sous 15 ans |
 | Personnes filmées | Que leur image ne soit pas réutilisée | N'utilisent pas l'appli |
 | Équipe cyber (et la CNIL) | Données mentales protégées, consentement et choix de partage prouvés | Consentement explicite, HDS avant le pilote |
 
 ### Récits utilisateurs du MVP
 
 **Joueur**
-- Je crée mon compte. Si j'ai moins de 18 ans, je renseigne l'e-mail d'un parent.
+- Je crée mon compte. Si j'ai moins de 15 ans, je renseigne l'e-mail d'un parent.
 - Je rejoins l'équipe de mon coach avec un code. Sans équipe, je n'ai que le suivi mental.
 - Je vois les stats que mon coach a tirées de la vidéo, par match, et ma progression par mois.
 - J'accepte ou non le suivi mental. Si j'accepte, je choisis ce que mon coach peut voir : mon ressenti, mon avis sur mes matchs, mes commentaires.

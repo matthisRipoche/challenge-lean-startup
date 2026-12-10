@@ -54,6 +54,6 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     throw error;
   }
 
-  // Le garde de /accueil envoie les mineurs vers l'accord parental.
+  // Le garde de /accueil envoie les moins de 15 ans vers l'accord parental.
   redirect("/accueil");
 }
