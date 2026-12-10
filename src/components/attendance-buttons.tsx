@@ -19,6 +19,7 @@ export function AttendanceButtons({ sessionId, current }: { sessionId: string; c
           <input type="hidden" name="status" value={status} />
           <button
             type="submit"
+            data-track="presence-repondre"
             aria-pressed={current === status}
             className={`flex h-[46px] w-full items-center justify-center gap-2 rounded-[14px] border-2 border-foreground text-[15px] font-semibold text-foreground ${
               current === status ? on : "bg-card"

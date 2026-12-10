@@ -31,7 +31,7 @@ export function MessageForm({ teamId }: { teamId: string }) {
         className="w-full rounded-lg border-[1.5px] border-input bg-card p-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       {state && (state.status === "error" ? <FormAlert>{state.message}</FormAlert> : <p role="status" className="text-sm">{state.message}</p>)}
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button data-track="message-envoyer" type="submit" size="lg" disabled={pending}>
         Envoyer
       </Button>
     </form>

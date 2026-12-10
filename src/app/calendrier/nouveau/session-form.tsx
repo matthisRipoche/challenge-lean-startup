@@ -67,7 +67,7 @@ export function SessionForm({ teamId }: { teamId: string }) {
         <Input name="place" defaultValue={values.place} maxLength={PLACE_MAX} placeholder="Gymnase des Lilas" />
       </label>
       {state?.message && <FormAlert>{state.message}</FormAlert>}
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button data-track="seance-ajouter" type="submit" size="lg" disabled={pending}>
         {pending ? "Ajout…" : "Ajouter la séance"}
       </Button>
     </form>

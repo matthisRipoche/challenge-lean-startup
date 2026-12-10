@@ -104,7 +104,7 @@ export function CallupsForm({ sessionId, published, closed, players }: { session
         <p className="text-center text-[13px] leading-[18px] text-muted-foreground">Le match a commencé : la convocation ne change plus.</p>
       ) : (
         <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
-          <Button type="submit" size="lg" disabled={pending} className="w-full">
+          <Button data-track="convocation-publier" type="submit" size="lg" disabled={pending} className="w-full">
             {pending ? "Envoi…" : published ? "Publier à nouveau" : "Publier les convocations"}
           </Button>
         </div>

@@ -147,7 +147,7 @@ Référence complète, rédigée par l'équipe cyber : [docs/rgpd-inventaire.md]
 - **Minimisation** : chaque champ sert une fonction de la liste ci-dessus.
 - **Le ressenti est une donnée de santé** (mentale et physique ; le cycle menstruel en est une très sensible) : stocké dans le schéma PostgreSQL `mental`, séparé et lié par un identifiant pseudonyme. Jamais dans les logs ni dans les URL.
 - **Pour le pilote** (après le challenge) : consentement explicite sur un écran dédié avec preuve (date, version du texte), retrait aussi simple que l'accord, droits dans les paramètres (voir, exporter, supprimer), accord parental pour les moins de 15 ans (décision du 10/12/2026, au lieu de 18), hébergeur certifié HDS dans l'UE, AIPD terminée.
-- **Pas de réutilisation** des données ni des vidéos (entraînement d'IA, revente), pas d'outil de mesure d'audience tiers, à une exception : Umami Cloud (sans cookie), décidée le 09/12/2026. Aucune donnée de ressenti ne doit apparaître dans les URL.
+- **Pas de réutilisation** des données ni des vidéos (entraînement d'IA, revente), pas d'outil de mesure d'audience tiers, à une exception : Umami Cloud (sans cookie), décidée le 09/12/2026. Aucune donnée de ressenti ne doit apparaître dans les URL. Suivi des clics (`data-track`) et des fermetures de page : jamais une valeur, un identifiant ni le filet de sécurité (`src/lib/analytics.ts`).
 
 ## Règles git
 

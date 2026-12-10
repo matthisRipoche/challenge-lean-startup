@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import localFont from "next/font/local";
-import Script from "next/script";
+import { Suspense } from "react";
+
+import { Analytics } from "@/components/analytics";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -38,8 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} ${ratticus.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}
-        {/* Mesure d'audience Umami Cloud : sans cookie, aucune donnée de ressenti dans les URL */}
-        <Script defer src="https://cloud.umami.is/script.js" data-website-id="ef43865a-de2e-49e7-a04a-f3c1a710e9cb" />
+        <Suspense>
+          <Analytics />
+        </Suspense>
       </body>
     </html>
   );

@@ -122,7 +122,7 @@ export async function CoachHome({ teamId, firstName, effectifHref }: { teamId: s
       </dl>
 
       {nextMatch && (
-        <Link href={`/convocations/${nextMatch.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-primary/30 bg-card p-4">
+        <Link data-track="convocation-ouvrir" href={`/convocations/${nextMatch.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-primary/30 bg-card p-4">
           <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Picto name="agenda" />
           </span>

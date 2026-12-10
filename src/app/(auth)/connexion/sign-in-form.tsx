@@ -43,7 +43,7 @@ export function SignInForm() {
           </Field>
         </FieldGroup>
         {state?.message && <FormAlert>{state.message}</FormAlert>}
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button data-track="connexion" type="submit" size="lg" disabled={pending}>
           {pending ? "Connexion…" : "Se connecter"}
         </Button>
       </form>

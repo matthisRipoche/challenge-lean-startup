@@ -79,7 +79,7 @@ export function SignUpForm({ cguTexte }: { cguTexte: string[] }) {
         </Field>
       </FieldGroup>
       {state?.message && <FormAlert>{state.message}</FormAlert>}
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button data-track="inscription" type="submit" size="lg" disabled={pending}>
         {pending ? "Création…" : "Créer mon compte"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">

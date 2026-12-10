@@ -23,7 +23,7 @@ export async function PlayerTiles({ userId }: { userId: string }) {
 
   return (
     <div className="grid grid-cols-2 gap-2.5">
-      <Link href="/stats?vue=matchs" className="flex flex-col justify-between gap-3 rounded-2xl border-[1.5px] border-primary/25 bg-card p-3.5">
+      <Link data-track="stats-matchs" href="/stats?vue=matchs" className="flex flex-col justify-between gap-3 rounded-2xl border-[1.5px] border-primary/25 bg-card p-3.5">
         <span className="flex items-center gap-2.5">
           <Picto name="courbe" />
           <span className="flex flex-col">

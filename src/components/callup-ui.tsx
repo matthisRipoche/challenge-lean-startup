@@ -30,7 +30,7 @@ export function CallupCard({ callup, matchLine, href }: { callup: MyCallup; matc
   );
   const className = `flex items-center gap-3.5 rounded-2xl p-4 ${callup.selected ? "bg-secondary text-secondary-foreground" : "bg-[#ffe3ec] text-foreground"}`;
   return href ? (
-    <Link href={href} aria-label="Ma convocation" className={className}>
+    <Link data-track="convocation-voir" href={href} aria-label="Ma convocation" className={className}>
       {body}
     </Link>
   ) : (

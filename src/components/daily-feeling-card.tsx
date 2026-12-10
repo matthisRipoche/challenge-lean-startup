@@ -12,7 +12,7 @@ export async function DailyFeelingCard({ userId }: { userId: string }) {
   const tag = done ? "Noté aujourd'hui" : consented ? "Aujourd'hui · 30 s" : "Active ton suivi du ressenti";
 
   return (
-    <Link href={consented ? "/ressenti" : "/consentement-ressenti"} className="flex items-center gap-3.5 rounded-2xl bg-linear-135 from-[#5a1fd1] to-[#7f3cee] p-4 text-white outline-none focus-visible:ring-3 focus-visible:ring-ring">
+    <Link data-track="ressenti-ouvrir" href={consented ? "/ressenti" : "/consentement-ressenti"} className="flex items-center gap-3.5 rounded-2xl bg-linear-135 from-[#5a1fd1] to-[#7f3cee] p-4 text-white outline-none focus-visible:ring-3 focus-visible:ring-ring">
       <span className="flex grow flex-col items-start gap-1">
         <span className="rounded-full bg-[#171717]/25 px-2.5 py-1 text-[11px] leading-[14px] font-semibold">{tag}</span>
         <span className="text-xl leading-[26px] font-bold">{done ? "Modifier mon ressenti" : "Comment tu te sens ?"}</span>

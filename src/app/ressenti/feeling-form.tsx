@@ -190,7 +190,7 @@ export function FeelingForm({ initial, initialComment, initialCycle, initialVoic
       {state?.message && <FormAlert>{state.message}</FormAlert>}
 
       <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto -mx-4 bg-background px-4 pt-2 pb-3">
-        <Button type="submit" size="lg" disabled={!complete || pending || recording} className="w-full">
+        <Button data-track="ressenti-valider" type="submit" size="lg" disabled={!complete || pending || recording} className="w-full">
           {pending ? "Envoi…" : complete ? "Valider" : `Valider · ${count}/5`}
         </Button>
       </div>

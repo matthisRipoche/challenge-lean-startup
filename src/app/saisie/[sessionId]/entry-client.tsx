@@ -124,6 +124,7 @@ export function EntryClient({ sessionId, done, types, players, actions }: Props)
                         <button
                           type="button"
                           disabled={pending}
+                          data-track="stat-ajouter"
                           onClick={() => run(() => addStatActionAction({ sessionId, playerId, statTypeId: type.id, result }))}
                           aria-label={`${type.name} : ajouter un ${one}`}
                           className={`${stepClass} ${result === "SUCCESS" ? "bg-face-4" : "bg-face-2"}`}
@@ -157,7 +158,7 @@ export function EntryClient({ sessionId, done, types, players, actions }: Props)
         <p className="text-center text-sm">Saisie terminée. Les joueurs voient leurs stats.</p>
       ) : (
         <>
-          <Button type="button" size="lg" disabled={pending} onClick={() => run(() => markEntryDoneAction(sessionId))}>
+          <Button data-track="saisie-terminer" type="button" size="lg" disabled={pending} onClick={() => run(() => markEntryDoneAction(sessionId))}>
             Terminer la saisie
           </Button>
           <p className="text-center text-xs text-muted-foreground">Les joueurs ne voient leurs stats qu&apos;une fois la saisie terminée.</p>
