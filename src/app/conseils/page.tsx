@@ -23,7 +23,7 @@ export default function ConseilsPage() {
       </Suspense>
       <CardList cards={cards} />
       <Link href="/ressources" className="flex min-h-11 items-center justify-center text-center text-sm font-semibold text-link">
-        Un coup dur ? Parles-en. 3114, gratuit, 24 h/24.
+        Un coup dur ? Parles-en.
       </Link>
     </AppShell>
   );

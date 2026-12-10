@@ -165,7 +165,7 @@ async function PlayerSheetScreen({ params }: Params) {
         )}
       </CardSection>
       <p className="text-center text-xs leading-[17px] text-muted-foreground">
-        Lucidd ne pose pas de diagnostic. Si un joueur va vraiment mal, oriente-le vers un professionnel ou le <b>3114</b>.
+        Lucidd ne pose pas de diagnostic. Si un joueur va vraiment mal, oriente-le vers un professionnel.
       </p>
     </AppShell>
   );

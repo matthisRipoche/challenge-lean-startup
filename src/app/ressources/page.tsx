@@ -16,7 +16,7 @@ export default function RessourcesPage() {
       </div>
       <CardSection>
         <h2 className="text-base font-semibold">3114</h2>
-        <p className="text-sm leading-[21px]">Un numéro national, gratuit, joignable 24 h sur 24 et 7 jours sur 7.</p>
+        <p className="text-sm leading-[21px]">Le numéro national de prévention du suicide. Gratuit, joignable 24 h sur 24 et 7 jours sur 7.</p>
         <a href="tel:3114" className="flex min-h-11 items-center justify-center rounded-[14px] bg-primary px-4 font-semibold text-primary-foreground">
           Appeler le 3114
         </a>

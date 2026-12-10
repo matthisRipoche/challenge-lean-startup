@@ -104,10 +104,6 @@ async function Compte() {
           </Link>
         </CardSection>
       </section>
-
-      <p className="text-center text-xs text-muted-foreground">
-        Un coup dur ? <b>3114</b>, gratuit, 24 h/24.
-      </p>
     </AppShell>
   );
 }
