@@ -1,8 +1,9 @@
 name: CI
 
+# Sur toutes les branches : pousser sa branche la vérifie avant le merge dans main.
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
 
 concurrency:
@@ -11,7 +12,9 @@ concurrency:
 
 jobs:
   verifier:
-    name: Lint, types, tests, migrations et build
+    name: Lint, types, tests et migrations
+    # Les pull requests du dépôt sont déjà vérifiées par le push : seules celles d'un fork passent ici.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -37,9 +40,9 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -59,9 +62,62 @@ jobs:
       - name: Migrations sur une base vide
         run: npx prisma migrate deploy
 
-      # Le seed est rejoué à chaque déploiement : un seed cassé doit échouer ici.
+      - name: Migrations à jour avec le schéma Prisma
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+      # Le seed sert au développement local : un seed cassé doit échouer ici.
       - name: Seed des données de démo
         run: npx prisma db seed
 
-      - name: Build
-        run: npm run build
+  # Construit les images (donc le build Next) sur toutes les branches, et les publie depuis main :
+  # le déploiement les réutilise sans les reconstruire.
+  images:
+    name: Images Docker
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      PUBLIER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # ghcr.io n'accepte que des noms en minuscules
+      - run: echo "DEPOT=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - if: env.PUBLIER == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Image de l'appli
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: runner
+          tags: ${{ env.DEPOT }}/app:${{ github.sha }}
+          push: ${{ env.PUBLIER }}
+          provenance: false
+          cache-from: type=gha,scope=images
+          cache-to: type=gha,scope=images,mode=max
+
+      # Même cache : les dépendances sont partagées avec l'image de l'appli.
+      - name: Image des migrations
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: migrate
+          tags: ${{ env.DEPOT }}/migrate:${{ github.sha }}
+          push: ${{ env.PUBLIER }}
+          provenance: false
+          cache-from: type=gha,scope=images

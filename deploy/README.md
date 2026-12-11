@@ -34,11 +34,33 @@ La clé de déploiement donne un accès Docker au VPS, donc à tout le serveur. 
 
 Le déploiement part tout seul à chaque push sur `main`, une fois la CI réussie. Pour relancer à la main : GitHub → **Actions → Déployer → Run workflow** sur `main` (ou `gh workflow run deploy.yml`).
 
-Le workflow construit les images, les publie sur GitHub Container Registry, copie la configuration sur le VPS, applique les migrations, démarre l'appli et vérifie `https://<domaine>/api/health`.
+La CI construit les images et les publie sur GitHub Container Registry (depuis `main` seulement). Le workflow « Déployer » copie ensuite la configuration sur le VPS et y lance [`deployer.sh`](deployer.sh) :
+
+1. télécharge les nouvelles images ;
+2. sauvegarde la base dans `/opt/mdsu/backups/` ;
+3. applique les migrations et démarre l'appli ;
+4. si `/api/health` ne répond pas en une minute, relance la version précédente et marque le déploiement en échec.
+
+Enfin, il vérifie `https://<domaine>/api/health` depuis l'extérieur. Cette dernière vérification ne déclenche pas de retour arrière (elle teste surtout le DNS, le certificat et Traefik).
+
+Relancer « Déployer » à la main suppose que la CI de ce commit a publié ses images.
+
+### Retour arrière et sauvegardes
+
+Le retour automatique remet l'ancienne version de l'appli, **pas l'ancienne base** : les migrations appliquées restent. Écrire des migrations que la version précédente supporte (ajouter d'abord, supprimer au déploiement suivant). Après une migration en échec, la débloquer avant de redéployer (`prisma migrate resolve`).
+
+Les sauvegardes contiennent des données de santé : elles restent sur le VPS, lisibles par le seul utilisateur SSH, 5 au plus et 7 jours au plus (le ménage se fait à chaque déploiement). Un compte supprimé y figure donc jusqu'à leur rotation. Pour restaurer, sur le VPS :
+
+```bash
+cd /opt/mdsu
+docker compose -f docker-compose.prod.yml stop app
+docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < backups/<fichier>.dump
+docker compose -f docker-compose.prod.yml up -d --no-deps app
+```
 
 ### Pas de seed en production
 
-À chaque déploiement, les images des déploiements précédents de l'appli sont supprimées du VPS avant le téléchargement (les autres projets du VPS ne sont pas touchés).
+À chaque déploiement, les anciennes images de l'appli sont supprimées du VPS avant le téléchargement, sauf celles de la version en ligne (les autres projets du VPS ne sont pas touchés).
 
 L'image `migrate` lance uniquement `prisma migrate deploy`. L'équipe fictive n'est jamais chargée en production. En local : `npm run db:seed` (rejouable). Si des comptes `@demo.lucidd.test` ou l'équipe « Volley Club Démo » existent déjà en production (anciens déploiements), ils restent en base : il faut les supprimer à la main.
 

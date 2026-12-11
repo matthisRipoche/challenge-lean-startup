@@ -161,7 +161,8 @@ Pour chaque fonctionnalité, correctif ou refacto :
 2. **Faire les modifications** sur cette branche, jamais directement sur `main`.
 3. **Commiter** avec un message `type : description courte`, au présent (ex. `feat : convocations du coach (EF-30)`). Citer l'ID de l'exigence ou de la règle quand il y en a une.
 4. **Rebaser sur `main`** : `git fetch` puis `git rebase origin/main` (ou `git rebase main` sans dépôt distant). Résoudre les conflits pendant le rebase.
-5. **Merger la branche dans `main`** : `git checkout main` puis `git merge --ff-only type/nom-de-la-branche`. Grâce au rebase, l'historique reste linéaire. Supprimer ensuite la branche.
+5. **Pousser la branche** (`git push -u origin type/nom-de-la-branche`) et attendre que la CI soit verte (`gh run watch`).
+6. **Merger la branche dans `main`** : `git checkout main` puis `git merge --ff-only type/nom-de-la-branche`. Grâce au rebase, l'historique reste linéaire. Supprimer ensuite la branche, en local et sur le dépôt distant.
 
 ## Points ouverts
 

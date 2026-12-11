@@ -14,18 +14,18 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
+  packages: read
 
 jobs:
   deployer:
-    name: Construire et déployer sur le VPS
+    name: Déployer sur le VPS
     # Pas de déploiement si la CI a échoué, ni pour une pull request.
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     environment: production
 
     env:
@@ -37,7 +37,7 @@ jobs:
       SSH_PORT: ${{ secrets.SSH_PORT }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.DEPLOY_SHA }}
 
@@ -54,18 +54,12 @@ jobs:
           [[ "$POSTGRES_PASSWORD" =~ ^[A-Za-z0-9]{24,}$ ]] \
             || { echo "::error::POSTGRES_PASSWORD : 24 lettres ou chiffres au minimum (openssl rand -hex 32)"; exit 1; }
 
-      - name: Construire et publier les images
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # Construites et publiées par la CI : ici, on ne fait que les désigner.
+      - name: Désigner les images
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "APP_IMAGE=$repo/app:$DEPLOY_SHA" >> "$GITHUB_ENV"
           echo "MIGRATE_IMAGE=$repo/migrate:$DEPLOY_SHA" >> "$GITHUB_ENV"
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f deploy/Dockerfile -t "$repo/app:$DEPLOY_SHA" .
-          docker build -f deploy/Dockerfile --target migrate -t "$repo/migrate:$DEPLOY_SHA" .
-          docker push "$repo/app:$DEPLOY_SHA"
-          docker push "$repo/migrate:$DEPLOY_SHA"
 
       - name: Préparer la connexion SSH
         env:
@@ -105,29 +99,20 @@ jobs:
           S3_SECRET_KEY=$S3_SECRET_KEY
           FIN
           )
-          scp -p prod.env "$SSH_USER@$SSH_HOST:/opt/mdsu/.env"
-          scp deploy/docker-compose.prod.yml "$SSH_USER@$SSH_HOST:/opt/mdsu/"
+          scp -p prod.env "$SSH_USER@$SSH_HOST:/opt/mdsu/.env.new"
+          scp deploy/docker-compose.prod.yml "$SSH_USER@$SSH_HOST:/opt/mdsu/docker-compose.new.yml"
+          scp deploy/deployer.sh "$SSH_USER@$SSH_HOST:/opt/mdsu/"
           rm prod.env
 
+      # Sauvegarde, démarrage et retour arrière : voir deploy/deployer.sh.
       # Le jeton GitHub expire à la fin du job et n'est pas conservé sur le VPS.
       - name: Démarrer l'appli
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GH_TOKEN" | ssh "$SSH_USER@$SSH_HOST" "
-            set -e
-            cd /opt/mdsu
-            export DOCKER_CONFIG=\$(mktemp -d)
-            trap 'rm -rf \"\$DOCKER_CONFIG\"' EXIT
-            docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin
-            # Avant de télécharger, supprime les images des anciens déploiements de cette appli,
-            # et d'elle seule (le VPS est partagé). Sans -f, celles de la version en ligne restent.
-            # Un retour en arrière les retélécharge depuis ghcr.io.
-            docker image ls --filter 'reference=ghcr.io/${GITHUB_REPOSITORY,,}/*' --format '{{.Repository}}:{{.Tag}}' \
-              | xargs -r -n1 docker image rm || true
-            docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d --remove-orphans
-          "
+          echo "$GH_TOKEN" | ssh "$SSH_USER@$SSH_HOST" \
+            "bash /opt/mdsu/deployer.sh '$GITHUB_ACTOR' 'ghcr.io/${GITHUB_REPOSITORY,,}'"
 
+      # De l'extérieur : DNS, HTTPS et Traefik compris.
       - name: Vérifier /api/health
         run: curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "https://$DOMAIN/api/health"
